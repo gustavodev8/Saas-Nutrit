@@ -53,6 +53,8 @@ interface TrainingProfessional {
   name?: string | null;
   /** Registro profissional (CRN). */
   registration?: string | null;
+  /** URL (assinada) da imagem de assinatura. */
+  signatureUrl?: string | null;
 }
 
 interface Props {
@@ -502,14 +504,15 @@ function PlanDetail({
     }
   };
 
-  const handlePrintPdf = () => {
+  const handlePrintPdf = async () => {
     try {
-      const doc = generateWorkoutPlanPdf(plan, exercises, {
+      const doc = await generateWorkoutPlanPdf(plan, exercises, {
         patientName: patient.name,
         professional: {
           name: professional?.name ?? null,
           registration: professional?.registration ?? null,
           city: null,
+          signatureUrl: professional?.signatureUrl ?? null,
         },
       });
       doc.save(workoutPlanPdfFileName(plan, patient.name));

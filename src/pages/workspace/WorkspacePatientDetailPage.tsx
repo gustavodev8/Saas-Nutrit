@@ -822,7 +822,7 @@ export default function WorkspacePatientDetailPage() {
                   key={`${workspaceId}:${patient.id}:training`}
                   workspaceId={workspaceId ?? ""}
                   patient={patient}
-                  professional={{ name: professionalName, registration: professionalCrn }}
+                  professional={{ name: professionalName, registration: professionalCrn, signatureUrl: professionalSignatureUrl }}
                 />
               )}
 
