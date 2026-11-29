@@ -1,4 +1,4 @@
-import { useMemo, type ComponentPropsWithoutRef } from "react";
+import { useMemo, useState, type ComponentPropsWithoutRef } from "react";
 import {
   Clock3,
   Copy,
@@ -6,6 +6,7 @@ import {
   Eye,
   FileText,
   Loader2,
+  Mail,
   MessageSquareQuote,
   Plus,
   Save,
@@ -13,7 +14,9 @@ import {
 } from "lucide-react";
 
 import { useWorkspaceReportEditor } from "@/components/workspace/useWorkspaceReportEditor";
-import type { PatientReportPdfProfessional } from "@/lib/generatePatientReportPdf";
+import { WorkspaceEmailMaterialModal } from "@/components/workspace/WorkspaceEmailMaterialModal";
+import { generatePatientReportPdf, type PatientReportPdfProfessional } from "@/lib/generatePatientReportPdf";
+import { pdfToBase64 } from "@/lib/workspaceMaterialEmail";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -93,7 +96,9 @@ export function WorkspaceReportsTab({
     professional,
   });
 
-  // TODO: envio do relatório por e-mail (fora do escopo desta fase do workspace).
+  const [emailOpen, setEmailOpen] = useState(false);
+  const canEmail = Boolean(draft.id) && draft.report_text.trim().length > 0;
+  const reportFilename = `relatorio-${(draft.title || "relatorio").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "relatorio"}.pdf`;
 
   return (
     <div className="space-y-4">
@@ -179,6 +184,17 @@ export function WorkspaceReportsTab({
                 >
                   <Download size={14} />
                   PDF
+                </Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  className="h-9 rounded-lg gap-2 border-border/70 bg-background px-3 text-sm font-medium shadow-none hover:bg-muted/40"
+                  onClick={() => setEmailOpen(true)}
+                  disabled={!canEmail}
+                  title={canEmail ? undefined : "Salve o relatório com conteúdo para enviar."}
+                >
+                  <Mail size={14} />
+                  E-mail
                 </Button>
               </div>
               <Button
@@ -480,6 +496,23 @@ export function WorkspaceReportsTab({
           )}
         </div>
       </aside>
+
+      {emailOpen && (
+        <WorkspaceEmailMaterialModal
+          workspaceId={workspaceId}
+          patientId={patient.id}
+          patientName={patient.name}
+          patientEmail={patient.email}
+          filename={reportFilename}
+          defaultSubject={`${draft.title || "Relatório clínico"} — ${patient.name}`}
+          defaultBody={`Olá${patient.name ? `, ${patient.name.split(" ")[0]}` : ""}!\n\nSegue em anexo seu relatório clínico.\n\nQualquer dúvida, fico à disposição.`}
+          buildAttachmentBase64={async () => {
+            const doc = await generatePatientReportPdf(patient, draft, professional);
+            return pdfToBase64(doc);
+          }}
+          onClose={() => setEmailOpen(false)}
+        />
+      )}
     </div>
   );
 }

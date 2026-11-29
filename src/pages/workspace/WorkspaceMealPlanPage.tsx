@@ -1,13 +1,15 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ArrowLeft, Bookmark, Printer, ShoppingCart } from "lucide-react";
+import { ArrowLeft, Bookmark, Mail, Printer, ShoppingCart } from "lucide-react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { buildShoppingList, shoppingListToText } from "@/lib/shoppingList";
 import { WorkspaceMealPlanEditor } from "@/components/workspace/WorkspaceMealPlanEditor";
+import { WorkspaceEmailMaterialModal } from "@/components/workspace/WorkspaceEmailMaterialModal";
 import { MealPlanPdfOptionsDialog } from "@/components/admin/MealPlanPdfOptionsDialog";
 import { generateMealPlanPdf, type MealPlanPdfOptions } from "@/lib/generateMealPlanPdf";
+import { pdfToBase64 } from "@/lib/workspaceMaterialEmail";
 import type { Meal, MealPlan, Measurement, Patient } from "@/lib/supabase";
 import { workspaceSupabase } from "@/lib/workspaceSupabase";
 import { useWorkspaceAuth } from "@/contexts/WorkspaceAuthContext";
@@ -204,7 +206,18 @@ export default function WorkspaceMealPlanPage() {
     }
   };
 
+  const [emailOpen, setEmailOpen] = useState(false);
   const canExport = !isNew && !loading && !saving && !!scopedPatient && !!scopedPlan?.id;
+  const buildPlanPdfBase64 = async (): Promise<string> => {
+    if (!scopedPatient || !scopedPlan) throw new Error("Plano indisponível.");
+    const { meals, ...plan }: MealPlan & { meals: Meal[] } = scopedPlan;
+    const patient: Patient = { name: scopedPatient.name, birth_date: scopedPatient.birth_date ?? undefined };
+    const doc = generateMealPlanPdf(plan, meals, patient, {
+      selectedAlternatives: {}, substitutionLayout: "stacked",
+      workspaceName: issuer?.id === workspaceId ? issuer?.name : undefined,
+    });
+    return pdfToBase64(doc);
+  };
   const exportPdf = (selectedAlternatives: Record<number, number[]>, substitutionLayout: MealPlanPdfOptions["substitutionLayout"]) => {
     if (!canExport || !scope || pdfScope !== scope || scopeRef.current !== scope || !scopedPatient || !scopedPlan) return;
     try {
@@ -230,6 +243,22 @@ export default function WorkspaceMealPlanPage() {
         {!loading && error && <p role="alert" className="rounded-md border border-destructive/30 bg-background p-4 text-sm text-destructive">{error}</p>}
         {canExport && scopedPlan && <>
           <Button type="button" variant="outline" onClick={() => setPdfScope(scope)}><Printer size={16} />PDF do plano salvo</Button>
+          <Button type="button" variant="outline" onClick={() => setEmailOpen(true)}>
+            <Mail size={16} />Enviar por e-mail
+          </Button>
+          {emailOpen && scopedPatient && (
+            <WorkspaceEmailMaterialModal
+              workspaceId={workspaceId ?? ""}
+              patientId={scopedPatient.id}
+              patientName={scopedPatient.name}
+              patientEmail={scopedPatient.email}
+              filename={`plano-alimentar-${scopedPatient.name.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "paciente"}.pdf`}
+              defaultSubject={`Seu plano alimentar — ${scopedPatient.name}`}
+              defaultBody={`Olá${scopedPatient.name ? `, ${scopedPatient.name.split(" ")[0]}` : ""}!\n\nSegue em anexo seu plano alimentar personalizado.\n\nSe precisar de ajustes, fico à disposição.`}
+              buildAttachmentBase64={buildPlanPdfBase64}
+              onClose={() => setEmailOpen(false)}
+            />
+          )}
           <Button type="button" variant="outline" onClick={() => setShoppingOpen(true)}>
             <ShoppingCart size={16} />Lista de compras
           </Button>

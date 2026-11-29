@@ -1,7 +1,7 @@
 ﻿import { useState, useEffect, useCallback, useMemo } from "react";
 import {
   Plus, Loader2, FlaskConical, AlertTriangle, CheckCircle2,
-  Trash2, ChevronDown, ChevronUp, FileText, ClipboardList, Printer,
+  Trash2, ChevronDown, ChevronUp, FileText, ClipboardList, Printer, Mail,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
@@ -13,7 +13,9 @@ import {
 import type { WorkspacePatient } from "@/lib/workspacePatients";
 import { WorkspaceExamRequestScreen } from "@/components/workspace/WorkspaceExamRequestScreen";
 import { WorkspaceExamResultsScreen, calcTherapeuticStatus } from "@/components/workspace/WorkspaceExamResultsScreen";
+import { WorkspaceEmailMaterialModal } from "@/components/workspace/WorkspaceEmailMaterialModal";
 import { generateExamRequestPdf, type ExamRequestPdfProfessional } from "@/lib/generateExamRequestPdf";
+import { pdfToBase64 } from "@/lib/workspaceMaterialEmail";
 
 const requestStatusLabel = (status: PatientExamRequest["status"]) =>
   status === "completed" ? "Concluído" : "Pendente";
@@ -53,6 +55,8 @@ function RequestCard({
   onDeleted:     () => void;
 }) {
   const [open, setOpen] = useState(false);
+  const [emailOpen, setEmailOpen] = useState(false);
+  const hasItems = (request.items ?? []).length > 0;
 
   const results = request.results ?? [];
   const filled  = results.filter((r) => r.result_value != null);
@@ -117,8 +121,7 @@ function RequestCard({
     }
   };
 
-  // TODO(exames-workspace): envio do pedido por e-mail (edge function send-material)
-  // esta FORA do escopo desta fase; entraria aqui reutilizando buildPdfData() + generateExamRequestPdf.
+  const examFilename = `solicitacao-exames-${patient.name.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "paciente"}.pdf`;
 
   return (
     <div className="border border-border/70 rounded-xl overflow-hidden bg-card">
@@ -254,6 +257,14 @@ function RequestCard({
                 <Printer size={13} />
                 Imprimir solicitação
               </Button>
+              <Button
+                size="sm" variant="outline" className="gap-1.5"
+                onClick={() => setEmailOpen(true)} disabled={!hasItems}
+                title={hasItems ? undefined : "Pedido sem exames para enviar."}
+              >
+                <Mail size={13} />
+                Enviar por e-mail
+              </Button>
               <Button size="sm" onClick={onOpenResults} className="gap-1.5" variant="outline">
                 <ClipboardList size={13} />
                 {filled.length > 0 ? "Ver / editar laudos" : "Lançar resultados"}
@@ -261,6 +272,23 @@ function RequestCard({
             </div>
           </div>
         </div>
+      )}
+
+      {emailOpen && (
+        <WorkspaceEmailMaterialModal
+          workspaceId={workspaceId}
+          patientId={patient.id}
+          patientName={patient.name}
+          patientEmail={patient.email}
+          filename={examFilename}
+          defaultSubject={`Solicitação de exames — ${patient.name}`}
+          defaultBody={`Olá${patient.name ? `, ${patient.name.split(" ")[0]}` : ""}!\n\nSegue em anexo sua solicitação de exames laboratoriais. Leve este documento ao laboratório.\n\nQualquer dúvida, fico à disposição.`}
+          buildAttachmentBase64={async () => {
+            const doc = await generateExamRequestPdf(buildPdfData(), professional);
+            return pdfToBase64(doc);
+          }}
+          onClose={() => setEmailOpen(false)}
+        />
       )}
     </div>
   );
