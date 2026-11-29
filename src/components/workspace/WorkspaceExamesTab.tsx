@@ -33,6 +33,8 @@ interface Props {
   patient:       WorkspacePatient;
   /** Nome do membro logado, usado como fallback no PDF. */
   professionalName?: string | null;
+  /** Registro profissional (CRN) para o cabeçalho/assinatura do PDF. */
+  professionalCrn?: string | null;
 }
 
 // Request card
@@ -264,7 +266,7 @@ function RequestCard({
 
 // Main tab
 
-export function WorkspaceExamesTab({ workspaceId, patient, professionalName }: Props) {
+export function WorkspaceExamesTab({ workspaceId, patient, professionalName, professionalCrn }: Props) {
   const [view,     setView]     = useState<View>({ kind: "list" });
   const [requests, setRequests] = useState<PatientExamRequest[]>([]);
   const [loading,  setLoading]  = useState(true);
@@ -272,8 +274,8 @@ export function WorkspaceExamesTab({ workspaceId, patient, professionalName }: P
 
   const gender: "M" | "F" | "outro" = patient.gender ?? "outro";
   const professional = useMemo<ExamRequestPdfProfessional>(
-    () => ({ name: professionalName ?? null }),
-    [professionalName],
+    () => ({ name: professionalName ?? null, crn: professionalCrn ?? null }),
+    [professionalName, professionalCrn],
   );
 
   const loadRequests = useCallback(async () => {
