@@ -42,6 +42,8 @@ export interface WorkoutPlanPdfProfessional {
   city?: string | null;
   /** Texto da linha de assinatura (default: nome do profissional). */
   signatureLabel?: string | null;
+  /** URL (assinada) da imagem de assinatura; se carregar, aparece acima da linha. */
+  signatureUrl?: string | null;
 }
 
 export interface WorkoutPlanPdfOptions {
@@ -77,11 +79,23 @@ function groupByDay(exercises: WorkspaceTrainingExercise[]): [string, WorkspaceT
     .map(([day, list]) => [day, [...list].sort((a, b) => a.position - b.position)]);
 }
 
-export function generateWorkoutPlanPdf(
+async function loadImageDataUrl(src: string): Promise<string> {
+  const response = await fetch(src);
+  if (!response.ok) throw new Error(`Falha ao carregar imagem: ${src}`);
+  const blob = await response.blob();
+  return await new Promise<string>((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result));
+    reader.onerror = () => reject(new Error(`Falha ao ler imagem: ${src}`));
+    reader.readAsDataURL(blob);
+  });
+}
+
+export async function generateWorkoutPlanPdf(
   plan: WorkspaceTrainingPlan,
   exercises: WorkspaceTrainingExercise[],
   options: WorkoutPlanPdfOptions = {},
-): jsPDF {
+): Promise<jsPDF> {
   const doc = new jsPDF({ unit: "mm", format: "a4", orientation: "portrait" });
   const pageWidth = doc.internal.pageSize.getWidth();
   const pageHeight = doc.internal.pageSize.getHeight();
@@ -93,6 +107,16 @@ export function generateWorkoutPlanPdf(
   const profReg = clean(prof.registration);
   const profCity = clean(prof.city);
   const signatureLabel = clean(prof.signatureLabel) || profName;
+
+  let signatureImage: string | null = null;
+  const signatureSrc = clean(prof.signatureUrl);
+  if (signatureSrc) {
+    try {
+      signatureImage = await loadImageDataUrl(signatureSrc);
+    } catch (error) {
+      console.warn("[generateWorkoutPlanPdf] Assinatura não carregou:", error);
+    }
+  }
 
   // Header
   doc.setDrawColor(...C.accent);
@@ -233,13 +257,20 @@ export function generateWorkoutPlanPdf(
   }
 
   // Signature
-  if (y + 30 > pageHeight - 16) {
+  if (y + (signatureImage ? 34 : 30) > pageHeight - 16) {
     doc.addPage();
     y = 14;
   }
-  y += 12;
+  y += signatureImage ? 16 : 12;
   const sigW = 80;
   const sigX = pageWidth - margin - sigW;
+  if (signatureImage) {
+    const sigImgW = 38;
+    const sigImgH = 14;
+    const sigImgX = sigX + (sigW - sigImgW) / 2;
+    const sigImgY = y - sigImgH - 0.5;
+    doc.addImage(signatureImage, "PNG", sigImgX, sigImgY, sigImgW, sigImgH);
+  }
   doc.setDrawColor(...C.ink);
   doc.setLineWidth(0.3);
   doc.line(sigX, y, sigX + sigW, y);
