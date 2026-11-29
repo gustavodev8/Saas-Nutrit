@@ -11,7 +11,19 @@ export interface WorkspaceInfo {
   portal_accent: string | null;
   portal_welcome_msg: string | null;
   portal_tabs: string[];
+  signature_path: string | null;
 }
+
+export const WORKSPACE_SIGNATURE_BUCKET = "workspace-signatures";
+const SIGNATURE_ALLOWED_TYPES = ["image/png", "image/jpeg", "image/webp"];
+const SIGNATURE_ALLOWED_EXTS: Record<string, string> = {
+  "image/png": "png",
+  "image/jpeg": "jpg",
+  "image/webp": "webp",
+};
+const SIGNATURE_MAX_BYTES = 2 * 1024 * 1024; // 2 MB
+/** Validade da URL assinada da assinatura (1h — gerada no load da tela). */
+export const WORKSPACE_SIGNATURE_SIGNED_TTL = 3600;
 
 export interface WorkspaceProfileInput {
   display_name: string;
@@ -44,7 +56,7 @@ export interface WorkspaceMemberInfo {
 export async function fetchWorkspaceInfo(workspaceId: string): Promise<WorkspaceInfo> {
   const { data, error } = await workspaceSupabase
     .from("workspaces")
-    .select("id, name, created_at, display_name, crn, specialty, bio, portal_accent, portal_welcome_msg, portal_tabs")
+    .select("id, name, created_at, display_name, crn, specialty, bio, portal_accent, portal_welcome_msg, portal_tabs, signature_path")
     .eq("id", workspaceId)
     .single();
   if (error) throw new Error(error.message);
@@ -54,7 +66,75 @@ export async function fetchWorkspaceInfo(workspaceId: string): Promise<Workspace
     portal_tabs: Array.isArray(raw.portal_tabs)
       ? (raw.portal_tabs as string[])
       : ["plano", "treinos", "consultas", "documentos"],
+    signature_path: (raw.signature_path as string | null) ?? null,
   } as WorkspaceInfo;
+}
+
+/**
+ * Faz upload da imagem de assinatura do profissional (bucket privado), registra o
+ * path via RPC e remove a assinatura anterior. Retorna o novo path salvo.
+ * Apenas owners passam na policy/RPC.
+ */
+export async function uploadWorkspaceSignature(
+  workspaceId: string,
+  file: File,
+  previousPath?: string | null,
+): Promise<string> {
+  if (!SIGNATURE_ALLOWED_TYPES.includes(file.type)) {
+    throw new Error("Use uma imagem PNG, JPG ou WebP.");
+  }
+  if (file.size > SIGNATURE_MAX_BYTES) {
+    throw new Error("A assinatura deve ter no máximo 2 MB.");
+  }
+  const ext = SIGNATURE_ALLOWED_EXTS[file.type];
+  const path = `signatures/${workspaceId}/${crypto.randomUUID()}.${ext}`;
+
+  const { error: uploadError } = await workspaceSupabase.storage
+    .from(WORKSPACE_SIGNATURE_BUCKET)
+    .upload(path, file, { upsert: false, contentType: file.type });
+  if (uploadError) throw new Error(uploadError.message);
+
+  const { error: rpcError } = await workspaceSupabase.rpc("set_workspace_signature", {
+    p_workspace_id: workspaceId,
+    p_path: path,
+  });
+  if (rpcError) {
+    // Reverte o objeto orfão se o registro falhar.
+    await workspaceSupabase.storage.from(WORKSPACE_SIGNATURE_BUCKET).remove([path]).catch(() => {});
+    throw new Error(rpcError.message);
+  }
+
+  if (previousPath && previousPath !== path) {
+    await workspaceSupabase.storage.from(WORKSPACE_SIGNATURE_BUCKET).remove([previousPath]).catch(() => {});
+  }
+  return path;
+}
+
+/** Remove a assinatura do workspace (registro + objeto). */
+export async function removeWorkspaceSignature(
+  workspaceId: string,
+  currentPath?: string | null,
+): Promise<void> {
+  const { error } = await workspaceSupabase.rpc("set_workspace_signature", {
+    p_workspace_id: workspaceId,
+    p_path: null,
+  });
+  if (error) throw new Error(error.message);
+  if (currentPath) {
+    await workspaceSupabase.storage.from(WORKSPACE_SIGNATURE_BUCKET).remove([currentPath]).catch(() => {});
+  }
+}
+
+/** Gera uma URL assinada temporária para exibir/embutir a assinatura. */
+export async function getWorkspaceSignatureUrl(
+  path: string,
+  expiresIn: number = WORKSPACE_SIGNATURE_SIGNED_TTL,
+): Promise<string | null> {
+  const { data, error } = await workspaceSupabase.storage
+    .from(WORKSPACE_SIGNATURE_BUCKET)
+    .createSignedUrl(path, expiresIn);
+  if (error) return null;
+  return data?.signedUrl ?? null;
 }
 
 export async function updateWorkspaceProfile(

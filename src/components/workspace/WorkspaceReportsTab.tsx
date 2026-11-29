@@ -33,6 +33,8 @@ interface WorkspaceReportsTabProps {
   professionalName?: string | null;
   /** Registro profissional (CRN) para o cabeçalho/assinatura do PDF. */
   professionalCrn?: string | null;
+  /** URL (assinada) da imagem de assinatura do profissional. */
+  professionalSignatureUrl?: string | null;
 }
 
 interface TextareaProps extends ComponentPropsWithoutRef<"textarea"> {
@@ -52,10 +54,11 @@ export function WorkspaceReportsTab({
   patient,
   professionalName,
   professionalCrn,
+  professionalSignatureUrl,
 }: WorkspaceReportsTabProps) {
   const professional = useMemo<PatientReportPdfProfessional>(
-    () => ({ name: professionalName ?? null, crn: professionalCrn ?? null }),
-    [professionalName, professionalCrn],
+    () => ({ name: professionalName ?? null, crn: professionalCrn ?? null, signatureUrl: professionalSignatureUrl ?? null }),
+    [professionalName, professionalCrn, professionalSignatureUrl],
   );
   const {
     draft,
