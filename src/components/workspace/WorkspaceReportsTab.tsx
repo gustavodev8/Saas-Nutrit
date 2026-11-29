@@ -31,6 +31,8 @@ interface WorkspaceReportsTabProps {
   patient: WorkspacePatient;
   /** Nome do profissional/workspace para o PDF (fallback: "Nutricionista"). */
   professionalName?: string | null;
+  /** Registro profissional (CRN) para o cabeçalho/assinatura do PDF. */
+  professionalCrn?: string | null;
 }
 
 interface TextareaProps extends ComponentPropsWithoutRef<"textarea"> {
@@ -49,10 +51,11 @@ export function WorkspaceReportsTab({
   workspaceId,
   patient,
   professionalName,
+  professionalCrn,
 }: WorkspaceReportsTabProps) {
   const professional = useMemo<PatientReportPdfProfessional>(
-    () => ({ name: professionalName ?? null }),
-    [professionalName],
+    () => ({ name: professionalName ?? null, crn: professionalCrn ?? null }),
+    [professionalName, professionalCrn],
   );
   const {
     draft,

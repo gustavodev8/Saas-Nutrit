@@ -48,6 +48,13 @@ import { fetchWorkspacePatients, type WorkspacePatient } from "@/lib/workspacePa
 
 // ── Prop types ────────────────────────────────────────────────────────────────
 
+/** Identidade do profissional p/ o cabeçalho/assinatura do PDF de treino. */
+interface TrainingProfessional {
+  name?: string | null;
+  /** Registro profissional (CRN). */
+  registration?: string | null;
+}
+
 interface Props {
   workspaceId: string;
   patient: WorkspacePatient;
@@ -56,6 +63,7 @@ interface Props {
     goals?: string | null;
     physical_activity?: string | null;
   } | null;
+  professional?: TrainingProfessional;
 }
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
@@ -409,6 +417,7 @@ function PlanDetail({
   patient,
   plan,
   anamnesis,
+  professional,
   onBack,
   onPlanUpdated,
 }: {
@@ -416,6 +425,7 @@ function PlanDetail({
   patient: WorkspacePatient;
   plan: WorkspaceTrainingPlan;
   anamnesis: Props["anamnesis"];
+  professional?: TrainingProfessional;
   onBack: () => void;
   onPlanUpdated: (p: WorkspaceTrainingPlan) => void;
 }) {
@@ -497,9 +507,8 @@ function PlanDetail({
       const doc = generateWorkoutPlanPdf(plan, exercises, {
         patientName: patient.name,
         professional: {
-          // TODO: membership ainda não expõe nome/CRN/cidade; preencher quando houver perfil do profissional.
-          name: null,
-          registration: null,
+          name: professional?.name ?? null,
+          registration: professional?.registration ?? null,
           city: null,
         },
       });
@@ -1222,7 +1231,7 @@ function PlanList({
 
 // ── Main component ────────────────────────────────────────────────────────────
 
-export function WorkspaceTrainingTab({ workspaceId, patient, anamnesis }: Props) {
+export function WorkspaceTrainingTab({ workspaceId, patient, anamnesis, professional }: Props) {
   const [plans, setPlans] = useState<WorkspaceTrainingPlan[]>([]);
   const [loadingPlans, setLoadingPlans] = useState(true);
   const [plansError, setPlansError] = useState("");
@@ -1286,6 +1295,7 @@ export function WorkspaceTrainingTab({ workspaceId, patient, anamnesis }: Props)
         patient={patient}
         plan={selectedPlan}
         anamnesis={anamnesis}
+        professional={professional}
         onBack={() => { setSelectedPlan(null); void loadPlans(); }}
         onPlanUpdated={(updated) => {
           setSelectedPlan(updated);

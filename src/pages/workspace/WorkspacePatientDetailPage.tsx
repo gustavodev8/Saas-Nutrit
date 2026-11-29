@@ -157,7 +157,7 @@ export default function WorkspacePatientDetailPage() {
   const [saving, setSaving] = useState(false);
   const [useTemplateOpen, setUseTemplateOpen] = useState(false);
   const [error, setError] = useState("");
-  const [workspaceNameSnapshot, setWorkspaceNameSnapshot] = useState<{ workspaceId: string | null; name: string | null }>({ workspaceId: null, name: null });
+  const [workspaceNameSnapshot, setWorkspaceNameSnapshot] = useState<{ workspaceId: string | null; name: string | null; displayName: string | null; crn: string | null }>({ workspaceId: null, name: null, displayName: null, crn: null });
   const [mealPlanSnapshot, setMealPlanSnapshot] = useState<{
     scope: string | null;
     status: "loading" | "loaded" | "error";
@@ -193,6 +193,13 @@ export default function WorkspacePatientDetailPage() {
   const patient = snapshot.scope === scope ? snapshot.patient : null;
   const patientWorkspaceId = patient?.workspace_id ?? null;
   const workspaceName = workspaceNameSnapshot.workspaceId === workspaceId ? workspaceNameSnapshot.name : null;
+  const workspaceProfileReady = workspaceNameSnapshot.workspaceId === workspaceId;
+  // Identidade do profissional para os PDFs (assinatura/cabeçalho): prefere o nome do
+  // profissional (display_name) e cai para o nome do workspace/clínica, depois o e-mail.
+  const professionalName = (workspaceProfileReady ? workspaceNameSnapshot.displayName : null)
+    ?? workspaceName
+    ?? userEmail;
+  const professionalCrn = workspaceProfileReady ? workspaceNameSnapshot.crn : null;
   const mealPlansEnabled = isWorkspaceMealPlansEnabled();
   const visibleMealPlanSnapshot = mealPlanSnapshot.scope === scope ? mealPlanSnapshot : null;
 
@@ -323,11 +330,11 @@ export default function WorkspacePatientDetailPage() {
 
   useEffect(() => {
     let active = true;
-    if (!workspaceReady || !workspaceId) { setWorkspaceNameSnapshot({ workspaceId: null, name: null }); return () => { active = false; }; }
-    setWorkspaceNameSnapshot({ workspaceId, name: null });
-    void workspaceSupabase.from("workspaces").select("name").eq("id", workspaceId).maybeSingle()
-      .then(({ data }) => { if (active) setWorkspaceNameSnapshot({ workspaceId, name: data?.name ?? null }); })
-      .catch(() => { if (active) setWorkspaceNameSnapshot({ workspaceId, name: null }); });
+    if (!workspaceReady || !workspaceId) { setWorkspaceNameSnapshot({ workspaceId: null, name: null, displayName: null, crn: null }); return () => { active = false; }; }
+    setWorkspaceNameSnapshot({ workspaceId, name: null, displayName: null, crn: null });
+    void workspaceSupabase.from("workspaces").select("name, display_name, crn").eq("id", workspaceId).maybeSingle()
+      .then(({ data }) => { if (active) setWorkspaceNameSnapshot({ workspaceId, name: data?.name ?? null, displayName: data?.display_name ?? null, crn: data?.crn ?? null }); })
+      .catch(() => { if (active) setWorkspaceNameSnapshot({ workspaceId, name: null, displayName: null, crn: null }); });
     return () => { active = false; };
   }, [authUserId, workspaceId, workspaceReady]);
 
@@ -605,7 +612,8 @@ export default function WorkspacePatientDetailPage() {
                   key={`${workspaceId}:${patient.id}:exames`}
                   workspaceId={workspaceId}
                   patient={patient}
-                  professionalName={workspaceName ?? userEmail}
+                  professionalName={professionalName}
+                  professionalCrn={professionalCrn}
                 />
               )}
 
@@ -615,7 +623,8 @@ export default function WorkspacePatientDetailPage() {
                   key={`${workspaceId}:${patient.id}:relatorio`}
                   workspaceId={workspaceId}
                   patient={patient}
-                  professionalName={workspaceName ?? userEmail}
+                  professionalName={professionalName}
+                  professionalCrn={professionalCrn}
                 />
               )}
 
@@ -626,7 +635,8 @@ export default function WorkspacePatientDetailPage() {
                   workspaceId={workspaceId}
                   patientId={patient.id}
                   patientName={patient.name}
-                  professionalName={workspaceName ?? userEmail}
+                  professionalName={professionalName}
+                  professionalCrn={professionalCrn}
                 />
               )}
 
@@ -799,6 +809,7 @@ export default function WorkspacePatientDetailPage() {
                   key={`${workspaceId}:${patient.id}:training`}
                   workspaceId={workspaceId ?? ""}
                   patient={patient}
+                  professional={{ name: professionalName, registration: professionalCrn }}
                 />
               )}
 
