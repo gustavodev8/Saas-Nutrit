@@ -32,6 +32,7 @@ import { isWorkspaceExamsEnabled } from "@/lib/workspaceExams";
 import { isWorkspacePrescriptionsEnabled } from "@/lib/workspacePrescriptions";
 import { isWorkspaceReportsEnabled } from "@/lib/workspaceReports";
 import { workspaceSupabase } from "@/lib/workspaceSupabase";
+import { getWorkspaceSignatureUrl } from "@/lib/workspaceSettings";
 import {
   fetchWorkspacePatient,
   fetchWorkspacePatients,
@@ -157,7 +158,7 @@ export default function WorkspacePatientDetailPage() {
   const [saving, setSaving] = useState(false);
   const [useTemplateOpen, setUseTemplateOpen] = useState(false);
   const [error, setError] = useState("");
-  const [workspaceNameSnapshot, setWorkspaceNameSnapshot] = useState<{ workspaceId: string | null; name: string | null; displayName: string | null; crn: string | null }>({ workspaceId: null, name: null, displayName: null, crn: null });
+  const [workspaceNameSnapshot, setWorkspaceNameSnapshot] = useState<{ workspaceId: string | null; name: string | null; displayName: string | null; crn: string | null; signatureUrl: string | null }>({ workspaceId: null, name: null, displayName: null, crn: null, signatureUrl: null });
   const [mealPlanSnapshot, setMealPlanSnapshot] = useState<{
     scope: string | null;
     status: "loading" | "loaded" | "error";
@@ -200,6 +201,7 @@ export default function WorkspacePatientDetailPage() {
     ?? workspaceName
     ?? userEmail;
   const professionalCrn = workspaceProfileReady ? workspaceNameSnapshot.crn : null;
+  const professionalSignatureUrl = workspaceProfileReady ? workspaceNameSnapshot.signatureUrl : null;
   const mealPlansEnabled = isWorkspaceMealPlansEnabled();
   const visibleMealPlanSnapshot = mealPlanSnapshot.scope === scope ? mealPlanSnapshot : null;
 
@@ -330,11 +332,19 @@ export default function WorkspacePatientDetailPage() {
 
   useEffect(() => {
     let active = true;
-    if (!workspaceReady || !workspaceId) { setWorkspaceNameSnapshot({ workspaceId: null, name: null, displayName: null, crn: null }); return () => { active = false; }; }
-    setWorkspaceNameSnapshot({ workspaceId, name: null, displayName: null, crn: null });
-    void workspaceSupabase.from("workspaces").select("name, display_name, crn").eq("id", workspaceId).maybeSingle()
-      .then(({ data }) => { if (active) setWorkspaceNameSnapshot({ workspaceId, name: data?.name ?? null, displayName: data?.display_name ?? null, crn: data?.crn ?? null }); })
-      .catch(() => { if (active) setWorkspaceNameSnapshot({ workspaceId, name: null, displayName: null, crn: null }); });
+    if (!workspaceReady || !workspaceId) { setWorkspaceNameSnapshot({ workspaceId: null, name: null, displayName: null, crn: null, signatureUrl: null }); return () => { active = false; }; }
+    setWorkspaceNameSnapshot({ workspaceId, name: null, displayName: null, crn: null, signatureUrl: null });
+    void workspaceSupabase.from("workspaces").select("name, display_name, crn, signature_path").eq("id", workspaceId).maybeSingle()
+      .then(async ({ data }) => {
+        if (!active) return;
+        setWorkspaceNameSnapshot({ workspaceId, name: data?.name ?? null, displayName: data?.display_name ?? null, crn: data?.crn ?? null, signatureUrl: null });
+        const sigPath = (data as { signature_path?: string | null } | null)?.signature_path ?? null;
+        if (sigPath) {
+          const url = await getWorkspaceSignatureUrl(sigPath).catch(() => null);
+          if (active && url) setWorkspaceNameSnapshot((prev) => prev.workspaceId === workspaceId ? { ...prev, signatureUrl: url } : prev);
+        }
+      })
+      .catch(() => { if (active) setWorkspaceNameSnapshot({ workspaceId, name: null, displayName: null, crn: null, signatureUrl: null }); });
     return () => { active = false; };
   }, [authUserId, workspaceId, workspaceReady]);
 
@@ -614,6 +624,7 @@ export default function WorkspacePatientDetailPage() {
                   patient={patient}
                   professionalName={professionalName}
                   professionalCrn={professionalCrn}
+                  professionalSignatureUrl={professionalSignatureUrl}
                 />
               )}
 
@@ -625,6 +636,7 @@ export default function WorkspacePatientDetailPage() {
                   patient={patient}
                   professionalName={professionalName}
                   professionalCrn={professionalCrn}
+                  professionalSignatureUrl={professionalSignatureUrl}
                 />
               )}
 
@@ -637,6 +649,7 @@ export default function WorkspacePatientDetailPage() {
                   patientName={patient.name}
                   professionalName={professionalName}
                   professionalCrn={professionalCrn}
+                  professionalSignatureUrl={professionalSignatureUrl}
                 />
               )}
 

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
-import { ArrowRight, Building2, CalendarDays, Check, CreditCard, Loader2, Mail, Palette, Settings, Shield, User, Users } from "lucide-react";
+import { ArrowRight, Building2, CalendarDays, Check, CreditCard, Loader2, Mail, Palette, PenLine, Settings, Shield, Trash2, Upload, User, Users } from "lucide-react";
 import { WorkspaceBookingSettingsTab } from "@/components/workspace/WorkspaceBookingSettingsTab";
 import { useSearchParams } from "react-router-dom";
 import { Button } from "@/components/ui/button";
@@ -10,11 +10,14 @@ import {
   ALL_PORTAL_TABS,
   fetchWorkspaceInfo,
   fetchWorkspaceMembers,
+  getWorkspaceSignatureUrl,
+  removeWorkspaceSignature,
   ROLE_LABELS,
   STATUS_LABELS,
   updateWorkspaceName,
   updateWorkspaceProfile,
   updateWorkspacePortal,
+  uploadWorkspaceSignature,
   type WorkspaceInfo,
   type WorkspaceMemberInfo,
 } from "@/lib/workspaceSettings";
@@ -91,6 +94,12 @@ function PerfilTab({ workspaceId, isOwner }: { workspaceId: string; isOwner: boo
   const [error, setError] = useState("");
   const savedTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
+  const [signaturePath, setSignaturePath] = useState<string | null>(null);
+  const [signatureUrl, setSignatureUrl] = useState<string | null>(null);
+  const [sigBusy, setSigBusy] = useState(false);
+  const [sigError, setSigError] = useState("");
+  const sigInputRef = useRef<HTMLInputElement | null>(null);
+
   useEffect(() => {
     let active = true;
     fetchWorkspaceInfo(workspaceId)
@@ -103,11 +112,49 @@ function PerfilTab({ workspaceId, isOwner }: { workspaceId: string; isOwner: boo
           specialty:    data.specialty ?? "",
           bio:          data.bio ?? "",
         });
+        setSignaturePath(data.signature_path ?? null);
+        if (data.signature_path) {
+          void getWorkspaceSignatureUrl(data.signature_path)
+            .then((url) => { if (active) setSignatureUrl(url); })
+            .catch(() => {});
+        }
       })
       .catch((e: unknown) => { if (active) setError(e instanceof Error ? e.message : "Erro ao carregar."); })
       .finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
   }, [workspaceId]);
+
+  const handleSignatureFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (e.target) e.target.value = "";
+    if (!file || !isOwner) return;
+    setSigBusy(true); setSigError("");
+    try {
+      const path = await uploadWorkspaceSignature(workspaceId, file, signaturePath);
+      setSignaturePath(path);
+      setSignatureUrl(await getWorkspaceSignatureUrl(path));
+      setInfo((prev) => prev ? { ...prev, signature_path: path } : prev);
+    } catch (err: unknown) {
+      setSigError(err instanceof Error ? err.message : "Não foi possível enviar a assinatura.");
+    } finally {
+      setSigBusy(false);
+    }
+  };
+
+  const handleRemoveSignature = async () => {
+    if (!isOwner || !signaturePath) return;
+    setSigBusy(true); setSigError("");
+    try {
+      await removeWorkspaceSignature(workspaceId, signaturePath);
+      setSignaturePath(null);
+      setSignatureUrl(null);
+      setInfo((prev) => prev ? { ...prev, signature_path: null } : prev);
+    } catch (err: unknown) {
+      setSigError(err instanceof Error ? err.message : "Não foi possível remover a assinatura.");
+    } finally {
+      setSigBusy(false);
+    }
+  };
 
   const set = (k: keyof typeof form, v: string) => { setForm((f) => ({ ...f, [k]: v })); setSaved(false); };
 
@@ -157,6 +204,45 @@ function PerfilTab({ workspaceId, isOwner }: { workspaceId: string; isOwner: boo
           maxLength={500} disabled={!isOwner}
           className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm resize-none disabled:opacity-50" />
         <p className="text-xs text-muted-foreground text-right">{form.bio.length}/500</p>
+      </div>
+      <div className="space-y-1.5">
+        <Label className="flex items-center gap-1.5"><PenLine size={14} aria-hidden="true" /> Assinatura nos PDFs</Label>
+        <p className="text-xs text-muted-foreground">
+          Imagem da sua assinatura (PNG com fundo transparente fica melhor). Aparece nos PDFs de solicitação de exame, relatório e prescrição. Máx. 2 MB.
+        </p>
+        <div className="flex flex-wrap items-center gap-3 pt-1">
+          <div className="flex h-16 w-44 items-center justify-center rounded-md border border-dashed border-input bg-white">
+            {signatureUrl
+              ? <img src={signatureUrl} alt="Assinatura" className="max-h-14 max-w-[160px] object-contain" />
+              : <span className="text-xs text-muted-foreground">Sem assinatura</span>}
+          </div>
+          {isOwner && (
+            <div className="flex items-center gap-2">
+              <input
+                ref={sigInputRef}
+                type="file"
+                accept="image/png,image/jpeg,image/webp"
+                className="hidden"
+                onChange={handleSignatureFile}
+              />
+              <Button
+                type="button" size="sm" variant="outline"
+                onClick={() => sigInputRef.current?.click()}
+                disabled={sigBusy}
+              >
+                {sigBusy
+                  ? <><Loader2 size={14} className="animate-spin" />Enviando…</>
+                  : <><Upload size={14} />{signaturePath ? "Trocar" : "Enviar assinatura"}</>}
+              </Button>
+              {signaturePath && !sigBusy && (
+                <Button type="button" size="sm" variant="ghost" className="text-destructive hover:text-destructive" onClick={handleRemoveSignature}>
+                  <Trash2 size={14} />Remover
+                </Button>
+              )}
+            </div>
+          )}
+        </div>
+        {sigError && <p className="text-sm text-destructive">{sigError}</p>}
       </div>
       {error && <p className="text-sm text-destructive">{error}</p>}
       {isOwner && (

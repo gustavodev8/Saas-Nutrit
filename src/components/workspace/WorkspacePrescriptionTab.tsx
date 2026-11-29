@@ -54,6 +54,8 @@ interface WorkspacePrescriptionTabProps {
   professionalName?: string | null;
   /** Registro profissional (CRN) para o cabeçalho/assinatura do PDF. */
   professionalCrn?: string | null;
+  /** URL (assinada) da imagem de assinatura do profissional. */
+  professionalSignatureUrl?: string | null;
 }
 
 const PHARMA_FORMS = ["Cápsulas", "Sachê", "Solução oral", "Comprimidos", "Creme", "Gel"];
@@ -77,11 +79,12 @@ export function WorkspacePrescriptionTab({
   patientName,
   professionalName,
   professionalCrn,
+  professionalSignatureUrl,
 }: WorkspacePrescriptionTabProps) {
   const displayName = patientName?.trim() || "Paciente";
   const professional = useMemo<PrescriptionProfessional>(
-    () => ({ name: professionalName ?? null, crn: professionalCrn ?? null }),
-    [professionalName, professionalCrn],
+    () => ({ name: professionalName ?? null, crn: professionalCrn ?? null, signatureUrl: professionalSignatureUrl ?? null }),
+    [professionalName, professionalCrn, professionalSignatureUrl],
   );
 
   const [substrates, setSubstrates] = useState<Substrate[]>([]);
