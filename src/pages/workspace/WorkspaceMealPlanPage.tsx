@@ -242,6 +242,7 @@ export default function WorkspaceMealPlanPage() {
         {loading && <p role="status" className="rounded-md border bg-background p-6 text-sm text-muted-foreground">Carregando plano alimentar...</p>}
         {!loading && error && <p role="alert" className="rounded-md border border-destructive/30 bg-background p-4 text-sm text-destructive">{error}</p>}
         {canExport && scopedPlan && <>
+          <div className="flex flex-wrap items-center gap-2">
           <Button type="button" variant="outline" onClick={() => setPdfScope(scope)}><Printer size={16} />PDF do plano salvo</Button>
           <Button type="button" variant="outline" onClick={() => setEmailOpen(true)}>
             <Mail size={16} />Enviar por e-mail
@@ -314,6 +315,7 @@ export default function WorkspaceMealPlanPage() {
             title="Exportar plano alimentar" description="Escolha as opções que devem aparecer no PDF da versão salva."
             confirmLabel="Baixar PDF" emptyMessage="Nenhuma refeição com opções alternativas."
             onOpenChange={(open) => setPdfScope(open ? scope : null)} onConfirm={exportPdf} />
+          </div>
         </>}
         {!loading && scopedPatient && scopedPlan && <><header className="flex flex-wrap items-center justify-between gap-3 border-b pb-3"><div className="min-w-0"><p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">{scopedPlan.id ? "Editar plano alimentar" : "Novo plano alimentar"}</p><h1 className="truncate text-xl font-semibold tracking-tight sm:text-2xl">{scopedPatient.name}</h1></div><span className="shrink-0 rounded-md border bg-background px-2.5 py-1 text-xs text-muted-foreground">Paciente #{scopedPatient.id}</span></header><WorkspaceMealPlanEditor key={scope ?? "workspace-meal-plan-empty"} workspaceId={workspaceId ?? ""} scopeKey={scope ?? ""} initialPlan={scopedPlan} onSave={handleSave} saving={saving} onAutosave={handleAutosave} canAutosave={!isNew && !!scopedPlan?.id} energyProfile={scopedEnergy} /></>}
       </div>
