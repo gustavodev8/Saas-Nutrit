@@ -1,9 +1,44 @@
 # Migração do Dr. Fillipe — legado (System A) → tenant do workspace (System B)
 
-> **Status:** PLANO / runbook. Nada aqui foi aplicado. Auditoria ao vivo em produção
-> (projeto `qwwltjaoftnsuvpgrsmm`) em **2026-11-30**. Antes de executar, rodar o
-> **dry-run em staging** e revisar com calma. Itens marcados _(verificar)_ dependem de
-> confirmação na hora.
+> **Status:** ✅ **OPÇÃO B EXECUTADA EM PROD — 2026-11-30.** Reassociação silenciosa concluída
+> e verificada. O restante (Opção A: isolação + login + billing) continua como plano.
+> Auditoria e execução ao vivo em produção (projeto `qwwltjaoftnsuvpgrsmm`).
+
+---
+
+## 0. O QUE FOI FEITO (execução 2026-11-30)
+
+- **Workspace criado:** `Fillipe David` → id **`056b54a1-1a56-4b5a-b45b-991e1bde3bd7`**;
+  `workspace_members` com o login da clínica (`bancosempremaisnut`, uid `c50e538d-…`) como
+  **owner / active**.
+- **Backup (plano FREE = sem PITR):** cópia COMPLETA das **1.476 linhas** afetadas no schema
+  **`bkp_fillipe_20261130`** (RLS on, schema não exposto na API). Retido para rollback.
+- **Escopo REAL = 20 tabelas** (o audit ao vivo achou 4 que a lista original esqueceria:
+  `prescription_block_items` [91], `patient_photos` [1], `workout_sessions` [6],
+  `workout_plan_exercises` [11]). Reassociadas **1.475 linhas / 41 pacientes**.
+- **Catálogo global NÃO tocado:** `diet_templates` (126 nulos = modelos do sistema) e
+  `workout_exercise_catalog` (25). Um "update geral de workspace_id IS NULL" teria sugado isso
+  pro Fillipe — por isso o escopo é só tabelas de paciente.
+- **Obstáculo achado no dry-run:** unique index parcial
+  `bookings_workspace_group_session_uidx (workspace_id, booking_group_id, session_number) WHERE workspace_id IS NOT NULL`.
+  Reservas **id 104 e 105** são duplicata (double-submit, 5s de intervalo, ambas `completed`).
+  **Fix não-destrutivo:** movidas 15/16 reservas; a **id 105 ficou com `workspace_id` NULL**
+  (segue visível no admin legado; decidir depois se purga a dup).
+- **Mecânica:** `BEGIN; SET session_replication_role=replica;` → 20 UPDATEs → `SET … = origin;`
+  → `COMMIT;`. `replica` desliga triggers/FK/RLS mas **não** unique indexes (por isso o erro de
+  reserva apareceu — e foi tratado).
+- **Admin intacto:** isolação `20261104020000` NÃO aplicada → as policies do admin continuam
+  vendo tudo. O Fillipe segue no `/admin` normalmente; nada mudou pra ele.
+- **Portal:** contas 48/58 confirmadas como teste (logins `paciente`/`teste22`, e-mails
+  `@portal.local`, `last_login_at` nulo) → **0 ação**.
+
+**Rollback (se necessário):** `UPDATE <tabela> SET workspace_id = NULL WHERE workspace_id = '056b54a1-1a56-4b5a-b45b-991e1bde3bd7'`
+sob `session_replication_role = replica` nas 20 tabelas, **ou** restaurar de `bkp_fillipe_20261130`.
+
+**Falta (Opção A, quando quiser o cutover):** aplicar isolação `20261104020000`, mover o login do
+Fillipe para `/workspace`, configurar billing (`workspace_subscriptions`), limpar a reserva dup 105.
+
+---
 
 ---
 
