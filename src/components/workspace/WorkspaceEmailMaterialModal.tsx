@@ -1,7 +1,15 @@
 import { useState } from "react";
-import { FileText, Loader2, Mail, Send, X } from "lucide-react";
+import { FileText, Loader2, Mail, Send } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { sendWorkspaceMaterial, type WorkspaceMaterialAttachment } from "@/lib/workspaceMaterialEmail";
@@ -67,31 +75,23 @@ export function WorkspaceEmailMaterialModal({
   };
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-4 backdrop-blur-sm"
-      onClick={(e) => { if (e.target === e.currentTarget && !sending) onClose(); }}
-    >
-      <div className="w-full max-w-lg overflow-hidden rounded-2xl border border-border bg-background shadow-2xl">
-        <div className="flex items-center justify-between gap-3 border-b border-border bg-[#166b50]/5 px-5 py-4">
-          <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#166b50] text-white">
-              <Mail size={16} />
-            </div>
-            <div>
-              <h2 className="text-base font-semibold text-foreground">Enviar por e-mail</h2>
-              <p className="text-xs text-muted-foreground">O PDF é anexado automaticamente.</p>
-            </div>
-          </div>
-          <button
-            type="button" onClick={onClose} disabled={sending}
-            className="rounded-full border border-border p-1.5 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:opacity-40"
-            aria-label="Fechar"
-          >
-            <X size={16} />
-          </button>
-        </div>
+    <Dialog open onOpenChange={(open) => { if (!open && !sending) onClose(); }}>
+      <DialogContent
+        className="flex max-h-[88dvh] w-[min(92vw,34rem)] flex-col gap-0 overflow-hidden rounded-2xl p-0"
+        onInteractOutside={(e) => { if (sending) e.preventDefault(); }}
+        onEscapeKeyDown={(e) => { if (sending) e.preventDefault(); }}
+      >
+        <DialogHeader className="shrink-0 space-y-1 border-b border-border px-5 py-4 text-left sm:px-6">
+          <DialogTitle className="flex items-center gap-2.5 text-base">
+            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#166b50]/10 text-[#166b50]">
+              <Mail size={16} aria-hidden="true" />
+            </span>
+            Enviar por e-mail
+          </DialogTitle>
+          <DialogDescription>Anexamos o PDF automaticamente ao enviar.</DialogDescription>
+        </DialogHeader>
 
-        <div className="space-y-4 px-5 py-5">
+        <div className="flex-1 space-y-4 overflow-y-auto px-5 py-5 sm:px-6">
           <div className="space-y-1.5">
             <Label htmlFor="wem-to">Para</Label>
             <Input id="wem-to" value={to} readOnly disabled className="bg-muted/40" />
@@ -108,27 +108,29 @@ export function WorkspaceEmailMaterialModal({
           <div className="space-y-1.5">
             <Label htmlFor="wem-body">Mensagem</Label>
             <textarea
-              id="wem-body" rows={7} value={body} onChange={(e) => setBody(e.target.value)} disabled={sending}
-              className="w-full resize-none rounded-md border border-input bg-background px-3 py-2 text-sm leading-relaxed focus:outline-none focus:ring-2 focus:ring-ring disabled:opacity-50"
+              id="wem-body" rows={6} value={body} onChange={(e) => setBody(e.target.value)} disabled={sending}
+              className="min-h-[120px] w-full resize-y rounded-md border border-input bg-background px-3 py-2 text-sm leading-relaxed focus:outline-none focus:ring-2 focus:ring-ring disabled:opacity-50"
             />
           </div>
 
           <div className="flex items-center gap-2 rounded-lg border border-dashed border-border bg-muted/20 px-3 py-2.5">
-            <FileText size={16} className="shrink-0 text-[#166b50]" />
+            <FileText size={16} className="shrink-0 text-[#166b50]" aria-hidden="true" />
             <span className="truncate text-sm text-foreground">{filename}</span>
           </div>
         </div>
 
-        <div className="flex items-center justify-end gap-2 border-t border-border bg-muted/20 px-5 py-3.5">
-          <Button type="button" variant="outline" size="sm" onClick={onClose} disabled={sending}>Cancelar</Button>
+        <DialogFooter className="shrink-0 gap-2 border-t border-border bg-muted/20 px-5 py-3.5 sm:px-6">
+          <Button type="button" variant="outline" size="sm" onClick={() => { if (!sending) onClose(); }} disabled={sending}>
+            Cancelar
+          </Button>
           <Button
             type="button" size="sm" onClick={handleSend} disabled={!canSend}
             className="bg-[#166b50] hover:bg-[#145e45] text-white"
           >
             {sending ? <><Loader2 size={14} className="animate-spin" />Enviando…</> : <><Send size={14} />Enviar</>}
           </Button>
-        </div>
-      </div>
-    </div>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   );
 }
