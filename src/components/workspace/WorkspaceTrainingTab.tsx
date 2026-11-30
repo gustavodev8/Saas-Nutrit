@@ -5,7 +5,8 @@ import {
 import {
   AlertTriangle, ArrowLeft, Brain, CalendarDays, CheckCircle2, ChevronRight,
   ChevronDown, ChevronUp, Copy,
-  Dumbbell, Edit2, Info, Loader2, PauseCircle, Plus, Printer, Sparkles, Trash2, Users, Zap,
+  Dumbbell, Edit2, Info, Loader2, PauseCircle, Plus, Printer, RefreshCw, Share2,
+  Smartphone, Sparkles, Trash2, Users, Zap,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -24,8 +25,11 @@ import {
   duplicateWorkspaceTrainingPlan,
   fetchWorkspaceExerciseNames,
   fetchWorkspaceTrainingExercises,
+  fetchWorkspaceTrainingPlanById,
   fetchWorkspaceTrainingPlans,
   nextDuplicateDayLabel,
+  publishWorkspaceTrainingToPortal,
+  unpublishWorkspaceTrainingFromPortal,
   updateWorkspaceTrainingExercise,
   updateWorkspaceTrainingExercisePosition,
   updateWorkspaceTrainingPlan,
@@ -451,10 +455,8 @@ function PlanDetail({
   const [deletingExId, setDeletingExId] = useState<number | null>(null);
 
   const [exerciseNameHistory, setExerciseNameHistory] = useState<string[]>([]);
+  const [publishing, setPublishing] = useState<"publish" | "unpublish" | null>(null);
   const { toast } = useToast();
-
-  // TODO: publicar o treino no portal do paciente depende de unificar
-  // `workspace_training_*` com o modelo `workout_plans` do admin.
 
   useEffect(() => {
     let active = true;
@@ -523,6 +525,59 @@ function PlanDetail({
         variant: "destructive",
       });
     }
+  };
+
+  const refreshPlanPublishState = async () => {
+    try {
+      const fresh = await fetchWorkspaceTrainingPlanById(workspaceId, plan.id);
+      if (fresh) onPlanUpdated(fresh);
+    } catch {
+      /* estado de publicação é best-effort; a ação já concluiu */
+    }
+  };
+
+  const handlePublish = async () => {
+    if (exercises.length === 0) {
+      toast({
+        title: "Adicione ao menos um exercício",
+        description: "A ficha precisa de exercícios para ser publicada no portal.",
+        variant: "destructive",
+      });
+      return;
+    }
+    setPublishing("publish");
+    try {
+      await publishWorkspaceTrainingToPortal(plan.id);
+      await refreshPlanPublishState();
+      toast({
+        title: plan.published_at ? "Ficha republicada" : "Ficha publicada no portal",
+        description: `${patient.name} já pode ver esta ficha no portal do paciente.`,
+      });
+    } catch (e) {
+      toast({
+        title: "Não foi possível publicar no portal",
+        description: e instanceof Error ? e.message : undefined,
+        variant: "destructive",
+      });
+    } finally { setPublishing(null); }
+  };
+
+  const handleUnpublish = async () => {
+    setPublishing("unpublish");
+    try {
+      await unpublishWorkspaceTrainingFromPortal(plan.id);
+      await refreshPlanPublishState();
+      toast({
+        title: "Ficha removida do portal",
+        description: "A ficha não aparece mais para o paciente.",
+      });
+    } catch (e) {
+      toast({
+        title: "Não foi possível remover do portal",
+        description: e instanceof Error ? e.message : undefined,
+        variant: "destructive",
+      });
+    } finally { setPublishing(null); }
   };
 
   const handleAddExercise = async (input: WorkspaceTrainingExerciseInput, addAnother = false) => {
@@ -646,6 +701,18 @@ function PlanDetail({
     status: plan.status,
   };
 
+  const isPublished = Boolean(plan.published_at);
+  const publishedAtLabel = plan.published_at
+    ? new Date(plan.published_at).toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit", year: "numeric" })
+    : null;
+  const lastEditedAt = Math.max(
+    plan.updated_at ? new Date(plan.updated_at).getTime() : 0,
+    ...exercises.map((e) => (e.updated_at ? new Date(e.updated_at).getTime() : 0)),
+  );
+  const hasUnpublishedChanges = isPublished && plan.published_at
+    ? lastEditedAt > new Date(plan.published_at).getTime()
+    : false;
+
   return (
     <div className="space-y-5">
       {/* Header */}
@@ -714,6 +781,69 @@ function PlanDetail({
           </div>
         </div>
       )}
+
+      {/* Portal do paciente */}
+      <div className="rounded-lg border bg-background p-4">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div className="flex items-start gap-3">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#166b50]/10 text-[#166b50]">
+              <Smartphone size={17} />
+            </div>
+            <div className="space-y-1">
+              <div className="flex items-center gap-2 flex-wrap">
+                <h3 className="text-sm font-semibold">Portal do paciente</h3>
+                {isPublished ? (
+                  <span className="inline-flex items-center gap-1 rounded-full border border-[#166b50]/30 bg-[#166b50]/10 px-2 py-0.5 text-[11px] font-medium text-[#166b50]">
+                    <CheckCircle2 size={11} />No portal
+                  </span>
+                ) : (
+                  <span className="inline-flex items-center rounded-full border px-2 py-0.5 text-[11px] font-medium text-muted-foreground">
+                    Não publicada
+                  </span>
+                )}
+                {hasUnpublishedChanges && (
+                  <span className="inline-flex items-center gap-1 rounded-full border border-amber-300 bg-amber-50 px-2 py-0.5 text-[11px] font-medium text-amber-700">
+                    <AlertTriangle size={11} />Alterações não publicadas
+                  </span>
+                )}
+              </div>
+              <p className="text-xs text-muted-foreground">
+                {isPublished
+                  ? hasUnpublishedChanges
+                    ? `Publicada em ${publishedAtLabel}. Republique para enviar as últimas alterações ao paciente.`
+                    : `Publicada em ${publishedAtLabel}. O paciente vê esta ficha e registra as sessões no portal.`
+                  : "Publique para que o paciente veja a ficha e registre os treinos no portal."}
+              </p>
+            </div>
+          </div>
+          <div className="flex items-center gap-2">
+            <Button type="button" size="sm"
+              className="h-8 text-xs bg-[#166b50] hover:bg-[#145e45] text-white"
+              disabled={loadingEx || exercises.length === 0 || publishing !== null}
+              onClick={() => void handlePublish()}>
+              {publishing === "publish"
+                ? <><Loader2 size={13} className="animate-spin" />Publicando…</>
+                : isPublished
+                  ? <><RefreshCw size={13} />Republicar</>
+                  : <><Share2 size={13} />Publicar no portal</>}
+            </Button>
+            {isPublished && (
+              <Button type="button" size="sm" variant="outline" className="h-8 text-xs"
+                disabled={publishing !== null}
+                onClick={() => void handleUnpublish()}>
+                {publishing === "unpublish"
+                  ? <Loader2 size={13} className="animate-spin" />
+                  : "Remover do portal"}
+              </Button>
+            )}
+          </div>
+        </div>
+        {exercises.length === 0 && !loadingEx && (
+          <p className="mt-2 text-xs text-muted-foreground">
+            Adicione ao menos um exercício para habilitar a publicação.
+          </p>
+        )}
+      </div>
 
       {/* Intelligence panel */}
       <IntelligencePanel plan={plan} exercises={exercises} patient={patient} anamnesis={anamnesis} />

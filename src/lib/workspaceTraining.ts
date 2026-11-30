@@ -25,6 +25,10 @@ export interface WorkspaceTrainingPlan {
   status: TrainingStatus;
   created_at: string;
   updated_at: string;
+  /** Raiz workout_plans desta ficha no portal (null = nunca publicada). */
+  published_workout_plan_id: number | null;
+  /** Quando a ficha foi publicada no portal (null = não publicada / removida). */
+  published_at: string | null;
 }
 
 export interface WorkspaceTrainingPlanInput {
@@ -178,6 +182,40 @@ export async function deleteWorkspaceTrainingPlan(
     .delete()
     .eq("workspace_id", workspaceId)
     .eq("id", planId);
+  if (error) throw new Error(error.message);
+}
+
+export async function fetchWorkspaceTrainingPlanById(
+  workspaceId: string,
+  planId: number,
+): Promise<WorkspaceTrainingPlan | null> {
+  const { data, error } = await workspaceSupabase
+    .from("workspace_training_plans")
+    .select("*")
+    .eq("workspace_id", workspaceId)
+    .eq("id", planId)
+    .maybeSingle();
+  if (error) throw new Error(error.message);
+  return (data as WorkspaceTrainingPlan | null) ?? null;
+}
+
+// ── Publicação no portal do paciente ──────────────────────────────────────────
+// Materializa o plano (plano + exercícios por day_label) na estrutura versionada
+// workout_* que o portal já lê e sobre a qual o paciente registra sessões.
+
+/** Publica (ou republica, substituindo a ficha anterior) o plano no portal. */
+export async function publishWorkspaceTrainingToPortal(planId: number): Promise<void> {
+  const { error } = await workspaceSupabase.rpc("publish_workspace_training_to_portal", {
+    p_plan_id: planId,
+  });
+  if (error) throw new Error(error.message);
+}
+
+/** Remove a ficha do portal do paciente (arquiva a versão publicada). */
+export async function unpublishWorkspaceTrainingFromPortal(planId: number): Promise<void> {
+  const { error } = await workspaceSupabase.rpc("unpublish_workspace_training_from_portal", {
+    p_plan_id: planId,
+  });
   if (error) throw new Error(error.message);
 }
 
