@@ -36,11 +36,13 @@
 Volume pequeno (~41 pacientes) → migração rápida, cabe numa transação.
 
 ### Achados que reduzem risco
-- **Portal dos pacientes = quase não-problema:** só existem **2 contas** em
-  `patient_portal_accounts` e **2** `patient_portal_workspace_links` (os 2 pacientes de
-  workspace). Os 41 pacientes legados do Fillipe **não têm login de portal** → migrar não
-  quebra acesso de paciente. _(verificar: confirmar que as 2 contas são de pacientes de
-  workspace, não legados.)_
+- **Portal dos pacientes = impacto baixo (corrigido 2026-11-30 após prep):** há **2 contas
+  ativas** em `patient_portal_accounts`, e — ao contrário do que eu tinha assumido — **são de
+  pacientes LEGADOS**: `patient 48` (login `paciente`) e `patient 58` (login `teste22`), ambos
+  `workspace_id IS NULL`. Os nomes de login têm **cara de teste**. Os outros ~39 legados não têm
+  login de portal. **Tratamento:** se forem contas de teste, **excluir antes** da migração; se
+  forem reais, **re-linkar** (passo 7, SQL pronto abaixo). De qualquer forma, é pequeno (2
+  pacientes), não os 41.
 - **CPF sem duplicidade no legado:** `0` CPFs repetidos entre os 41. Mover todos para **um**
   workspace **não viola** o índice `patients_workspace_cpf_normalized_key`.
 
@@ -50,10 +52,13 @@ Volume pequeno (~41 pacientes) → migração rápida, cabe numa transação.
   **tudo**, inclusive dados com `workspace_id`. Consequência boa: migrar **não quebra** o
   admin hoje (ele continua vendo os dados). Consequência a decidir: sem ela, não há isolamento
   real — o admin legado e o workspace enxergam os mesmos dados.
-- **Identidade do owner indefinida:** não há `auth.users` com e-mail `fillipe/david/nutri`.
-  Precisa definir **qual auth user** será o owner do workspace do Fillipe (o dele, se existir
-  com outro e-mail, ou criar um). O workspace exige 1 linha em `workspace_members (role=owner,
-  status=active)`.
+- **Identidade do owner — candidato encontrado (prep 2026-11-30):** `is_admin_email()` lê da
+  tabela `admin_emails`, que tem **2 e-mails**: o **de plataforma (dev)** e o **login da clínica
+  do Fillipe** (`bancosempremai...@gmail.com`, auth user próprio). O owner do workspace deve ser
+  o **auth user do login da clínica**. _(Os e-mails/uids concretos foram passados ao usuário no
+  chat; mantidos fora deste doc por privacidade.)_ **Confirmar** com o usuário qual dos dois e
+  usar o uid dele como `:owner`. O workspace exige `workspace_members (role=owner,
+  status=active)` (o default de `status` já é `'active'`).
 
 ### Obstáculo técnico central: triggers
 Um `UPDATE ... SET workspace_id = …` **direto é bloqueado**. Triggers relevantes:
@@ -107,9 +112,9 @@ vendo tudo). Serve como passo 1 do cutover, reversível, sem mexer no login dele
 6. `COMMIT;`
 
 ### Pós-migração
-7. **Portal:** para cada paciente legado que precise de portal, criar
-   `patient_portal_workspace_links` + conta. Hoje = 0 pacientes legados com conta → provável
-   nada a fazer _(verificar)_.
+7. **Portal:** os pacientes legados **48** (`paciente`) e **58** (`teste22`) têm conta de portal
+   ativa. Se forem reais → re-linkar (SQL no passo 7 do script); se forem teste → excluir as
+   contas antes. Os demais ~39 legados não têm portal, nada a fazer.
 8. **Smoke test** logado como o nutri do workspace: abrir Pacientes, um plano alimentar, um
    treino, relatório, agenda — confirmar que tudo aparece sob o workspace.
 9. **(Opção A)** aplicar `20261104020000` em staging→prod e mover o login do Fillipe para
@@ -131,8 +136,10 @@ vendo tudo). Serve como passo 1 do cutover, reversível, sem mexer no login dele
 
 BEGIN;
 
--- (1) Workspace + membership — se ainda não existir
--- INSERT INTO public.workspaces (id, name, display_name) VALUES (gen_random_uuid(), 'Fillipe David', 'Dr. Fillipe David') RETURNING id;  -- anote o id => :ws
+-- (1) Workspace + membership — colunas confirmadas na prep (só `name` é obrigatório em workspaces;
+--     id/created_at/portal_tabs têm default; workspace_members precisa de workspace_id/user_id/role,
+--     status default já = 'active'). :owner = auth uid do login da clínica.
+-- INSERT INTO public.workspaces (name, display_name) VALUES ('Fillipe David', 'Dr. Fillipe David') RETURNING id;  -- anote o id => :ws
 -- INSERT INTO public.workspace_members (workspace_id, user_id, role, status) VALUES (:ws, :owner, 'owner', 'active');
 
 -- (2) Desliga triggers/FK/RLS SÓ nesta sessão
@@ -171,6 +178,17 @@ UNION ALL SELECT 'consultation_records', count(*) FROM public.consultation_recor
 
 -- COMMIT;   -- só depois de conferir a verificação
 -- ROLLBACK; -- se algo divergir
+
+-- (7) PORTAL — re-link dos pacientes legados 48/58, SÓ se forem reais e mantidos (DEPOIS do COMMIT).
+--     patient_portal_workspace_links(auth_user_id, workspace_id, patient_id, status['active' def], ...).
+--     Eles já têm auth_user_id na conta de portal, então dá p/ linkar direto:
+-- INSERT INTO public.patient_portal_workspace_links (auth_user_id, workspace_id, patient_id, status)
+--   SELECT a.auth_user_id, :ws, a.patient_id, 'active'
+--   FROM public.patient_portal_accounts a
+--   WHERE a.patient_id IN (48,58) AND a.auth_user_id IS NOT NULL
+--   ON CONFLICT DO NOTHING;
+--     Caminho "abençoado": fluxo de convite (create_patient_portal_link_invitation +
+--     accept_patient_portal_link_invitation). Se 48/58 forem teste → pular e excluir as contas.
 ```
 
 ---
@@ -184,7 +202,8 @@ UNION ALL SELECT 'consultation_records', count(*) FROM public.consultation_recor
 - [ ] (A) `20261104020000` revisada e testada em staging
 - [ ] (A) billing: `workspace_subscriptions` do Fillipe (trial/cortesia) definido
 - [ ] Janela combinada, admin sem escrever durante a execução
-- [ ] Pós: smoke logado como o nutri + conferir portal dos 2 pacientes existentes
+- [ ] Decidir sobre as 2 contas de portal legadas (48/58): reais → re-link; teste → excluir
+- [ ] Pós: smoke logado como o nutri (Pacientes/plano/treino/relatório/agenda)
 - [ ] Rollback ensaiado (sei restaurar/reverter)
 
 ---
@@ -194,7 +213,9 @@ UNION ALL SELECT 'consultation_records', count(*) FROM public.consultation_recor
 O **produto** está pronto (paridade clínica + fundação no ar). A **migração do Fillipe** é um
 projeto à parte, mas **menor do que parecia**: volume pequeno, CPF sem duplicata, portal
 praticamente sem impacto. Os pontos que **ainda não estão prontos** e precisam de decisão
-humana antes de executar: (1) **owner auth** do workspace, (2) **A vs B** (cutover x
-reassociação), (3) **isolação `20261104020000`** se for cutover, (4) **billing** do tenant.
+humana antes de executar: (1) **confirmar o owner auth** (candidato já achado = login da
+clínica), (2) **A vs B** (cutover x reassociação), (3) **isolação `20261104020000`** se for
+cutover, (4) **billing** do tenant. A prep também descobriu que os pacientes de portal 48/58 são
+legados (decidir: reais → re-link, teste → excluir).
 Com o dry-run em staging + backup, dá para fazer **com segurança** — mas não às cegas e não sem
 essas 4 decisões.
