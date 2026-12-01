@@ -4,11 +4,43 @@
 // AUTOSSUFICIENTE (sem imports de ../_shared) para permitir deploy pelo dashboard do Supabase.
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 
+// SEC-C-03: o CORS era `*` num endpoint que ENVIA e-mail com material
+// clínico. A origem correta é a do piloto SaaS (`SAAS_SITE_URL`).
+// Implementado localmente (sem `_shared`) por causa da restrição
+// autossuficiente acima — mesma regra de `assertAllowedOrigin`.
+const siteUrl = Deno.env.get("SAAS_SITE_URL")?.trim() || Deno.env.get("SITE_URL")?.trim() || "";
+
+function normalizeOrigin(value: string) {
+  return value.replace(/\/+$/, "").toLowerCase();
+}
+
 const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Origin": siteUrl || "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
 };
+
+function assertAllowedOrigin(req: Request): Response | null {
+  if (!siteUrl) return null;
+
+  const allowed = normalizeOrigin(siteUrl);
+  const origin = req.headers.get("origin")?.trim();
+  const referer = req.headers.get("referer")?.trim();
+
+  if (origin && normalizeOrigin(origin) !== allowed) {
+    return json({ error: "Origem nao autorizada." }, 403);
+  }
+
+  if (
+    referer &&
+    !normalizeOrigin(referer).startsWith(`${allowed}/`) &&
+    normalizeOrigin(referer) !== allowed
+  ) {
+    return json({ error: "Origem nao autorizada." }, 403);
+  }
+
+  return null;
+}
 
 const MAX_ATTACHMENTS = 8;
 const MAX_BASE64_BYTES = 14 * 1024 * 1024;
@@ -58,6 +90,10 @@ serve(async (req) => {
     if (!supabaseUrl || !serviceKey || !resendKey) {
       return json({ error: "Envio de e-mail não configurado." }, 503);
     }
+
+    // Rejeita requisição vinda de origem não autorizada.
+    const originError = assertAllowedOrigin(req);
+    if (originError) return originError;
 
     // ── Autenticação: precisa de um JWT de usuário (não anon/service) ──
     const authHeader = req.headers.get("Authorization") ?? "";

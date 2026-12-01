@@ -77,10 +77,23 @@ export async function requireAuthenticatedAdmin(
     return jsonResponse({ error: "Sessão inválida. Faça login novamente." }, 401, corsHeaders);
   }
 
+  // SEC: `VITE_ADMIN_EMAIL` foi REMOVIDO desta lista de propósito.
+  //
+  // Variáveis com prefixo `VITE_` são embutidas no bundle do cliente pelo
+  // Vite — o valor é público. Usar essa variável como fonte de autorização
+  // criava um caminho paralelo ao banco: o e-mail admin chegava pela
+  // variável client-visible, sem passar por `public.admin_emails` (a
+  // fonte de verdade auditável) e sem a trilha de auditoria que a
+  // allowlist do banco garante.
+  //
+  // A ordem agora é: (1) `ADMIN_EMAILS`/`ADMIN_EMAIL` como secrets das
+  // Edge Functions (servidor), (2) fallback para `public.admin_emails`
+  // via `isDatabaseAdmin`. O `VITE_ADMIN_EMAIL` continua existindo no
+  // front-end apenas como *exibição* de quem é admin — nunca como
+  // autorização.
   const allowlistRaw =
     Deno.env.get("ADMIN_EMAILS") ??
     Deno.env.get("ADMIN_EMAIL") ??
-    Deno.env.get("VITE_ADMIN_EMAIL") ??
     "";
 
   const allowedEmails = allowlistRaw

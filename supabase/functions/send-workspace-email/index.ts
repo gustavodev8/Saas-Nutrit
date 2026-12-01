@@ -1,9 +1,20 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
+// SEC-C-03: o CORS era `*`. `send-workspace-email` envia e-mails
+// transacionais (boas-vindas, assinatura ativa, trial expirando) e tem
+// um ramo administrativo (`admin-new-signup`) — origem restrita ao
+// piloto SaaS (`SAAS_SITE_URL`).
+const siteUrl = Deno.env.get("SAAS_SITE_URL")?.trim() || Deno.env.get("SITE_URL")?.trim() || "";
+
+function normalizeOrigin(value: string) {
+  return value.replace(/\/+$/, "").toLowerCase();
+}
+
 const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Origin": siteUrl || "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
 };
 
 function escapeHtml(str: string): string {
@@ -146,6 +157,25 @@ serve(async (req) => {
       );
     }
 
+    // Rejeita requisição vinda de origem não autorizada.
+    if (siteUrl) {
+      const allowed = normalizeOrigin(siteUrl);
+      const origin = req.headers.get("origin")?.trim();
+      const referer = req.headers.get("referer")?.trim();
+      const unauthorized =
+        (origin && normalizeOrigin(origin) !== allowed) ||
+        (referer &&
+          !normalizeOrigin(referer).startsWith(`${allowed}/`) &&
+          normalizeOrigin(referer) !== allowed);
+
+      if (unauthorized) {
+        return new Response(
+          JSON.stringify({ error: "Origem nao autorizada." }),
+          { status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" } },
+        );
+      }
+    }
+
     const authHeader = req.headers.get("authorization")?.trim() ?? "";
     const token = authHeader.replace(/^Bearer\s+/i, "").trim();
     const isServiceCall = token && supabaseServiceKey && token === supabaseServiceKey;
@@ -171,10 +201,15 @@ serve(async (req) => {
           { status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" } },
         );
       }
+      // SEC-C-04: `VITE_ADMIN_EMAIL` removido de propósito.
+      // Variáveis `VITE_*` são embutidas no bundle do cliente pelo Vite
+      // (públicas por design); usar uma delas como fonte de autorização
+      // criava um caminho paralelo a `public.admin_emails` — a fonte de
+      // verdade auditável. `ADMIN_EMAILS`/`ADMIN_EMAIL` são secrets de
+      // Edge Function e continuam válidos.
       const allowedRaw =
         Deno.env.get("ADMIN_EMAILS") ??
         Deno.env.get("ADMIN_EMAIL") ??
-        Deno.env.get("VITE_ADMIN_EMAIL") ??
         "";
       const allowedEmails = allowedRaw.split(",").map((e) => e.trim().toLowerCase()).filter(Boolean);
       if (!allowedEmails.includes(userEmail)) {
@@ -300,7 +335,23 @@ serve(async (req) => {
           <p style="margin:0;font-size:13px;color:#9aada5;">Acesse o painel admin para acompanhar este workspace.</p>
         `,
       });
-      const ok = await sendEmail("gustavu.dev@gmail.com", `Novo cadastro: ${body.workspace_name}`, html);
+      // SEC-M-17: o destinatário estava hardcoded no código de produção.
+      // Agora vem de `ADMIN_EMAILS` (o primeiro da lista), com fallback
+      // para `RESEND_FROM_EMAIL` — nenhum e-mail pessoal no fonte.
+      const notifyEmail = (Deno.env.get("ADMIN_EMAILS") ?? Deno.env.get("ADMIN_EMAIL") ?? "")
+        .split(",")
+        .map((e) => e.trim())
+        .filter(Boolean)[0]
+        ?? (Deno.env.get("RESEND_FROM_EMAIL")?.match(/<([^>]+)>/)?.[1]?.trim() ?? "");
+
+      if (!notifyEmail) {
+        return new Response(
+          JSON.stringify({ error: "Destinatário de notificação não configurado." }),
+          { status: 503, headers: { ...corsHeaders, "Content-Type": "application/json" } },
+        );
+      }
+
+      const ok = await sendEmail(notifyEmail, `Novo cadastro: ${body.workspace_name}`, html);
       return new Response(JSON.stringify({ ok }), {
         status: ok ? 200 : 502,
         headers: { ...corsHeaders, "Content-Type": "application/json" },

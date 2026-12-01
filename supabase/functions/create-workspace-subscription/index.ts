@@ -1,10 +1,17 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import {
+  assertAllowedOrigin,
+  buildCorsHeaders,
+  enforceRateLimit,
+  jsonResponse,
+} from "../_shared/publicEndpoint.ts";
 
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
-};
+// SEC-C-03: o CORS era `*` num endpoint que CRIA assinatura (cobrança).
+// A origem correta é a do piloto SaaS (`SAAS_SITE_URL`); `SITE_URL` é o
+// site legado. Fallback para `*` só quando nenhuma das duas existir.
+const siteUrl = Deno.env.get("SAAS_SITE_URL")?.trim() || Deno.env.get("SITE_URL")?.trim() || "";
+const corsHeaders = buildCorsHeaders("POST, OPTIONS", siteUrl || undefined);
 
 serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
@@ -16,17 +23,28 @@ serve(async (req) => {
     const supabaseAnonKey = Deno.env.get("SUPABASE_ANON_KEY")?.trim();
 
     if (!mpAccessToken || !supabaseUrl || !supabaseServiceKey || !supabaseAnonKey) {
-      return new Response(JSON.stringify({ error: "Configuração incompleta." }), {
-        status: 503, headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
+      return jsonResponse({ error: "Configuração incompleta." }, 503, corsHeaders);
     }
+
+    // Rejeita requisição vinda de origem não autorizada.
+    const originError = assertAllowedOrigin(req, corsHeaders, siteUrl || undefined);
+    if (originError) return originError;
+
+    // SEC-A-08: sem rate limit, um endpoint autenticado de cobrança pode
+    // ser acionado em loop por um titular logado.
+    const rateLimitError = await enforceRateLimit({
+      req,
+      corsHeaders,
+      endpoint: "create-workspace-subscription",
+      limit: 10,
+      windowSeconds: 300,
+    });
+    if (rateLimitError) return rateLimitError;
 
     // Authenticate the caller
     const authHeader = req.headers.get("Authorization");
     if (!authHeader?.startsWith("Bearer ")) {
-      return new Response(JSON.stringify({ error: "Não autorizado." }), {
-        status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
+      return jsonResponse({ error: "Não autorizado." }, 401, corsHeaders);
     }
 
     const userClient = createClient(supabaseUrl, supabaseAnonKey, {
@@ -34,9 +52,7 @@ serve(async (req) => {
     });
     const { data: { user }, error: userError } = await userClient.auth.getUser();
     if (userError || !user) {
-      return new Response(JSON.stringify({ error: "Sessão inválida." }), {
-        status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
+      return jsonResponse({ error: "Sessão inválida." }, 401, corsHeaders);
     }
 
     // Resolve workspace (user must be active owner or member)
