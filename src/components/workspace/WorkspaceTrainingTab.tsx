@@ -213,7 +213,7 @@ function PlanForm({
       </div>
       {error && <p className="text-sm text-destructive">{error}</p>}
       <div className="flex gap-2">
-        <Button type="submit" size="sm" className="bg-[#166b50] hover:bg-[#145e45] text-white" disabled={saving}>
+        <Button type="submit" size="sm" className="bg-primary hover:bg-primary/90 text-primary-foreground" disabled={saving}>
           {saving ? <><Loader2 size={13} className="animate-spin" />Salvando…</> : "Salvar plano"}
         </Button>
         <Button type="button" size="sm" variant="ghost" onClick={onCancel}>Cancelar</Button>
@@ -301,8 +301,8 @@ function ExerciseForm({
               type="button"
               onClick={() => setForm((f) => ({ ...f, sets: p.sets, reps: p.reps }))}
               className={cn(
-                "rounded border px-2 py-0.5 text-xs transition-colors hover:border-[#166b50] hover:text-[#166b50]",
-                active ? "border-[#166b50] bg-[#166b50] text-white hover:text-white" : "border-input bg-background",
+                "rounded border px-2 py-0.5 text-xs transition-colors hover:border-primary hover:text-primary",
+                active ? "border-primary bg-primary text-white hover:text-white" : "border-input bg-background",
               )}
             >
               {p.sets}×{p.reps}
@@ -335,7 +335,7 @@ function ExerciseForm({
       </div>
       {error && <p className="text-xs text-destructive">{error}</p>}
       <div className="flex gap-2">
-        <Button type="submit" size="sm" className="bg-[#166b50] hover:bg-[#145e45] text-white h-8 text-xs" disabled={saving}>
+        <Button type="submit" size="sm" className="bg-primary hover:bg-primary/90 text-primary-foreground h-8 text-xs" disabled={saving}>
           {saving ? <><Loader2 size={11} className="animate-spin" />…</> : "Salvar"}
         </Button>
         {allowAddAnother && (
@@ -379,17 +379,17 @@ function IntelligencePanel({
   if (!hasContent) return null;
 
   return (
-    <div className="rounded-lg border border-[#166b50]/20 bg-[#166b50]/5 p-4 space-y-3">
+    <div className="rounded-lg border border-border bg-primary/5 p-4 space-y-3">
       <div className="flex items-center gap-2">
-        <Brain size={15} className="text-[#166b50]" />
-        <span className="text-sm font-semibold text-[#153f34]">Análise inteligente</span>
+        <Brain size={15} className="text-primary" />
+        <span className="text-sm font-semibold text-foreground">Análise inteligente</span>
       </div>
 
       {result.warnings.map((w, i) => <WarningBadge key={i} w={w} />)}
 
       {result.suggestedGoal && !plan?.goal && (
-        <div className="flex items-start gap-2 rounded-md border border-[#166b50]/30 bg-white/70 px-3 py-2 text-xs text-[#153f34]">
-          <Sparkles size={13} className="text-[#166b50] shrink-0 mt-0.5" />
+        <div className="flex items-start gap-2 rounded-md border border-border bg-background/80 px-3 py-2 text-xs text-foreground">
+          <Sparkles size={13} className="text-primary shrink-0 mt-0.5" />
           <span><strong>Sugestão:</strong> {result.suggestedGoalReason} Considere o objetivo <strong>{GOAL_LABELS[result.suggestedGoal]}</strong>.</span>
         </div>
       )}
@@ -786,14 +786,14 @@ function PlanDetail({
       <div className="rounded-lg border bg-background p-4">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="flex items-start gap-3">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#166b50]/10 text-[#166b50]">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
               <Smartphone size={17} />
             </div>
             <div className="space-y-1">
               <div className="flex items-center gap-2 flex-wrap">
                 <h3 className="text-sm font-semibold">Portal do paciente</h3>
                 {isPublished ? (
-                  <span className="inline-flex items-center gap-1 rounded-full border border-[#166b50]/30 bg-[#166b50]/10 px-2 py-0.5 text-[11px] font-medium text-[#166b50]">
+                  <span className="inline-flex items-center gap-1 rounded-full border border-border bg-primary/10 px-2 py-0.5 text-[11px] font-medium text-primary">
                     <CheckCircle2 size={11} />No portal
                   </span>
                 ) : (
@@ -818,7 +818,7 @@ function PlanDetail({
           </div>
           <div className="flex items-center gap-2">
             <Button type="button" size="sm"
-              className="h-8 text-xs bg-[#166b50] hover:bg-[#145e45] text-white"
+              className="h-8 text-xs bg-primary hover:bg-primary/90 text-primary-foreground"
               disabled={loadingEx || exercises.length === 0 || publishing !== null}
               onClick={() => void handlePublish()}>
               {publishing === "publish"
@@ -854,7 +854,7 @@ function PlanDetail({
           <h3 className="text-sm font-semibold">Exercícios ({exercises.length})</h3>
           {!addingEx && (
             <Button size="sm" onClick={() => setAddingEx(true)}
-              className="h-8 text-xs bg-[#166b50] hover:bg-[#145e45] text-white">
+              className="h-8 text-xs bg-primary hover:bg-primary/90 text-primary-foreground">
               <Plus size={13} />Adicionar exercício
             </Button>
           )}
@@ -879,7 +879,7 @@ function PlanDetail({
             <Dumbbell className="mx-auto mb-3 text-muted-foreground" size={24} />
             <p className="text-sm font-medium">Nenhum exercício cadastrado</p>
             <p className="mt-1 text-xs text-muted-foreground">Adicione os exercícios deste plano.</p>
-            <Button size="sm" className="mt-3 bg-[#166b50] hover:bg-[#145e45] text-white"
+            <Button size="sm" className="mt-3 bg-primary hover:bg-primary/90 text-primary-foreground"
               onClick={() => setAddingEx(true)}>
               <Plus size={13} />Primeiro exercício
             </Button>
@@ -950,7 +950,7 @@ function PlanDetail({
                             onBlur={(e) => void handleInlineUpdate(ex, f.field, e.currentTarget.value)}
                             onKeyDown={(e) => { if (e.key === "Enter") e.currentTarget.blur(); }}
                             className={cn(
-                              "h-7 rounded-md border border-input bg-background px-1.5 text-center text-xs text-foreground focus:outline-none focus:ring-1 focus:ring-[#166b50]",
+                              "h-7 rounded-md border border-input bg-background px-1.5 text-center text-xs text-foreground focus:outline-none focus:ring-1 focus:ring-ring",
                               f.width,
                             )}
                           />
@@ -1163,7 +1163,7 @@ function PlanList({
           <Button size="sm" variant="outline" onClick={() => setShowTemplates((v) => !v)}>
             <Sparkles size={14} />Templates
           </Button>
-          <Button size="sm" className="bg-[#166b50] hover:bg-[#145e45] text-white" onClick={onCreatePlan}>
+          <Button size="sm" className="bg-primary hover:bg-primary/90 text-primary-foreground" onClick={onCreatePlan}>
             <Plus size={14} />Novo plano
           </Button>
         </div>
@@ -1171,9 +1171,9 @@ function PlanList({
 
       {/* Copy plan from another patient */}
       {showCopyPanel && (
-        <div className="rounded-lg border border-[#166b50]/30 bg-[#166b50]/5 p-4 space-y-3">
+        <div className="rounded-lg border border-border bg-primary/5 p-4 space-y-3">
           <div className="flex items-center justify-between gap-2">
-            <p className="text-sm font-semibold text-[#153f34]">Copiar ficha de outro paciente</p>
+            <p className="text-sm font-semibold text-foreground">Copiar ficha de outro paciente</p>
             <button type="button" onClick={closeCopyPanel}
               className="text-xs text-muted-foreground hover:text-foreground">Fechar</button>
           </div>
@@ -1220,7 +1220,7 @@ function PlanList({
           {copyFromError && <p className="text-sm text-destructive">{copyFromError}</p>}
 
           {copyPatients.length > 0 && (
-            <Button type="button" size="sm" className="bg-[#166b50] hover:bg-[#145e45] text-white"
+            <Button type="button" size="sm" className="bg-primary hover:bg-primary/90 text-primary-foreground"
               disabled={!sourcePlanId || loadingSourcePlans || copyingFromPatient}
               onClick={() => void handleCopyFromPatient()}>
               {copyingFromPatient
@@ -1233,8 +1233,8 @@ function PlanList({
 
       {/* Smart suggestion (when no plans yet) */}
       {plans.length === 0 && suggestion.suggestedGoal && (
-        <div className="flex items-start gap-2 rounded-lg border border-[#166b50]/30 bg-[#166b50]/5 px-4 py-3 text-sm text-[#153f34]">
-          <Brain size={16} className="text-[#166b50] shrink-0 mt-0.5" />
+        <div className="flex items-start gap-2 rounded-lg border border-border bg-primary/5 px-4 py-3 text-sm text-foreground">
+          <Brain size={16} className="text-primary shrink-0 mt-0.5" />
           <div>
             <span className="font-medium">Sugestão baseada na anamnese: </span>
             {suggestion.suggestedGoalReason}{" "}
@@ -1260,7 +1260,7 @@ function PlanList({
                 onClick={() => void handleApplyTemplate(tpl)}
                 className={cn(
                   "rounded-lg border p-3 text-left transition-colors hover:bg-muted disabled:opacity-50",
-                  suggestion.suggestedGoal === tpl.goal && "border-[#166b50]/40 bg-[#166b50]/5",
+                  suggestion.suggestedGoal === tpl.goal && "border-primary/40 bg-primary/5",
                 )}
               >
                 <div className="flex items-center gap-2 mb-1">
@@ -1275,7 +1275,7 @@ function PlanList({
                 <p className="text-xs text-muted-foreground mt-0.5">{tpl.description}</p>
                 <p className="text-xs text-muted-foreground mt-1">{tpl.exercises.length} exercícios</p>
                 {applyingTemplate === tpl.goal && (
-                  <div className="flex items-center gap-1 mt-2 text-xs text-[#166b50]">
+                  <div className="flex items-center gap-1 mt-2 text-xs text-primary">
                     <Loader2 size={11} className="animate-spin" />Aplicando…
                   </div>
                 )}
@@ -1305,7 +1305,7 @@ function PlanList({
             <Button size="sm" variant="outline" onClick={() => setShowTemplates(true)}>
               <Sparkles size={14} />Templates
             </Button>
-            <Button size="sm" className="bg-[#166b50] hover:bg-[#145e45] text-white" onClick={onCreatePlan}>
+            <Button size="sm" className="bg-primary hover:bg-primary/90 text-primary-foreground" onClick={onCreatePlan}>
               <Plus size={14} />Novo plano
             </Button>
           </div>
