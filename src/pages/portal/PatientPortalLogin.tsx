@@ -60,13 +60,19 @@ export default function PatientPortalLogin() {
           </CardHeader>
           <CardContent className="space-y-4">
             {infoMessage ? (
-              <div className="rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
+              <div
+                role="status"
+                aria-live="polite"
+                className="rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800"
+              >
                 {infoMessage}
               </div>
             ) : null}
 
             {feedback ? (
               <div
+                role={feedback.type === "error" ? "alert" : "status"}
+                aria-live={feedback.type === "error" ? "assertive" : "polite"}
                 className={`rounded-2xl px-4 py-3 text-sm ${
                   feedback.type === "success"
                     ? "border border-emerald-200 bg-emerald-50 text-emerald-800"

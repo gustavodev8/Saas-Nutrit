@@ -340,7 +340,7 @@ export function WorkspaceBookingSettingsTab({ workspaceId, workspaceName }: { wo
                 {copied ? <Check size={15} className="text-green-600" /> : <Copy size={15} />}
               </Button>
               <Button type="button" variant="outline" size="icon" asChild>
-                <a href={bookingUrl} target="_blank" rel="noreferrer"><ExternalLink size={15} /></a>
+                <a href={bookingUrl} target="_blank" rel="noopener noreferrer"><ExternalLink size={15} /></a>
               </Button>
             </div>
           </div>

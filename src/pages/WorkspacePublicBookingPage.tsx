@@ -642,7 +642,11 @@ export default function WorkspacePublicBookingPage() {
                 </Label>
               </div>
 
-              {error && <p className="text-sm text-destructive text-center">{error}</p>}
+              {error && (
+                <p role="alert" aria-live="assertive" className="text-sm text-destructive text-center">
+                  {error}
+                </p>
+              )}
 
               {/* PIX submit button (card submit is handled by the brick itself) */}
               {paymentMethod === "pix" && (
@@ -740,7 +744,7 @@ export default function WorkspacePublicBookingPage() {
                   <a
                     href={googleCalendarUrl(calEvent)}
                     target="_blank"
-                    rel="noreferrer"
+                    rel="noopener noreferrer"
                     className="inline-flex items-center gap-2 rounded-xl border border-[#166b50] px-4 py-2 text-sm font-medium text-[#166b50] hover:bg-[#e6f1eb]/50 transition-colors"
                   >
                     <CalendarDays size={16} />

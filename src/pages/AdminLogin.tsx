@@ -106,7 +106,11 @@ const AdminLogin = () => {
                 </button>
               </div>
               {error && (
-                <p className="mt-1 flex items-center gap-1.5 text-sm text-destructive">
+                <p
+                  role="alert"
+                  aria-live="assertive"
+                  className="mt-1 flex items-center gap-1.5 text-sm text-destructive"
+                >
                   <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-destructive" />
                   {error}
                 </p>

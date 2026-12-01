@@ -528,4 +528,48 @@ describe("WorkspacePatientDetailPage", () => {
     expect(screen.getByRole("heading", { name: "Bia" })).toBeInTheDocument();
     expect(screen.queryByRole("link", { name: "Plano de Ana atrasado" })).not.toBeInTheDocument();
   });
+  it("liga cada aba ao painel com aria-controls, id e role=tabpanel", async () => {
+    renderPage();
+    await screen.findByRole("heading", { name: "Ana" });
+
+    const centralTab = screen.getByRole("tab", { name: "Central" });
+    const panel = screen.getByRole("tabpanel");
+
+    // A aba declara o painel que ela controla.
+    expect(centralTab).toHaveAttribute("aria-controls", "patient-tabpanel");
+    // O painel tem id estavel e e rotulado pela aba ativa.
+    expect(panel).toHaveAttribute("id", "patient-tabpanel");
+    expect(panel).toHaveAttribute("aria-labelledby", "patient-tab-central");
+    expect(centralTab).toHaveAttribute("id", "patient-tab-central");
+
+    // Ao trocar de aba, o rotulo do painel passa a apontar para a nova aba.
+    openTab("Perfil");
+    const perfilTab = screen.getByRole("tab", { name: "Perfil" });
+    const perfilPanel = screen.getByRole("tabpanel");
+
+    expect(perfilTab).toHaveAttribute("aria-controls", "patient-tabpanel");
+    expect(perfilPanel).toHaveAttribute("aria-labelledby", "patient-tab-perfil");
+    expect(perfilTab).toHaveAttribute("id", "patient-tab-perfil");
+  });
+
+  it("todas as abas visiveis apontam para um painel existente", async () => {
+    renderPage();
+    await screen.findByRole("heading", { name: "Ana" });
+
+    const tabs = screen.getAllByRole("tab");
+    expect(tabs.length).toBeGreaterThan(1);
+
+    for (const tab of tabs) {
+      const controls = tab.getAttribute("aria-controls");
+      expect(controls).toBeTruthy();
+      // O id referenciado precisa existir no documento.
+      expect(document.getElementById(controls!)).not.toBeNull();
+      // E toda aba precisa ter id proprio (o painel usa o da aba ativa).
+      expect(tab.id).toBeTruthy();
+    }
+
+    // O painel ativo e rotulado pela aba selecionada.
+    const selected = tabs.find(tab => tab.getAttribute("aria-selected") === "true")!;
+    expect(screen.getByRole("tabpanel")).toHaveAttribute("aria-labelledby", selected.id);
+  });
 });

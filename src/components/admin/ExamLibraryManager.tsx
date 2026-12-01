@@ -157,7 +157,12 @@ function ExamSlideOver({
   return (
     <div className="fixed inset-0 z-50 flex">
       {/* Overlay */}
-      <div className="flex-1 bg-black/40 backdrop-blur-sm" onClick={onClose} />
+      <button
+        type="button"
+        aria-label="Fechar painel de exames"
+        onClick={onClose}
+        className="flex-1 bg-black/40 backdrop-blur-sm cursor-default"
+      />
 
       {/* Panel */}
       <div className="w-full max-w-[520px] h-full bg-background border-l border-border flex flex-col shadow-2xl overflow-hidden">

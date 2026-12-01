@@ -113,7 +113,7 @@ export function WorkspaceMeasurementCharts({ workspaceId, patientId }: Props) {
   return (
     <div className="rounded-xl border border-border bg-card/50 p-4 space-y-4">
       <div className="flex items-center gap-2">
-        <TrendingUp size={15} className="text-[#166b50]" />
+        <TrendingUp size={15} className="text-primary" />
         <p className="text-sm font-semibold text-foreground">Evolução</p>
         <span className="text-xs text-muted-foreground">— {pts.length} avaliações</span>
       </div>
@@ -123,7 +123,7 @@ export function WorkspaceMeasurementCharts({ workspaceId, patientId }: Props) {
           <MiniChart
             title="Peso"
             pts={pts}
-            lines={[{ key: "weight", color: "#166b50", name: "Peso", unit: " kg" }]}
+            lines={[{ key: "weight", color: "hsl(var(--chart-weight))", name: "Peso", unit: " kg" }]}
           />
         )}
         {showBodyFat && (
@@ -131,8 +131,8 @@ export function WorkspaceMeasurementCharts({ workspaceId, patientId }: Props) {
             title="Composição corporal"
             pts={pts}
             lines={[
-              ...(hasData(pts, "body_fat")  ? [{ key: "body_fat"  as keyof Pt, color: "#e07b39", name: "% Gordura", unit: "%" }] : []),
-              ...(hasData(pts, "lean_mass") ? [{ key: "lean_mass" as keyof Pt, color: "#1a8464", name: "M. Magra",  unit: " kg" }] : []),
+              ...(hasData(pts, "body_fat")  ? [{ key: "body_fat"  as keyof Pt, color: "hsl(var(--chart-body-fat))", name: "% Gordura", unit: "%" }] : []),
+              ...(hasData(pts, "lean_mass") ? [{ key: "lean_mass" as keyof Pt, color: "hsl(var(--chart-lean-mass))", name: "M. Magra",  unit: " kg" }] : []),
             ]}
           />
         )}
@@ -143,8 +143,8 @@ export function WorkspaceMeasurementCharts({ workspaceId, patientId }: Props) {
           title="Circunferências"
           pts={pts}
           lines={[
-            ...(hasData(pts, "waist") ? [{ key: "waist" as keyof Pt, color: "#7c5cbf", name: "Cintura", unit: " cm" }] : []),
-            ...(hasData(pts, "hip")   ? [{ key: "hip"   as keyof Pt, color: "#c45c8a", name: "Quadril", unit: " cm" }] : []),
+            ...(hasData(pts, "waist") ? [{ key: "waist" as keyof Pt, color: "hsl(var(--chart-waist))", name: "Cintura", unit: " cm" }] : []),
+            ...(hasData(pts, "hip")   ? [{ key: "hip"   as keyof Pt, color: "hsl(var(--chart-hip))", name: "Quadril", unit: " cm" }] : []),
           ]}
         />
       )}

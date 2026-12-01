@@ -73,6 +73,8 @@ export default function WorkspaceAgendaPage() {
             key={key}
             type="button"
             role="tab"
+            id={`agenda-tab-${key}`}
+            aria-controls="agenda-tabpanel"
             aria-selected={view === key}
             onClick={() => setView(key)}
             className={cn(
@@ -85,6 +87,13 @@ export default function WorkspaceAgendaPage() {
         ))}
       </div>
 
+      <div
+        role="tabpanel"
+        id="agenda-tabpanel"
+        aria-labelledby={`agenda-tab-${view}`}
+        tabIndex={0}
+        className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
+      >
       {view === "reservas" && (
         workspaceId
           ? <WorkspaceReservationsPanel workspaceId={workspaceId} />
@@ -201,6 +210,7 @@ export default function WorkspaceAgendaPage() {
           )}
         </>
       )}
+      </div>
     </div>
   );
 }
