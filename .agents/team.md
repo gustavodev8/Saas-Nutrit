@@ -1,146 +1,100 @@
-# Equipe Codex do Projeto
+# Equipe de Execucao do Projeto
 
-Este arquivo define a divisao padrao de subagentes para o projeto
-`nutri_ladingpage`.
+Este arquivo descreve o modelo de execucao em 3 niveis usado no repositorio
+`nutri_ladingpage`. Ele substitui a versao anterior, que citava uma API de
+spawn (`multi_agent_v1.spawn_agent`) e modelos (`gpt-5.5`, `gpt-5.4`) que nao
+existem no harness atual.
 
-Os subagentes nao sao processos fixos rodando no repositorio. Eles sao
-acionados sob demanda pelo coordenador quando uma tarefa puder ser dividida
-com seguranca.
+A fonte da verdade e `.coordination/PROTOCOLO.md` (versionado pelo
+coordenador). Este arquivo resume o mesmo protocolo para quem abre o repo sem
+o contexto do ciclo.
 
-## Regra central
+## Os 3 niveis
 
-O coordenador tecnico integra todo trabalho.
+| Nivel | Papel | Quem | Pode |
+|---|---|---|---|
+| 1 | **Magistral** | gestor + Claude orquestrador principal | Define grupos, escopo e prioridade; arbitra conflitos entre grupos; guia delegadores travados; aprova entregas; aciona o gestor so para decisoes que dependem dele |
+| 2 | **Delegador** | 1 Claude por grupo | Recebe o escopo do grupo, quebra em tarefas atomicas, distribui aos executores, revisa as entregas, consolida o relatorio do grupo. **Nao implementa.** |
+| 3 | **Executor** | Claude Sonnet, varios em paralelo por grupo | Tarefa de escopo fechado (arquivos + criterio de pronto definidos). Implementa, escreve testes, devolve evidencia (diff + testes). **Nao commita.** |
 
-- Define prioridade e escopo.
-- Decide quando acionar subagentes.
-- Evita edicao simultanea no mesmo arquivo.
-- Revisa alteracoes antes de aceitar.
-- Roda validacoes.
-- Faz commit e push quando autorizado.
+O harness real e o Claude Code: o nivel 1 e a sessao principal, o nivel 2 e um
+delegador por grupo e o nivel 3 sao subagentes lancados com a ferramenta
+`Agent` (`subagent_type: "general-purpose"`, `model: "sonnet"`).
 
-Politica de modelos do projeto:
+## Grupos
 
-- Coordenador tecnico: `gpt-5.5` com raciocinio `high`.
-- Subagentes QA/Banco: `gpt-5.5` com raciocinio `medium` ou `gpt-5.4` com
-  raciocinio `high`.
-- Demais subagentes: `gpt-5.5` com raciocinio `medium` ou `gpt-5.4` com
-  raciocinio `high`.
+| # | Grupo | Dominio |
+|---|---|---|
+| 1 | Testes | unitarios, integracao, E2E dos fluxos criticos, cobertura |
+| 2 | Organizacao | estrutura, lint, formatacao, codigo morto/duplicado, documentacao |
+| 3 | Seguranca | auth/authz, validacao de entrada, injecao/XSS/CSRF, segredos, dependencias, rate limit, LGPD |
+| 4 | UI/UX | design system, responsividade, acessibilidade, estados de loading/erro/vazio |
+| 5 | Mercado | concorrentes e tendencias do nicho (com fontes e data), lacunas de funcionalidade e UX |
 
-Ao usar `multi_agent_v1.spawn_agent`, aplicar essa politica quando o ambiente
-permitir override explicito de modelo. Caso contrario, o agente herda o modelo
-do coordenador.
+## Propriedade de arquivos (fronteiras — sem sobreposicao)
 
-## Coordenador tecnico
+O grupo dono de um arquivo e o UNICO que pode altera-lo. Se um grupo precisa
+de um arquivo de outro, ele **escala ao Magistral** — nao altera por conta
+propria.
 
-Responsavel por decisao final e integracao.
+### G1 — Testes
+- `src/**/*.test.ts`, `src/**/*.test.tsx`
+- `e2e/**`
+- `vitest.config.ts`, `playwright.config.ts`, `playwright-fixture.ts`
+- `src/test/**`
 
-Modelo padrao: `gpt-5.5` com raciocinio `high`.
+### G2 — Organizacao
+- `eslint.config.js`, `vite.config.ts`, `tsconfig*.json`, `package.json`, `package-lock.json`
+- `docs/**`
+- `*.md` na raiz (exceto `BACKLOG-2026-12-01.md` e `CONTINUIDADE-CODEX.md`, do Magistral)
+- `scripts/**`, `.agents/**`
+- Componentes obsoletos declarados no CLAUDE.md: `src/components/ShopSection.tsx`, `src/components/PricingSection.tsx`, `src/components/ScheduleSection.tsx`
 
-Escopo:
-
-- Planejamento e divisao de tarefas.
-- Revisao de patches recebidos dos subagentes.
-- Resolucao de conflitos.
-- Build, testes e verificacao final.
-- Commits e push.
-
-## Subagente UX/Admin
-
-Responsavel por telas administrativas, fluxo visual e experiencia de uso.
-
-Modelo padrao: `gpt-5.5` com raciocinio `medium`.
-Alternativa: `gpt-5.4` com raciocinio `high`.
-
-Escopo principal:
-
-- `src/components/admin/AdminLayout.tsx`
-- `src/pages/admin/AdminDashboard.tsx`
-- telas de conteudo do site
-- navegacao, menus, filtros, paginacao, estados vazios e modais
-- responsividade em telas menores
-
-Nao deve mexer em:
-
-- regras de banco
-- calculos nutricionais
-- fluxo de pagamento
-- regras clinicas sensiveis
-
-## Subagente Plano Alimentar
-
-Responsavel por dieta, alimentos, calculos e PDFs de plano alimentar.
-
-Modelo padrao: `gpt-5.5` com raciocinio `medium`.
-Alternativa: `gpt-5.4` com raciocinio `high`.
-
-Escopo principal:
-
-- `src/pages/admin/AdminPlanoAlimentar.tsx`
-- `src/components/admin/MealTableEditor.tsx`
-- `src/components/admin/FoodSearchInput.tsx`
-- `src/components/admin/TemplateImportModal.tsx`
-- `src/components/admin/MealPresetImportModal.tsx`
-- `src/lib/generateMealPlanPdf.ts`
-- `src/lib/planningUtils.ts`
-- `src/lib/smartSubstitutions.ts`
-- seeds relacionados a alimentos e modelos de dieta
-
-Cuidados:
-
-- Validar calculo calorico ao alterar medida, quantidade ou unidade.
-- Nao duplicar alimentos/modelos sem deduplicacao.
-- Preservar autosave e importacao de templates.
-
-## Subagente Clinica/Prontuario
-
-Responsavel por paciente, prontuario, anamnese, antropometria, exames,
-relatorios e prescricao.
-
-Modelo padrao: `gpt-5.5` com raciocinio `medium`.
-Alternativa: `gpt-5.4` com raciocinio `high`.
-
-Escopo principal:
-
-- `src/pages/admin/AdminPaciente.tsx`
-- `src/pages/admin/AdminRelatorioAntropometrico.tsx`
-- `src/components/admin/AnamnesisForm.tsx`
-- `src/components/admin/AnthropometryWizard.tsx`
-- `src/components/admin/ExamProtocolsTab.tsx`
-- `src/components/admin/ExamRequestScreen.tsx`
-- `src/components/admin/ExamResultsScreen.tsx`
-- `src/components/admin/PrescriptionBuilder.tsx`
-- `src/lib/generatePatientReportPdf.ts`
-- `src/lib/anthropometryUtils.ts`
-
-Cuidados:
-
-- Nao alterar regra clinica sem explicitar impacto.
-- Preservar historico/auditoria do paciente.
-- Evitar mudancas que confundam status de consulta, pagamento e sessoes.
-
-## Subagente Banco/QA
-
-Responsavel por Supabase, migrations, seeds, seguranca, performance e
-validacao.
-
-Modelo padrao: `gpt-5.5` com raciocinio `medium`.
-Alternativa: `gpt-5.4` com raciocinio `high`.
-
-Escopo principal:
-
+### G3 — Seguranca
+- `supabase/**` (migrations, functions, tests, configs)
+- `vercel.json`
 - `src/lib/supabase.ts`
-- `supabase/migrations/`
-- `supabase/seeds/`
-- scripts de importacao/geracao
-- `package.json`
-- testes e validacoes
+- `src/lib/mpWebhookSecurity.ts`, `src/lib/mpWebhookSecurity.test.ts`
+- `src/lib/workspaceAccess*`, `src/lib/workspaceAuth*`
+- `src/components/admin/ProtectedRoute.tsx`, `src/components/workspace/WorkspaceProtectedRoute.tsx`
+- `.env.example`, `.github/**`
 
-Cuidados:
+### G4 — UI/UX
+- `src/components/**` (exceto `src/components/ui/**`, que e shadcn/ui — **somente leitura**, nunca editar)
+- `src/pages/**`
+- `src/contexts/**`, `src/hooks/**`
+- `src/index.css`, `src/App.tsx`, `src/main.tsx`
 
-- Nunca commitar `.env`.
-- Nao aplicar migration destrutiva sem confirmacao.
-- Validar acesso e dados no Supabase quando a tarefa depender do banco.
-- Revisar impacto de RLS, service key, anon key e tabelas com dados sensiveis.
+### G5 — Mercado
+- `docs/market/**` (criado pelo grupo)
+- Todo o resto: **somente leitura**
+
+## Regras de execucao
+
+1. **Executores nao commitam.** Devolvem diff + evidencia de teste. O delegador commita.
+2. **Branch por grupo.** Cada grupo trabalha em branch propria a partir do HEAD da branch de integracao.
+3. **Commits pequenos e focados.** Um commit por tarefa atomica, com mensagem explicando o porque.
+4. **Nenhum arquivo fora do escopo do grupo.** Descobrir que precisa sair do escopo = escalar, nao invadir.
+5. **Nada em producao sem passar pelo Magistral.** Banco, credenciais, deploy e secrets sao do Magistral.
+6. **Nada e declarado corrigido sem execucao.** Teste passando ou comportamento observado, senao e hipotese.
+7. **Duas tentativas malsucedidas = parar e reportar.**
+
+## Ciclo
+
+```
+1. Diagnostico  — cada grupo audita em modo somente leitura, reporta achados com evidencia
+2. Consolidacao — o Magistral funde num backlog unico priorizado
+3. Execucao     — delegadores distribuem; executores trabalham em paralelo
+4. Revisao      — o delegador revisa seus executores; o Magistral revisa os delegadores
+5. Integracao   — merge por grupo, suite completa + build a cada integracao
+6. Repetir      — ate o backlog critico e alto estar zerado e verificado
+```
+
+## Escalonamento
+
+Executores e delegadores escalam ao Magistral em: bloqueios, conflito de
+arquivo entre grupos, decisao de arquitetura, risco de seguranca, ou pedido
+de mudanca em producao.
 
 ## Como dividir trabalho
 

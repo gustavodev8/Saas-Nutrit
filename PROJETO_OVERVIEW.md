@@ -37,7 +37,8 @@ Todo o conteúdo editável do site (`SiteContent`) é gerido centralmente:
 - `src/components/admin/PrescriptionBuilder.tsx` & `MealTableEditor.tsx`: Construtores complexos de dieta.
 
 ## 5. Diretrizes para Modificação
-- **Nunca remover componentes obsoletos** (`ShopSection`, `PricingSection`), apenas não os utilize.
-- **Validação:** Sempre rodar `npm run build` e verificar testes após alterações estruturais.
+- **Componentes obsoletos:** `ShopSection` e `ScheduleSection` foram removidos (não eram importados por nada). `PricingSection` ainda existe, está sem uso e permanece reservado ao Grupo 4 — não importa nem remova sem alinhar com o Magistral.
+- **Validação:** Sempre rodar `npm run build` e `npm run lint` após alterações estruturais.
+- **TypeScript:** o `tsconfig.app.json` **não** está em modo estrito (`strict: false`). Ver a seção "TypeScript" do `CLAUDE.md`.
 - **Segurança:** O painel admin é restrito. Alterações na lógica de auth ou nas policies do Supabase exigem revisão minuciosa.
 - **Sincronização:** Alterações no `ContentContext` devem garantir que o `DEFAULT_CONTENT` permaneça consistente para evitar que o site perca a configuração base ao resetar.
