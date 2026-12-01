@@ -1,6 +1,67 @@
 # Continuidade Codex
 
-## Retomada do roteiro de piloto — 2026-11-25
+## Estado atual — 2026-12-01
+
+- **Branch ativa:** `security/payment-logs-and-booking-policy`, HEAD = `3c567aac`
+- **Base:** `main` (`308e5234`) + merges limpos de:
+  - `security/db-hardening-fixes` (20261209–11: bypass NULL, TRUNCATE anon, ACL payment_logs, RPCs quebradas) — 3 migrations aplicadas em produção via Management API
+  - `fix/booking-list-keyboard-accessibility` (UX-1)
+  - `fix/workspace-dark-mode-tokens` (UX-7, UX-8)
+  - `perf/lazy-pdf-imports` (PERF-1)
+  - `feat/workspace-patient-tabbar-redesign` (PR #32, já em db-hardening-fixes)
+- **Bloqueios removidos:** `SUPABASE_DB_PASSWORD` via CLI continua indisponível, mas todo trabalho de DB usou a Management API (`POST /v1/projects/{ref}/database/query` com `sbp_` token).
+
+## Ciclo de execução — hardening de segurança e deploy de Edge Functions (2026-12-01)
+
+### ✅ Aplicado em produção (verificado por execução)
+
+1. **SEC-2a** — Migration `20261215000000_restrict_payment_logs_read.sql`:
+   - Revoga SELECT de tabela de `authenticated` em `payment_logs`
+   - Cria RPC SECURITY DEFINER `list_payment_logs_admin()` (único caminho de leitura)
+   - EXECUTE revogado de PUBLIC/anon
+   - Policy `payment_logs_admin_select` (SELECT → `is_admin_email()`)
+   - Verificado: anon→42501, admin→38 linhas, service_role→38 linhas, direct table→42501, webhook ok
+
+2. **SEC-2b** — Oracle de enumeração eliminado:
+   - `check-cpf-eligible` agora retorna `eligible: true` constante (atraso uniforme 250 ms)
+   - Checagem de duplicidade movida para `create-pix-payment` (lado servidor, onde o comprador já está pagando)
+   - Sem CPF: verificação pulada (evita 409 falso contra 10 linhas legadas com hash=NULL)
+   - Deploy verificado: 4 entradas distintas (buyer/non-buyer/garbage/vazio) → 1 resposta idêntica
+
+3. **BUG — broadcastAudience 42703**:
+   - Removido `workspace_id=is.null` do filtro de `payment_logs` (a tabela não tem essa coluna)
+   - Deploy: `broadcast-audience-preview`, `send-broadcast`, `send-material`, `send-workspace-material`
+
+4. **BUG — serviceKey ReferenceError em create-pix-payment**:
+   - `serviceKey` estava declarado só dentro de `resolveExpectedProduct()` e usado no ponto de checagem de duplicidade
+   - Hoisted para `serve()` scope
+
+### 📋 Próximos passos obrigatórios
+
+1. **Merge para `main`:** a branch `security/payment-logs-and-booking-policy` está pronta para PR.
+2. **Conflito resolvido** em `WorkspacePatientDetailPage.tsx`: `fix/workspace-dark-mode-tokens` removeu `text-[#166b50]` (hardcoded, invisível no dark mode) → `border-primary text-primary` (CSS variable).
+3. **`VITE_WORKSPACE_MEASUREMENTS_ENABLED` no Vercel:** ausente do ambiente → `workspaceMeasurements` desligado em produção silenciosamente. Adicionar no Vercel Dashboard como `true`.
+4. **Backlog atualizado:** `BACKLOG-2026-12-01.md` reflete SEC-1/2a/2b como ✅ e lista os novos achados.
+
+### Decisões pendentes
+
+1. **Merge em `main`** das 5 branches integradas.
+2. **CSP sem `'unsafe-inline'`** (SEC-5) — mudança visível, pode quebrar SDK do Mercado Pago.
+3. **Falta de `FORCE ROW LEVEL SECURITY`** (SEC-7) — ~50 tabelas com PII.
+4. **Rollout de booking** (Fase A → Edge → UI → smoke → Fase B): a Fase B (`20261207000000`) fecha os grants anônimos diretos de `workspace_bookings`.
+
+## Hardening de agendamento público por workspace — rollout em duas fases — 2026-11-24
+
+- **Estado do código:** o pacote de hardening foi enviado a `main` no commit `6e6d7e8e` (2026-11-24); o endpoint Vercel respondeu HTTP 200, mas os bundles examinados ainda não continham os marcadores RPC novos, portanto a publicação efetiva desse pacote no piloto não foi comprovada. Nenhuma migration, Edge Function remota, dado ou segredo foi alterado.
+- **Fase A — estritamente aditiva:** 20261206000000_workspace_public_booking_hardening_candidate.sql cria RPCs mínimos de leitura pública e redefine create_workspace_booking_atomic para validar, dentro do lock, configuração ativa, escopo/estado do serviço, antecedência, limite futuro, janela ativa, data bloqueada, intervalo e conflito. Ela não remove policies ou grants anônimos legados; por isso PII de `workspace_bookings` permanece exposta até a Fase B.
+- **Edge Function:** create-workspace-booking-payment aceita temporariamente tanto `{ workspace_id, ... }` quanto `{ workspace_slug, ... }`. Se ambos forem recebidos, a consulta exige a mesma configuração ativa; um par divergente não é confiado. A função usa o RPC de slots antes de cobrar, mantém a inserção atômica como autoridade final e aplica rate limit com HMAC, falhando fechada sem SAAS_RATE_LIMIT_HMAC_SECRET.
+- **Fase B — bloqueador imediato de PII:** 20261207000000_workspace_public_booking_contract_candidate.sql remove as policies/grants anônimos diretos. Só pode ser aplicada depois de Fase A, publicação da Edge Function compatível, publicação da UI RPC, smoke explícito dos dois contratos (legado por workspace_id e novo por workspace_slug) e cache gate documentado: refresh forçado ou invalidação equivalente e verificação em navegador/CDN de que nenhum bundle antigo ainda faz leitura anônima direta. Aplicar imediatamente após esse gate, sem janela adicional.
+- **Ordem obrigatória de publicação:** preflight dos secrets SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, MP_ACCESS_TOKEN e SAAS_RATE_LIMIT_HMAC_SECRET -> Fase A migration -> Edge Function compatível -> UI RPC -> smoke dos dois contratos e cache gate -> Fase B migration imediata. Não inverter a ordem nem prolongar o intervalo entre fases.
+- **Preflight remoto (2026-11-25):** CLI Supabase 3.2.0 vinculado corretamente a `qwwltjaoftnsuvpgrsmm`; `migration list --remote` falhou com SQLSTATE `28P01` (senha PostgreSQL inválida), sem SQL nem escrita remota. `SUPABASE_DB_PASSWORD` estava presente, mas não autenticou; não reutilizar até atualização explícita no ambiente.
+- **Validação local:** testes focados de contrato devem cobrir que a Fase A permanece aditiva, que a Fase B contém a contração de `workspace_bookings` e que a inserção atômica mantém as regras de elegibilidade. Não considerar isso como prova de smoke remoto.
+- **Risco adiado:** o sistema ainda não possui timezone explícito por workspace; regras de antecedência usam o timezone do banco. Não adicionar schema nesta entrega; decidir e modelar timezone antes da abertura ampla de agendamento público.
+
+## Tarefa 3 — aba inicial das configurações — 2026-11-24
 
 - **Ambiente de código:** `codex/saas-closed-pilot-release`, `HEAD = origin/main = 8591d054be1e7b8217527b076cad7deb9406bfed` após `git fetch origin`. O único estado preexistente que não deve ser descartado é `supabase/.temp/cli-latest`.
 - **Tarefa 0 do handoff:** verificada na UI de produção `https://nutri-saas-pilot.vercel.app/workspace/modelos/124`. O modelo “Biblioteca Dieta - Emagrecimento 1307 kcal - M001” abriu, mostrou 5 refeições cadastradas e os alimentos/subtotais da refeição expandida. Isso comprova este fluxo e modelo específicos, não todos os modelos.
