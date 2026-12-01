@@ -1,4 +1,4 @@
-import { jsPDF } from "jspdf";
+import type { jsPDF } from "jspdf";
 import type { PatientReport } from "@/lib/supabase";
 import { ageYears, formatBirthDate, formatIsoDate } from "@/lib/patientReportUtils";
 
@@ -116,7 +116,8 @@ export async function generatePatientReportPdf(
     ? ["Nutricionista", professional?.crn?.trim()].filter(Boolean).join(" · ")
     : "Nutricionista · CRN-5";
   const signatureSrc = custom ? professional?.signatureUrl ?? null : "/assinatura.png";
-  const doc = new jsPDF({ unit: "mm", format: "a4" });
+  const { jsPDF: jsPDFCtor } = await import("jspdf");
+  const doc = new jsPDFCtor({ unit: "mm", format: "a4" });
   const pageWidth = doc.internal.pageSize.getWidth();
   const pageHeight = doc.internal.pageSize.getHeight();
   const margin = 14;

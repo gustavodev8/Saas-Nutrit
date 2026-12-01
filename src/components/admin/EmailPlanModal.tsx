@@ -41,7 +41,7 @@ export function EmailPlanModal({ plan, meals, patient, onClose }: Props) {
     setSending(true);
     setShowPdfOptions(false);
     try {
-      const doc = generateMealPlanPdf(plan, meals, patient, { selectedAlternatives, substitutionLayout });
+      const doc = await generateMealPlanPdf(plan, meals, patient, { selectedAlternatives, substitutionLayout });
       const pdfB64 = doc.output("datauristring").split(",")[1];
 
       const { data, error } = await supabase.functions.invoke("send-material", {

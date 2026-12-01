@@ -17,8 +17,8 @@ vi.mock("@/lib/workspaceSupabase", () => ({
 }));
 vi.mock("@/lib/generateMealPlanPdf", async (importOriginal) => {
   const original = await importOriginal<typeof import("@/lib/generateMealPlanPdf")>();
-  return { ...original, generateMealPlanPdf: (...args: Parameters<typeof original.generateMealPlanPdf>) => {
-    const doc = original.generateMealPlanPdf(...args);
+  return { ...original, generateMealPlanPdf: async (...args: Parameters<typeof original.generateMealPlanPdf>) => {
+    const doc = await original.generateMealPlanPdf(...args);
     vi.spyOn(doc, "save").mockImplementation((name) => {
       mocks.download(name, doc.output("arraybuffer"));
       return doc;
@@ -72,7 +72,8 @@ describe("WorkspaceMealPlanPage scope", () => {
     fireEvent.click(screen.getByRole("button", { name: "Salvar plano alimentar" }));
     await vi.waitFor(() => expect(mocks.fetchPlan).toHaveBeenCalledTimes(2));
     fireEvent.click(await screen.findByRole("button", { name: "PDF do plano salvo" }));
-    fireEvent.click(screen.getByRole("button", { name: "Baixar PDF" }));
+    await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Baixar PDF" })); });
+    await vi.waitFor(() => expect(mocks.download).toHaveBeenCalledTimes(1));
     const bytes = mocks.download.mock.calls[0][1] as ArrayBuffer;
     const stream = new TextDecoder("latin1").decode(bytes);
     expect(stream).toContain("Versao salva");
@@ -112,8 +113,8 @@ describe("WorkspaceMealPlanPage scope", () => {
     fireEvent.click(screen.getByRole("button", { name: "PDF do plano salvo" }));
     fireEvent.click(screen.getByRole("button", { name: /Lado a lado/ }));
     fireEvent.click(screen.getByRole("button", { name: "Selecionar todas" }));
-    fireEvent.click(screen.getByRole("button", { name: "Baixar PDF" }));
-    expect(mocks.download).toHaveBeenCalledTimes(1);
+    await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Baixar PDF" })); });
+    await vi.waitFor(() => expect(mocks.download).toHaveBeenCalledTimes(1));
     const [filename, bytes] = mocks.download.mock.calls[0] as [string, ArrayBuffer];
     expect(filename).toBe("plano-alimentar-bia-b.pdf");
     const pdf = await PDFDocument.load(new Uint8Array(bytes));

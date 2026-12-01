@@ -1,4 +1,4 @@
-﻿import { jsPDF } from "jspdf";
+﻿import type { jsPDF } from "jspdf";
 import type { ExamCatalogItem } from "@/lib/supabase";
 
 const RGB = {
@@ -186,7 +186,8 @@ export async function generateExamRequestPdf(
     : DEFAULT_PROFESSIONAL_ROLE;
   const professionalCity = custom ? professional?.city?.trim() || null : DEFAULT_PROFESSIONAL_CITY;
   const signatureSrc = custom ? professional?.signatureUrl ?? null : "/assinatura.png";
-  const doc = new jsPDF({ unit: "mm", format: "a4" });
+  const { jsPDF: jsPDFCtor } = await import("jspdf");
+  const doc = new jsPDFCtor({ unit: "mm", format: "a4" });
   const pageWidth = doc.internal.pageSize.getWidth();
   const pageHeight = doc.internal.pageSize.getHeight();
   const margin = 15;

@@ -3,7 +3,6 @@ import { supabase } from "@/lib/supabase";
 import { Badge } from "@/components/ui/badge";
 import { Loader2, ShoppingBag, User, Mail, Package, Calendar, FileText } from "lucide-react";
 import { useContent } from "@/contexts/ContentContext";
-import { jsPDF } from "jspdf";
 import { toast } from "sonner";
 import { getOperationalErrorMessage, recordOperationalEvent } from "@/lib/operationalLogs";
 
@@ -81,6 +80,7 @@ const AdminPagamentos = () => {
 
   const generateReceiptPdf = async (log: PaymentLog) => {
     try {
+      const { jsPDF } = await import("jspdf");
       const doc = new jsPDF({ unit: "mm", format: "a4" });
       const pageWidth = doc.internal.pageSize.getWidth();
       const margin = 20;

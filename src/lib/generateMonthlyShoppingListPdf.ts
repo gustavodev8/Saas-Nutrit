@@ -1,5 +1,4 @@
-import { jsPDF } from "jspdf";
-import autoTable from "jspdf-autotable";
+import type { jsPDF } from "jspdf";
 import type { MonthlyShoppingListResult } from "@/lib/monthlyShoppingList";
 
 type RGB = [number, number, number];
@@ -247,15 +246,17 @@ function buildRows(groupItems: MonthlyShoppingListResult["groups"][number]["item
   }));
 }
 
-export function generateMonthlyShoppingListPdf(
+export async function generateMonthlyShoppingListPdf(
   result: MonthlyShoppingListResult,
   options: {
     planTitle: string;
     patientName?: string;
     days: number;
   },
-): jsPDF {
-  const doc = new jsPDF({ unit: "mm", format: "a4" });
+): Promise<jsPDF> {
+  const { jsPDF: jsPDFCtor } = await import("jspdf");
+  const autoTable = (await import("jspdf-autotable")).default;
+  const doc = new jsPDFCtor({ unit: "mm", format: "a4" });
   const pageWidth = doc.internal.pageSize.getWidth();
   const pageHeight = doc.internal.pageSize.getHeight();
   const footerY = pageHeight - 10;
