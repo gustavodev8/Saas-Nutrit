@@ -1,72 +1,81 @@
 # Painel de Execução — NutriNutri
 
-Última atualização: 2026-12-01 · Ciclo 1 (Diagnóstico)
+Última atualização: 2026-12-01 · Ciclo 1 (Diagnóstico → Execução)
 
 ## Visão geral
 
-| Grupo | Delegador | Diagnóstico | Execução | Revisão | Integração | Estado |
-|---|---|---|---|---|---|---|
-| 1 · Testes | — | 🔄 | ⬜ | ⬜ | ⬜ | **em andamento** |
-| 2 · Organização | — | 🔄 | ⬜ | ⬜ | ⬜ | **em andamento** |
-| 3 · Segurança | — | 🔄 | ⬜ | ⬜ | ⬜ | **em andamento** |
-| 4 · UI/UX | — | 🔄 | ⬜ | ⬜ | ⬜ | **em andamento** |
-| 5 · Mercado | — | 🔄 | ⬜ | ⬜ | ⬜ | **em andamento** |
+| Grupo | Branch | Diagnóstico | Execução | Revisão | Estado |
+|---|---|---|---|---|---|
+| 1 · Testes | `grupo/g1-testes` | ✅ | 🔄 | ✅ | 2 commits — suíte verde |
+| 2 · Organização | `grupo/g2-organizacao` | ✅ | 🔄 | ✅ | 8 commits — ESLint 0 erros |
+| 3 · Segurança | `grupo/g3-seguranca` | ✅ | 🔄 | ⬜ | em andamento, 0 commits |
+| 4 · UI/UX | `grupo/g4-uiux` | ✅ | 🔄 | ✅ | 7 commits + 10 arquivos em edição |
+| 5 · Mercado | `grupo/g5-mercado` | ✅ | ✅ | ✅ | relatório em `G5-MERCADO.md` |
 
-Legenda: ⬜ pendente · 🔄 em andamento · ✅ concluído · ⛔ bloqueado
+## Worktrees (isolamento)
 
-## Fila do backlog (consolidada pelo Magistral)
+| Grupo | Worktree |
+|---|---|
+| G1 | `C:/Users/Lenovo/.codex/worktrees/g1-testes` |
+| G2 | `C:/Users/Lenovo/.codex/worktrees/g2-organizacao` |
+| G3 | `C:/Users/Lenovo/.codex/worktrees/booking-delete-feedback/nutri_ladingpage` |
+| G4 | `C:/Users/Lenovo/.codex/worktrees/g4-uiux` |
+| Magistral | `C:/Users/Lenovo/.codex/worktrees/magistral-integracao` |
 
-### Críticos
-| # | Item | Grupo | Estado |
-|---|---|---|---|
-| UX-2 | 7 modais sem `role="dialog"`/`aria-modal`/focus trap | 4 | ⬜ |
-| UX-3 | Abas sem `aria-controls`/`role="tabpanel"` | 4 | ⬜ |
-| TEST-4 | Sem e2e para jornadas críticas | 1 | ⬜ |
+**Zero sobreposição de arquivos** entre branches (verificado por `comm -12`).
 
-### Altos
-| # | Item | Grupo | Estado |
-|---|---|---|---|
-| BUG-2 | Fallback INSERT anônimo morto em `insertBooking` | 3 | ⬜ |
-| PERF-2 | Contextos sem `useMemo` — re-render cascata | 4 | ⬜ |
-| PERF-3 | Loop de fetch em `MealTableEditor` | 4 | ⬜ |
-| PERF-4 | Polling PIX sem timeout | 4 | ⬜ |
-| PERF-5 | 98× `select("*")` em tabelas largas | 3 | ⬜ |
-| PERF-6 | Índices ausentes em tabelas filtradas | 3 | ⬜ |
-| SEC-5 | CSP com `unsafe-inline` | 3 | ⬜ |
-| SEC-6 | `target="_blank"` sem `noopener` | 3 | ⬜ |
-| SEC-7 | Sem `FORCE ROW LEVEL SECURITY` | 3 | ⬜ |
-| UX-4 | Erros de login sem `role="alert"` | 4 | ⬜ |
-| UX-5 | Erro de pagamento não anunciado | 4 | ⬜ |
-| UX-6 | Tela em branco no `ProtectedRoute` | 4 | ⬜ |
-| UX-9 | Botão excluir invisível por hover | 4 | ⬜ |
-| UX-10 | Confirmação de exclusão sem `AlertDialog` | 4 | ⬜ |
-| TEST-1 | 4 falhas pré-existentes na suíte | 1 | ⬜ |
+## Revisão do Magistral (verificada por execução)
 
-### Médios / baixos
-| # | Item | Grupo | Estado |
-|---|---|---|---|
-| SEC-9 | Policies de booking sem `status='active'` | 3 | ⬜ |
-| SEC-8 | `.env` no histórico git | 3 | ⬜ |
-| BUG-3 | Reagendamento sem rollback | 4 | ⬜ |
-| BUG-4 | `key` por índice em cards de exame | 4 | ⬜ |
-| BUG-5 | Gráfico retorna `null` sem feedback | 4 | ⬜ |
-| BUG-6 | `autoCompleteBookings` sem proteção concurrency | 3 | ⬜ |
-| PERF-7 | `html2canvas` em chunk morto | 2 | ⬜ |
-| PERF-8 | 9 abas do prontuário estáticas | 4 | ⬜ |
-| PERF-9 | Scroll listeners sem throttle | 4 | ⬜ |
-| PERF-10 | `supabase.ts` 216 kB no chunk principal | 2 | ⬜ |
-| UX-11 | Labels sem associação com inputs | 4 | ⬜ |
-| UX-12 | Troca de etapa sem `aria-live` | 4 | ⬜ |
-| UX-13 | `aria-current="step"` fora de contexto | 4 | ⬜ |
-| UX-14 | Rolagem horizontal sem indicador | 4 | ⬜ |
-| UX-15 | Alvo de toque 28 px | 4 | ⬜ |
-| LINT-* | Backlog de lint/formatação | 2 | ⬜ |
-| DEAD-* | Código morto/duplicado | 2 | ⬜ |
-| DOC-* | Documentação desatualizada | 2 | ⬜ |
-| MKT-* | Lacunas de mercado | 5 | ⬜ |
+| Branch | Verificação | Resultado |
+|---|---|---|
+| G1 | `vitest run` nos 2 arquivos corrigidos | ✅ 12/12 verdes (M-10 resolvido) |
+| G2 | `npx eslint .` | ✅ 0 erros (era 6), 23 warnings restantes |
+| G4 | `vitest run` em 6 arquivos de teste | ✅ 16/16 verdes |
+| PR #33 | `git rev-parse` local vs remoto | ✅ `545f4f85` = `545f4f85` |
+
+## Itens entregues no Ciclo 1
+
+### G1 · Testes
+- `9d05f663` — corrige mock incompleto da cadeia de filtros (`workspacePatients`)
+- `de0bc5fa` — reescreve teste obsoleto pela busca real (`FoodSearchInput`)
+- Em andamento: `vitest.config.ts` com `testTimeout: 30s` + thresholds de cobertura v8
+
+### G2 · Organização
+- `9dc6ff51` — remove `ShopSection.tsx` e `ScheduleSection.tsx` (código morto, M-13)
+- `a2dcbdee` — `cacheDir` relativo ao projeto em vez de path Unix (M-03)
+- `2b053112` — externaliza `html2canvas`, elimina chunk morto de 201 kB (PERF-7)
+- `34af653d` — zera os 6 erros do ESLint (M-02)
+- `dfce7d63` — reescreve `.agents/team.md` (M-04)
+- `e05f61da` — adiciona Prettier + scripts (M-16)
+- `9ec9bd9c` — atualiza CLAUDE.md, AGENTS.md, README.md, PROJETO_OVERVIEW.md
+- `35d42811` — evidencia pendência de retenção que bloqueia o intake
+
+### G4 · UI/UX
+- `e33ae1c8` — `rel="noopener noreferrer"` em links que abrem em nova aba (M-01 parcial)
+- `8b470366` — `role="alert"` em erros de login e pagamento (A-05)
+- `93df46ca` — `ProtectedRoute` mostra loader em vez de tela em branco (A-06)
+- `f16631f6` — memoiza `ThemeContext` (M-09)
+- `a7ab4f29` — `onClick` de `<div>` → elemento focável (M-08)
+- `74614188` — `focus:opacity-100` no botão excluir paciente (UX-9)
+- `c8677e9e` — abas ligadas ao painel com `aria-controls`/`role="tabpanel"` (C-02)
+- Em andamento: A-10 (10 arquivos com cor hardcoded), UX-10 (`AlertDialog`), C-01 (17 modais → Radix `Dialog`)
+
+### G5 · Mercado
+Relatório completo em `.coordination/G5-MERCADO.md`. **MKT-1 (diferencial único) REFUTADO** —
+PremiumCoach R$47, Welltrainer R$37 e Prime Coaching R$59,90 já entregam treino + biblioteca
++ app + dieta. Novo: Nutreasy **grátis** com pacientes ilimitados (preço-piso), zero IA no
+produto, sem PWA, sem sync Google Calendar, sem WhatsApp Business API, 24 exercícios
+seedados na biblioteca.
+
+## Incidente resolvido
+
+Worktree compartilhado usado por 3 grupos → deleção do G2 vazou para a árvore do G3.
+Contido, trabalho íntegro, zero perda. Detalhes em `INCIDENTE-WORKTREE.md`.
 
 ## Decisões do gestor pendentes
 
-1. **CSP sem `unsafe-inline'`** (SEC-5) — visível, pode quebrar SDK do Mercado Pago.
-2. **Limpeza de histórico git** (SEC-8) — exige rewrite de histórico; decisão do gestor.
-3. **`FORCE ROW LEVEL SECURITY`** (SEC-7) — esforço grande; decidir escopo.
+1. **SEC-5** — CSP sem `unsafe-inline'` (B-09). Pode quebrar o SDK do Mercado Pago.
+2. **SEC-8** — `.env` no histórico git (B-08). Exige rewrite de histórico.
+3. **SEC-7 / B-10** — `FORCE ROW LEVEL SECURITY` em ~50 tabelas. Esforço grande.
+4. **MKT-1** — recalibrar ou abandonar a claim de "diferencial único de treino".
+5. **Preço** — piso gratuito (Nutreasy) vs R$79,90/mês: modelo de tier a decidir.
