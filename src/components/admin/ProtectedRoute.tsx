@@ -1,5 +1,6 @@
 import { Navigate, useLocation } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
+import { LeafLoader } from "@/components/workspace/LeafLoader";
 import type { ReactNode } from "react";
 
 interface Props {
@@ -11,7 +12,11 @@ const ProtectedRoute = ({ children }: Props) => {
   const location = useLocation();
 
   if (!authReady) {
-    return null;
+    return (
+      <div className="flex min-h-screen items-center justify-center">
+        <LeafLoader size="lg" label="Verificando acesso..." />
+      </div>
+    );
   }
 
   if (!isAuthenticated) {
