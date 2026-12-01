@@ -17,7 +17,7 @@ export type WorkspaceMeasurement = Measurement & {
 export type WorkspaceMeasurementInput = MeasurementForm;
 
 export function isWorkspaceMeasurementsEnabled(): boolean {
-  return true;
+  return import.meta.env.VITE_WORKSPACE_MEASUREMENTS_ENABLED === "true";
 }
 
 export function validateWorkspaceMeasurementInput(input: WorkspaceMeasurementInput): void {
