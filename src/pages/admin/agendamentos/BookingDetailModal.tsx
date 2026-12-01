@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { ChevronDown, Globe, LinkIcon, Loader2, MapPin, Send, Trash2, UserPlus, X } from "lucide-react";
 import type { Booking } from "@/lib/supabase";
 import { PaymentPill, StatusPill } from "./bookingPills";
@@ -73,15 +74,24 @@ export const BookingDetailModal = ({
   ];
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-end md:items-center justify-center md:p-6 bg-black/60 backdrop-blur-[2px]"
-      onClick={closeModal}
-    >
-      <div
-        className="w-full md:max-w-4xl bg-background rounded-t-2xl md:rounded-2xl shadow-2xl flex flex-col overflow-hidden"
-        style={{ maxHeight: "88dvh", height: "88dvh" }}
-        onClick={event => event.stopPropagation()}
-      >
+    <DialogPrimitive.Root open onOpenChange={(open) => { if (!open) closeModal(); }}>
+      <DialogPrimitive.Portal>
+        <DialogPrimitive.Overlay
+          className="fixed inset-0 z-50 bg-black/60 backdrop-blur-[2px]"
+          onClick={closeModal}
+        />
+        <DialogPrimitive.Content
+          aria-describedby={undefined}
+          className="fixed inset-0 z-[51] flex items-end md:items-center justify-center md:p-6 outline-none"
+          onPointerDown={(e) => { if (e.target === e.currentTarget) closeModal(); }}
+        >
+          <DialogPrimitive.Title className="sr-only">
+            {first?.client_name ?? "Detalhes do agendamento"}
+          </DialogPrimitive.Title>
+          <div
+            className="w-full md:max-w-4xl bg-background rounded-t-2xl md:rounded-2xl shadow-2xl flex flex-col overflow-hidden"
+            style={{ maxHeight: "88dvh", height: "88dvh" }}
+          >
         <div className="flex items-center gap-3 px-5 py-4 border-b border-border shrink-0">
           <div className="w-10 h-10 rounded-full bg-primary flex items-center justify-center shrink-0">
             <span className="text-sm font-bold text-primary-foreground">{initials(first.client_name)}</span>
@@ -220,6 +230,8 @@ export const BookingDetailModal = ({
           </div>
         </div>
       </div>
-    </div>
+      </DialogPrimitive.Content>
+    </DialogPrimitive.Portal>
+  </DialogPrimitive.Root>
   );
 };

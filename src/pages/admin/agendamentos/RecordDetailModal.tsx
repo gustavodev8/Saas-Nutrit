@@ -1,3 +1,4 @@
+import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { ArrowRight, CalendarCheck, FileText, Paperclip, Pencil, Trash2, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { ConsultationRecord } from "@/lib/supabase";
@@ -44,12 +45,20 @@ export const RecordDetailModal = ({
   };
 
   return (
-    <div
-      className="fixed inset-0 z-[70] flex items-end md:items-center justify-center md:p-4 bg-black/60 backdrop-blur-[2px]"
-      onClick={onClose}
-    >
-      <div
-        className="bg-background rounded-t-2xl md:rounded-2xl shadow-2xl w-full md:max-w-lg flex flex-col max-h-[92svh] md:max-h-[88vh] overflow-hidden"
+    <DialogPrimitive.Root open onOpenChange={(open) => { if (!open) onClose(); }}>
+      <DialogPrimitive.Portal>
+        <DialogPrimitive.Overlay
+          className="fixed inset-0 z-[70] bg-black/60 backdrop-blur-[2px]"
+          onClick={onClose}
+        />
+        <DialogPrimitive.Content
+          aria-describedby={undefined}
+          className="fixed inset-0 z-[71] flex items-end md:items-center justify-center md:p-4 outline-none"
+          onPointerDown={(e) => { if (e.target === e.currentTarget) onClose(); }}
+        >
+          <DialogPrimitive.Title className="sr-only">Detalhes do prontuário</DialogPrimitive.Title>
+          <div
+            className="bg-background rounded-t-2xl md:rounded-2xl shadow-2xl w-full md:max-w-lg flex flex-col max-h-[92svh] md:max-h-[88vh] overflow-hidden"
         onClick={event => event.stopPropagation()}
       >
         <div className="flex items-center gap-3 px-5 py-4 border-b border-border shrink-0">
@@ -175,6 +184,8 @@ export const RecordDetailModal = ({
           </Button>
         </div>
       </div>
-    </div>
+        </DialogPrimitive.Content>
+      </DialogPrimitive.Portal>
+    </DialogPrimitive.Root>
   );
 };

@@ -1,3 +1,4 @@
+import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { CalendarClock, Loader2, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { Booking } from "@/lib/supabase";
@@ -33,8 +34,15 @@ export const RescheduleBookingModal = ({
   if (!booking) return null;
 
   return (
-    <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/50">
-      <div className="bg-card rounded-lg border border-border shadow-2xl w-full max-w-md">
+    <DialogPrimitive.Root open onOpenChange={(open) => { if (!open) onClose(); }}>
+      <DialogPrimitive.Portal>
+        <DialogPrimitive.Overlay className="fixed inset-0 z-[60] bg-black/50" />
+        <DialogPrimitive.Content
+          aria-describedby={undefined}
+          className="fixed inset-0 z-[61] flex items-center justify-center p-4 outline-none"
+        >
+          <DialogPrimitive.Title className="sr-only">Realocar consulta</DialogPrimitive.Title>
+          <div className="bg-card rounded-lg border border-border shadow-2xl w-full max-w-md">
         <div className="flex items-center justify-between px-6 py-4 border-b border-border">
           <div className="flex items-center gap-2">
             <CalendarClock className="h-4 w-4 text-primary" />
@@ -104,6 +112,8 @@ export const RescheduleBookingModal = ({
           </Button>
         </div>
       </div>
-    </div>
+        </DialogPrimitive.Content>
+      </DialogPrimitive.Portal>
+    </DialogPrimitive.Root>
   );
 };

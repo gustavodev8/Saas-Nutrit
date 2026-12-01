@@ -1,3 +1,4 @@
+import * as DialogPrimitive from "@radix-ui/react-dialog";
 import {
   CheckCircle2, ChevronLeft, ChevronRight, ClipboardList, Globe, Loader2, MapPin, Paperclip, X,
 } from "lucide-react";
@@ -97,8 +98,17 @@ export const CompleteSessionModal = ({
   };
 
   return (
-    <div className="fixed inset-0 z-[60] flex items-end md:items-center justify-center md:p-4 bg-black/60 backdrop-blur-[2px]">
-      <div className="bg-background rounded-t-2xl md:rounded-xl border border-border shadow-2xl w-full md:max-w-lg flex flex-col" style={{ maxHeight: "90dvh" }}>
+    <DialogPrimitive.Root open onOpenChange={(open) => { if (!open) onClose(); }}>
+      <DialogPrimitive.Portal>
+        <DialogPrimitive.Overlay className="fixed inset-0 z-[60] bg-black/60 backdrop-blur-[2px]" />
+        <DialogPrimitive.Content
+          aria-describedby={undefined}
+          className="fixed inset-0 z-[61] flex items-end md:items-center justify-center md:p-4 outline-none"
+        >
+          <DialogPrimitive.Title className="sr-only">
+            {booking.client_name} — Encerrar sessão
+          </DialogPrimitive.Title>
+          <div className="bg-background rounded-t-2xl md:rounded-xl border border-border shadow-2xl w-full md:max-w-lg flex flex-col" style={{ maxHeight: "90dvh" }}>
         <div className="flex items-center gap-3 px-6 py-4 border-b border-border shrink-0">
           <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center shrink-0">
             <span className="text-xs font-bold text-primary">{initials(booking.client_name)}</span>
@@ -361,6 +371,8 @@ export const CompleteSessionModal = ({
           </Button>
         </div>
       </div>
-    </div>
+        </DialogPrimitive.Content>
+      </DialogPrimitive.Portal>
+    </DialogPrimitive.Root>
   );
 };

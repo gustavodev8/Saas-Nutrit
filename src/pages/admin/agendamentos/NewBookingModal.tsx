@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import * as DialogPrimitive from "@radix-ui/react-dialog";
 import {
   CalendarCheck, CalendarPlus, CheckCircle2, ChevronLeft, ChevronRight, Clock,
   Globe, LinkIcon, Loader2, Mail, MapPin, Phone, Search, User, X,
@@ -189,15 +190,22 @@ export const NewBookingModal = ({
   const timesForSelectedDate = modalTimesForDate();
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-end md:items-center justify-center md:p-6 bg-black/60 backdrop-blur-[2px]"
-      onClick={onClose}
-    >
-      <div
-        className="w-full md:max-w-5xl bg-background rounded-t-2xl md:rounded-2xl shadow-2xl flex flex-col overflow-hidden"
-        style={{ maxHeight: "min(92dvh, 90vh)" }}
-        onClick={e => e.stopPropagation()}
-      >
+    <DialogPrimitive.Root open onOpenChange={(open) => { if (!open) onClose(); }}>
+      <DialogPrimitive.Portal>
+        <DialogPrimitive.Overlay
+          className="fixed inset-0 z-50 bg-black/60 backdrop-blur-[2px]"
+          onClick={onClose}
+        />
+        <DialogPrimitive.Content
+          aria-describedby={undefined}
+          className="fixed inset-0 z-[51] flex items-end md:items-center justify-center md:p-6 outline-none"
+          onPointerDown={(e) => { if (e.target === e.currentTarget) onClose(); }}
+        >
+          <DialogPrimitive.Title className="sr-only">Nova consulta</DialogPrimitive.Title>
+          <div
+            className="w-full md:max-w-5xl bg-background rounded-t-2xl md:rounded-2xl shadow-2xl flex flex-col overflow-hidden"
+            style={{ maxHeight: "min(92dvh, 90vh)" }}
+          >
         <div className="flex items-center justify-between px-5 py-4 border-b border-border shrink-0">
           <div className="flex items-center gap-2.5">
             <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center">
@@ -572,6 +580,8 @@ export const NewBookingModal = ({
           </Button>
         </div>
       </div>
-    </div>
+        </DialogPrimitive.Content>
+      </DialogPrimitive.Portal>
+    </DialogPrimitive.Root>
   );
 };
