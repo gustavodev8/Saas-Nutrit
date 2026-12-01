@@ -212,18 +212,18 @@ export default function WorkspaceMealPlanPage() {
     if (!scopedPatient || !scopedPlan) throw new Error("Plano indisponível.");
     const { meals, ...plan }: MealPlan & { meals: Meal[] } = scopedPlan;
     const patient: Patient = { name: scopedPatient.name, birth_date: scopedPatient.birth_date ?? undefined };
-    const doc = generateMealPlanPdf(plan, meals, patient, {
+    const doc = await generateMealPlanPdf(plan, meals, patient, {
       selectedAlternatives: {}, substitutionLayout: "stacked",
       workspaceName: issuer?.id === workspaceId ? issuer?.name : undefined,
     });
     return pdfToBase64(doc);
   };
-  const exportPdf = (selectedAlternatives: Record<number, number[]>, substitutionLayout: MealPlanPdfOptions["substitutionLayout"]) => {
+  const exportPdf = async (selectedAlternatives: Record<number, number[]>, substitutionLayout: MealPlanPdfOptions["substitutionLayout"]) => {
     if (!canExport || !scope || pdfScope !== scope || scopeRef.current !== scope || !scopedPatient || !scopedPlan) return;
     try {
       const { meals, ...plan }: MealPlan & { meals: Meal[] } = scopedPlan;
       const patient: Patient = { name: scopedPatient.name, birth_date: scopedPatient.birth_date ?? undefined };
-      const doc = generateMealPlanPdf(plan, meals, patient, {
+      const doc = await generateMealPlanPdf(plan, meals, patient, {
         selectedAlternatives, substitutionLayout, workspaceName: issuer?.id === workspaceId ? issuer?.name : undefined,
       });
       const slug = patient.name.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");

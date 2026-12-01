@@ -30,9 +30,9 @@ export function MonthlyShoppingListDialog({
   totalGroups,
   totalMissingOccurrences,
 }: Props) {
-  const handleDownloadPdf = () => {
+  const handleDownloadPdf = async () => {
     try {
-      const doc = generateMonthlyShoppingListPdf(
+      const doc = await generateMonthlyShoppingListPdf(
         { groups, missingItems, totalItems, totalGroups, totalMissingOccurrences },
         { planTitle, patientName, days },
       );

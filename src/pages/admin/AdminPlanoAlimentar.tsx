@@ -421,7 +421,7 @@ export default function AdminPlanoAlimentar() {
     setShowPdfOptions(true);
   };
 
-  const confirmDownloadPdf = (
+  const confirmDownloadPdf = async (
     selectedAlternatives: Record<number, number[]>,
     substitutionLayout: "stacked" | "columns",
   ) => {
@@ -431,7 +431,7 @@ export default function AdminPlanoAlimentar() {
     }
 
     try {
-      const doc = generateMealPlanPdf(
+      const doc = await generateMealPlanPdf(
         plan,
         meals.map((m) => editorToMeal(m, plan.id ?? 0)),
         patient,

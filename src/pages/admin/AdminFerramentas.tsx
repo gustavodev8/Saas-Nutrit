@@ -1,6 +1,5 @@
 import { useState, useRef, useCallback } from "react";
 import { FileDown, Upload, X, Loader2, CheckCircle2, AlertCircle, ChevronDown } from "lucide-react";
-import { compressPdf } from "@/lib/pdfCompress";
 import { Button } from "@/components/ui/button";
 
 function formatBytes(b: number) {
@@ -35,6 +34,7 @@ export default function AdminFerramentas() {
     if (!file) return;
     setCompressing(true); setError(null); setResult(null); setProgress(0);
     try {
+      const { compressPdf } = await import("@/lib/pdfCompress");
       const blob = await compressPdf(file, "media", (d, t) => {
         setDone(d); setTotal(t);
         setProgress(t > 0 ? Math.round((d / t) * 100) : 0);

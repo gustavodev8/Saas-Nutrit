@@ -19,7 +19,7 @@ const plainMeal = (meal_name: string, foodCount = 1): Meal => ({
 });
 
 describe("generateMealPlanPdf", () => {
-  it("keeps a meal and its selected alternatives together and flags a large target gap", () => {
+  it("keeps a meal and its selected alternatives together and flags a large target gap", async () => {
     const breakfast = plainMeal("Café da manhã");
     const snack = plainMeal("Lanche da manhã");
     const lunch = plainMeal("Almoço", 6);
@@ -29,7 +29,7 @@ describe("generateMealPlanPdf", () => {
       foods,
     }));
 
-    const pdf = generateMealPlanPdf(
+    const pdf = await generateMealPlanPdf(
       { id: 1, patient_id: 1, title: "Teste", daily_calories: 2000 },
       [breakfast, snack, lunch],
       null,
