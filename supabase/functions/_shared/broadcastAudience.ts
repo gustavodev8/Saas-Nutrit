@@ -114,7 +114,10 @@ export async function resolveBroadcastAudience({
     const url = new URL(`${supabaseUrl}/rest/v1/payment_logs`);
     url.searchParams.set("select", EMAIL_FIELDS.ebooks);
     url.searchParams.set("status", "eq.approved");
-    url.searchParams.set("workspace_id", "is.null");
+    // `payment_logs` é a tabela global do site público (o legado Fillipe):
+    // ela NÃO tem a coluna `workspace_id`. Filtrar por `workspace_id=is.null`
+    // fazia o PostgREST responder `42703 column payment_logs.workspace_id
+    // does not exist` e a audiência de ebooks vinha sempre vazia.
     if (since) url.searchParams.set("created_at", `gte.${since}`);
     if (productName) url.searchParams.set("product_name", `ilike.*${productName}*`);
 

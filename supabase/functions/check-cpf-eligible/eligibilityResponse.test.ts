@@ -67,14 +67,23 @@ test("create-pix-payment verifica duplicidade no servidor, com CPF hasheado", ()
     /customer_cpf_hash=eq\./,
     "a checagem de duplicidade deve filtrar por customer_cpf_hash",
   );
-  assert.match(
+  assert.doesNotMatch(
     paymentSource,
     /customer_cpf_hash=is\.null/,
-    "CPF ausente deve resulting em is.null (nunca bloquear todos sem CPF)",
+    "CPF ausente NÃO pode virar filtro `is.null`: linhas antigas (sem hash) " +
+      "casariam com qualquer comprador sem CPF e ele receberia 409 falso",
   );
   assert.doesNotMatch(
     paymentSource,
     /&or=\(/,
     "a query de duplicidade não deve usar o operador or= (sintaxi frágil)",
+  );
+
+  // Sem CPF não há identidade para comparar: a verificação é pulada por
+  // inteiro, e não transformada em um filtro que casa com linhas legadas.
+  assert.match(
+    paymentSource,
+    /if \(cpfDigits\)\s*\{/,
+    "a checagem de duplicidade deve rodar apenas quando há CPF",
   );
 });

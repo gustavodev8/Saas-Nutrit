@@ -112,8 +112,9 @@ serve(async (req) => {
 
     const mpAccessToken = Deno.env.get("MP_ACCESS_TOKEN");
     const supabaseUrl = Deno.env.get("SUPABASE_URL");
+    const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
 
-    if (!mpAccessToken || !supabaseUrl) {
+    if (!mpAccessToken || !supabaseUrl || !serviceKey) {
       return jsonResponse({ error: "Pagamento nao configurado." }, 500, corsHeaders);
     }
 
@@ -162,35 +163,38 @@ serve(async (req) => {
     // so no information leaks to third parties. The public
     // check-cpf-eligible endpoint no longer reveals whether a CPF bought.
     //
-    // The purchase blocks a new one when it matches on the CPF hash. An
-    // empty CPF yields the hash of "" which never matches a stored hash
-    // (the webhook stores the hash of the real CPF digits), so a missing
-    // CPF simply skips the duplicate check instead of blocking every
-    // customer that also omits it.
-    const dupCheckUrl =
-      `${supabaseUrl}/rest/v1/payment_logs` +
-      `?product_index=eq.${numericProductIndex}` +
-      `&status=eq.approved` +
-      (cpfDigits
-        ? `&customer_cpf_hash=eq.${encodeURIComponent(cpfHash)}`
-        : `&customer_cpf_hash=is.null`) +
-      `&select=id` +
-      `&limit=1`;
+    // The purchase blocks a new one when it matches on the CPF hash.
+    //
+    // Sem CPF não há o que comparar: a verificação é PULADA por completo.
+    // Filtrar por "customer_cpf_hash IS NULL" seria errado — linhas
+    // antigas (antes do hash) têm o hash nulo e isso bloquearia TODOS os
+    // compradores sem CPF com 409 falso. Pular a verificação é o
+    // comportamento correto: sem identidade não é possível detectar
+    // duplicidade, e o hash de uma string vazia não representa ninguém.
+    if (cpfDigits) {
+      const dupCheckUrl =
+        `${supabaseUrl}/rest/v1/payment_logs` +
+        `?product_index=eq.${numericProductIndex}` +
+        `&status=eq.approved` +
+        `&customer_cpf_hash=eq.${encodeURIComponent(cpfHash)}` +
+        `&select=id` +
+        `&limit=1`;
 
-    const dupRes = await fetch(dupCheckUrl, {
-      headers: {
-        apikey: serviceKey,
-        Authorization: `Bearer ${serviceKey}`,
-      },
-    });
-    if (dupRes.ok) {
-      const dupData = await dupRes.json().catch(() => []);
-      if (Array.isArray(dupData) && dupData.length > 0) {
-        return jsonResponse(
-          { error: "Voce ja adquiriu este produto. Nao e permitida a compra duplicada." },
-          409,
-          corsHeaders,
-        );
+      const dupRes = await fetch(dupCheckUrl, {
+        headers: {
+          apikey: serviceKey,
+          Authorization: `Bearer ${serviceKey}`,
+        },
+      });
+      if (dupRes.ok) {
+        const dupData = await dupRes.json().catch(() => []);
+        if (Array.isArray(dupData) && dupData.length > 0) {
+          return jsonResponse(
+            { error: "Voce ja adquiriu este produto. Nao e permitida a compra duplicada." },
+            409,
+            corsHeaders,
+          );
+        }
       }
     }
 
