@@ -148,6 +148,23 @@ export default function WorkspacePatientDetailPage() {
   const activeTab: TabKey = TABS.some((t) => t.key === rawTab) ? (rawTab as TabKey) : DEFAULT_TAB;
   const templateId = searchParams.get("templateId");
 
+  // Tab bar: horizontal scroll with fade hints instead of a native scrollbar.
+  const tabScrollRef = useRef<HTMLDivElement>(null);
+  const [tabFades, setTabFades] = useState({ left: false, right: false });
+  const updateTabFades = useCallback(() => {
+    const el = tabScrollRef.current;
+    if (!el) return;
+    setTabFades({
+      left: el.scrollLeft > 4,
+      right: el.scrollLeft + el.clientWidth < el.scrollWidth - 4,
+    });
+  }, []);
+  useEffect(() => {
+    updateTabFades();
+    window.addEventListener("resize", updateTabFades);
+    return () => window.removeEventListener("resize", updateTabFades);
+  }, [updateTabFades, TABS.length]);
+
   const setTab = (key: TabKey) => {
     setSearchParams((prev) => { prev.set("tab", key); return prev; }, { replace: true });
   };
@@ -423,23 +440,50 @@ export default function WorkspacePatientDetailPage() {
             </header>
 
             {/* Tab bar */}
-            <div className="border-b">
-              <div className="flex overflow-x-auto">
+            <div className="relative border-b">
+              <div
+                className={cn(
+                  "pointer-events-none absolute inset-y-0 left-0 z-10 w-10 bg-gradient-to-r from-background to-transparent transition-opacity duration-200",
+                  tabFades.left ? "opacity-100" : "opacity-0",
+                )}
+                aria-hidden="true"
+              />
+              <div
+                className={cn(
+                  "pointer-events-none absolute inset-y-0 right-0 z-10 w-10 bg-gradient-to-l from-background to-transparent transition-opacity duration-200",
+                  tabFades.right ? "opacity-100" : "opacity-0",
+                )}
+                aria-hidden="true"
+              />
+              <div
+                ref={tabScrollRef}
+                onScroll={updateTabFades}
+                role="tablist"
+                aria-label="Seções do paciente"
+                className="flex gap-1 overflow-x-auto scroll-smooth [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+              >
                 {TABS.map((tab) => (
                   <button
                     key={tab.key}
                     type="button"
                     onClick={() => setTab(tab.key)}
                     className={cn(
-                      "flex shrink-0 items-center gap-1.5 border-b-2 px-4 py-3 text-sm font-medium transition-colors whitespace-nowrap",
+                      "relative flex shrink-0 items-center gap-1.5 rounded-t-lg px-3.5 py-2.5 text-sm font-medium whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#166b50]/40",
                       activeTab === tab.key
-                        ? "border-[#166b50] text-[#166b50]"
-                        : "border-transparent text-muted-foreground hover:text-foreground hover:border-muted-foreground/40",
+                        ? "text-[#166b50]"
+                        : "text-muted-foreground hover:bg-muted/60 hover:text-foreground",
                     )}
                     aria-selected={activeTab === tab.key}
                     role="tab"
                   >
                     {tab.icon}{tab.label}
+                    <span
+                      className={cn(
+                        "pointer-events-none absolute inset-x-2 bottom-0 h-0.5 rounded-full bg-[#166b50] transition-opacity duration-200",
+                        activeTab === tab.key ? "opacity-100" : "opacity-0",
+                      )}
+                      aria-hidden="true"
+                    />
                   </button>
                 ))}
               </div>

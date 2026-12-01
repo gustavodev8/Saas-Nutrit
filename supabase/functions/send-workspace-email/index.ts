@@ -146,6 +146,45 @@ serve(async (req) => {
       );
     }
 
+    const authHeader = req.headers.get("authorization")?.trim() ?? "";
+    const token = authHeader.replace(/^Bearer\s+/i, "").trim();
+    const isServiceCall = token && supabaseServiceKey && token === supabaseServiceKey;
+
+    if (!isServiceCall) {
+      const userRes = await fetch(`${supabaseUrl}/auth/v1/user`, {
+        headers: {
+          apikey: supabaseServiceKey,
+          Authorization: `Bearer ${token}`,
+        },
+      });
+      if (!userRes.ok) {
+        return new Response(
+          JSON.stringify({ error: "Sessão administrativa obrigatória." }),
+          { status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" } },
+        );
+      }
+      const user = (await userRes.json().catch(() => null)) as { email?: string } | null;
+      const userEmail = user?.email?.trim().toLowerCase();
+      if (!userEmail) {
+        return new Response(
+          JSON.stringify({ error: "Sessão inválida." }),
+          { status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" } },
+        );
+      }
+      const allowedRaw =
+        Deno.env.get("ADMIN_EMAILS") ??
+        Deno.env.get("ADMIN_EMAIL") ??
+        Deno.env.get("VITE_ADMIN_EMAIL") ??
+        "";
+      const allowedEmails = allowedRaw.split(",").map((e) => e.trim().toLowerCase()).filter(Boolean);
+      if (!allowedEmails.includes(userEmail)) {
+        return new Response(
+          JSON.stringify({ error: "Acesso administrativo negado." }),
+          { status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" } },
+        );
+      }
+    }
+
     const body = await req.json() as {
       type: "welcome" | "subscription-active" | "trial-expiring-batch" | "admin-new-signup";
       email?: string;
