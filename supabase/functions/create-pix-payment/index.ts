@@ -148,7 +148,7 @@ serve(async (req) => {
       return jsonResponse({ error: "Valor do produto invalido." }, 400, corsHeaders);
     }
 
-    const cpfDigits = (customerCpf || "").replace(/\D/g, "") || "00000000000";
+    const cpfDigits = String(customerCpf || "").replace(/\D/g, "");
     const cpfHashBuffer = await crypto.subtle.digest(
       "SHA-256",
       new TextEncoder().encode(cpfDigits),
@@ -156,6 +156,43 @@ serve(async (req) => {
     const cpfHash = Array.from(new Uint8Array(cpfHashBuffer))
       .map((byte) => byte.toString(16).padStart(2, "0"))
       .join("");
+
+    // SEC-2(b): Duplicate purchase guard.
+    // Checked server-side (where the customer is already committing to pay),
+    // so no information leaks to third parties. The public
+    // check-cpf-eligible endpoint no longer reveals whether a CPF bought.
+    //
+    // The purchase blocks a new one when it matches on the CPF hash. An
+    // empty CPF yields the hash of "" which never matches a stored hash
+    // (the webhook stores the hash of the real CPF digits), so a missing
+    // CPF simply skips the duplicate check instead of blocking every
+    // customer that also omits it.
+    const dupCheckUrl =
+      `${supabaseUrl}/rest/v1/payment_logs` +
+      `?product_index=eq.${numericProductIndex}` +
+      `&status=eq.approved` +
+      (cpfDigits
+        ? `&customer_cpf_hash=eq.${encodeURIComponent(cpfHash)}`
+        : `&customer_cpf_hash=is.null`) +
+      `&select=id` +
+      `&limit=1`;
+
+    const dupRes = await fetch(dupCheckUrl, {
+      headers: {
+        apikey: serviceKey,
+        Authorization: `Bearer ${serviceKey}`,
+      },
+    });
+    if (dupRes.ok) {
+      const dupData = await dupRes.json().catch(() => []);
+      if (Array.isArray(dupData) && dupData.length > 0) {
+        return jsonResponse(
+          { error: "Voce ja adquiriu este produto. Nao e permitida a compra duplicada." },
+          409,
+          corsHeaders,
+        );
+      }
+    }
 
     const pollToken = crypto.randomUUID().replace(/-/g, "");
     const externalRef =

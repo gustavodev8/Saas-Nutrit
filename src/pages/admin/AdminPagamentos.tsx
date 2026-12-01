@@ -28,10 +28,7 @@ const AdminPagamentos = () => {
 
   useEffect(() => {
     const fetchLogs = async () => {
-      const { data, error } = await supabase
-        .from("payment_logs")
-        .select("*")
-        .order("created_at", { ascending: false });
+      const { data, error } = await supabase.rpc("list_payment_logs_admin");
 
       if (error) {
         const message = "Erro ao carregar logs: " + error.message;
@@ -40,7 +37,7 @@ const AdminPagamentos = () => {
           status: "error",
           action: "Falha ao carregar pagamentos",
           message: error.message,
-          context: { table: "payment_logs" },
+          context: { table: "payment_logs", via: "rpc" },
         });
         setError(getOperationalErrorMessage("payment", message));
       } else {
