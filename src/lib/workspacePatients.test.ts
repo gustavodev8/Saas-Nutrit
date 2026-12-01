@@ -15,6 +15,8 @@ const mocks = vi.hoisted(() => ({
   from: vi.fn(),
   select: vi.fn(),
   eq: vi.fn(),
+  is: vi.fn(),
+  not: vi.fn(),
   order: vi.fn(),
   insert: vi.fn(),
   update: vi.fn(),
@@ -35,6 +37,7 @@ function patient(overrides: Partial<WorkspacePatient> = {}): WorkspacePatient {
     occupation: "Professora",
     city: "Salvador",
     created_at: "2026-11-01T10:00:00.000Z",
+    archived_at: null,
     ...overrides,
   };
 }
@@ -55,6 +58,8 @@ describe("workspacePatients service", () => {
     const chain = {
       select: mocks.select,
       eq: mocks.eq,
+      is: mocks.is,
+      not: mocks.not,
       order: mocks.order,
       insert: mocks.insert,
       update: mocks.update,
@@ -63,6 +68,8 @@ describe("workspacePatients service", () => {
     mocks.from.mockReturnValue(chain);
     mocks.select.mockReturnValue(chain);
     mocks.eq.mockReturnValue(chain);
+    mocks.is.mockReturnValue(chain);
+    mocks.not.mockReturnValue(chain);
     mocks.insert.mockReturnValue(chain);
     mocks.update.mockReturnValue(chain);
     mocks.order.mockResolvedValue({ data: [patient()], error: null });
@@ -72,9 +79,16 @@ describe("workspacePatients service", () => {
   it("fetches only patients in the requested workspace and selects supported profile fields", async () => {
     await expect(fetchWorkspacePatients("workspace-a")).resolves.toEqual([patient()]);
     expect(mocks.from).toHaveBeenCalledWith("patients");
-    expect(mocks.select).toHaveBeenCalledWith("id, workspace_id, name, email, phone, birth_date, gender, occupation, city, created_at");
+    expect(mocks.select).toHaveBeenCalledWith("id, workspace_id, name, email, phone, birth_date, gender, occupation, city, created_at, archived_at");
     expect(mocks.eq).toHaveBeenCalledWith("workspace_id", "workspace-a");
+    expect(mocks.is).toHaveBeenCalledWith("archived_at", null);
     expect(mocks.order).toHaveBeenCalledWith("name");
+  });
+
+  it("never returns archived patients when listing the workspace roster", async () => {
+    await expect(fetchWorkspacePatients("workspace-a")).resolves.toEqual([patient()]);
+    expect(mocks.is).toHaveBeenCalledWith("archived_at", null);
+    expect(mocks.not).not.toHaveBeenCalled();
   });
 
   it("fetches a direct patient ID only inside the requested workspace", async () => {
