@@ -112,7 +112,7 @@ function BookingRow({
               variant={a.tone === "primary" ? "default" : "outline"}
               className={cn(
                 "h-8 text-xs",
-                a.tone === "primary" && "bg-[#166b50] hover:bg-[#145e45] text-white",
+                a.tone === "primary" && "bg-primary hover:bg-primary/90 text-primary-foreground",
                 a.tone === "danger" && "border-destructive/30 text-destructive hover:bg-destructive/5",
               )}
               onClick={() => onAction(a.next, a.confirm)}
@@ -261,7 +261,7 @@ export function WorkspaceReservationsPanel({ workspaceId }: { workspaceId: strin
       {/* Blocked dates (folgas) */}
       <section aria-labelledby="folgas-title" className="space-y-3 rounded-xl border border-border bg-card p-5">
         <div className="flex items-center gap-2.5">
-          <span className="rounded-lg bg-[#e6f1eb] p-1.5"><CalendarOff size={16} className="text-[#166b50]" aria-hidden="true" /></span>
+          <span className="rounded-lg bg-primary/10 p-1.5"><CalendarOff size={16} className="text-primary" aria-hidden="true" /></span>
           <h2 id="folgas-title" className="text-sm font-semibold text-foreground">Datas bloqueadas (folgas)</h2>
         </div>
         <p className="text-xs text-muted-foreground">
@@ -274,7 +274,7 @@ export function WorkspaceReservationsPanel({ workspaceId }: { workspaceId: strin
             <Input id="block-date" type="date" min={today} value={newBlockDate}
               onChange={(e) => setNewBlockDate(e.target.value)} className="h-9 w-[11rem]" />
           </div>
-          <Button type="button" size="sm" className="h-9 bg-[#166b50] hover:bg-[#145e45] text-white"
+          <Button type="button" size="sm" className="h-9 bg-primary hover:bg-primary/90 text-primary-foreground"
             disabled={!newBlockDate || blockBusy} onClick={() => void handleAddBlock()}>
             {blockBusy ? <Loader2 size={13} className="animate-spin" aria-hidden="true" /> : <Plus size={13} aria-hidden="true" />}
             Bloquear data

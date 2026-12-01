@@ -134,7 +134,7 @@ export function WorkspaceConsultasTab({ workspaceId, patient }: Props) {
         <button
           type="button"
           onClick={showForm ? cancelForm : openCreate}
-          className="inline-flex items-center gap-1.5 rounded-lg bg-[#166b50] px-3 py-2 text-xs font-semibold text-white hover:bg-[#145e45] transition-colors"
+          className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-3 py-2 text-xs font-semibold text-primary-foreground hover:bg-primary/90 transition-colors"
         >
           <Plus size={13} /> Nova consulta
         </button>
@@ -144,9 +144,9 @@ export function WorkspaceConsultasTab({ workspaceId, patient }: Props) {
       {showForm && (
         <form
           onSubmit={handleSubmit}
-          className="rounded-xl border border-[#166b50]/30 bg-[#166b50]/5 p-4 space-y-4"
+          className="rounded-xl border border-border bg-primary/5 p-4 space-y-4"
         >
-          <p className="text-sm font-semibold text-[#153f34]">
+          <p className="text-sm font-semibold text-foreground">
             {editId != null ? "Editar consulta" : "Registrar consulta"}
           </p>
 
@@ -230,7 +230,7 @@ export function WorkspaceConsultasTab({ workspaceId, patient }: Props) {
             <button
               type="submit"
               disabled={saving}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-[#166b50] px-4 py-2 text-sm font-semibold text-white hover:bg-[#145e45] transition-colors disabled:opacity-60"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground hover:bg-primary/90 transition-colors disabled:opacity-60"
             >
               {saving && <Loader2 size={13} className="animate-spin" />}
               {editId != null ? "Salvar" : "Registrar"}
@@ -247,7 +247,7 @@ export function WorkspaceConsultasTab({ workspaceId, patient }: Props) {
           <button
             type="button"
             onClick={openCreate}
-            className="text-xs text-[#166b50] font-semibold hover:underline"
+            className="text-xs text-primary font-semibold hover:underline"
           >
             Registrar primeira consulta
           </button>
