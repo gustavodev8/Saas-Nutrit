@@ -1235,7 +1235,7 @@ export default function AdminPlanoAlimentar() {
                         )}
                       </div>
                     </div>
-                    <div className="mt-2 h-1.5 rounded-full bg-white/70 overflow-hidden">
+                    <div className="mt-2 h-1.5 rounded-full bg-muted overflow-hidden">
                       <div
                         className="h-full rounded-full bg-current transition-all duration-500"
                         style={{ width: `${Math.min(pct, 100)}%` }}
@@ -1243,19 +1243,19 @@ export default function AdminPlanoAlimentar() {
                     </div>
                     {macroTarget && (
                       <div className="mt-3 grid grid-cols-3 gap-2 text-[10px]">
-                        <div className="rounded-md bg-white/70 px-2 py-1">
+                        <div className="rounded-md bg-muted px-2 py-1">
                           <p className="text-muted-foreground uppercase tracking-wider">PTN</p>
                           <p className="font-semibold tabular-nums text-foreground">
                             {n1(actualMacros.prot)} / {n1(macroTarget.protein_g)} g
                           </p>
                         </div>
-                        <div className="rounded-md bg-white/70 px-2 py-1">
+                        <div className="rounded-md bg-muted px-2 py-1">
                           <p className="text-muted-foreground uppercase tracking-wider">CHO</p>
                           <p className="font-semibold tabular-nums text-foreground">
                             {n1(actualMacros.carbs)} / {n1(macroTarget.carbs_g)} g
                           </p>
                         </div>
-                        <div className="rounded-md bg-white/70 px-2 py-1">
+                        <div className="rounded-md bg-muted px-2 py-1">
                           <p className="text-muted-foreground uppercase tracking-wider">LIP</p>
                           <p className="font-semibold tabular-nums text-foreground">
                             {n1(actualMacros.fat)} / {n1(macroTarget.fat_g)} g

@@ -32,8 +32,8 @@ export function WorkspacePaywall({ status, trialEndsAt, onManage }: WorkspacePay
   return (
     <div className="flex min-h-screen items-center justify-center bg-muted/30 px-4 py-10">
       <div className="w-full max-w-md rounded-lg border bg-background p-8 shadow-sm text-center space-y-6">
-        <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-[#e6f1eb]">
-          <Leaf size={26} className="text-[#166b50]" />
+        <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-primary/10">
+          <Leaf size={26} className="text-primary" />
         </div>
 
         <div>
@@ -58,7 +58,7 @@ export function WorkspacePaywall({ status, trialEndsAt, onManage }: WorkspacePay
         </div>
 
         <Button
-          className="w-full bg-[#166b50] hover:bg-[#145e45] text-white"
+          className="w-full bg-primary hover:bg-primary/90 text-primary-foreground"
           onClick={onManage}
         >
           {isPastDue ? "Regularizar pagamento" : "Ativar assinatura"}

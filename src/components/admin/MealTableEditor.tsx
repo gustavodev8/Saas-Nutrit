@@ -328,7 +328,7 @@ export function FoodRow({
                 value={food.notes ?? ""}
                 onChange={(e) => onChange({ ...food, notes: e.target.value || undefined })}
                 placeholder="Modo de preparo, substituições ou observações para este alimento..."
-                className="flex-1 text-xs bg-white/70 border border-amber-200 rounded-md px-2.5 py-1.5 resize-none focus:outline-none focus:ring-1 focus:ring-amber-400 focus:border-amber-400 placeholder:text-muted-foreground/40 text-foreground/80"
+                className="flex-1 text-xs bg-background border border-amber-200 rounded-md px-2.5 py-1.5 resize-none focus:outline-none focus:ring-1 focus:ring-amber-400 focus:border-amber-400 placeholder:text-muted-foreground/40 text-foreground/80"
               />
             </div>
           </td>
@@ -815,7 +815,7 @@ export function MealSection({
                               "flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-medium border transition-all",
                               added
                                 ? "bg-green-50 border-green-200 text-green-600 cursor-default"
-                                : "bg-white border-amber-200 text-amber-800 hover:bg-amber-100 hover:border-amber-400 cursor-pointer"
+                                : "bg-background border-amber-200 text-amber-800 hover:bg-amber-100 hover:border-amber-400 cursor-pointer"
                             )}
                           >
                             {added ? "✓" : <Plus size={10} />}
@@ -843,7 +843,7 @@ export function MealSection({
                 </p>
               )}
               {subs.map((sub, si) => (
-                <div key={si} className="rounded-2xl border border-amber-200/70 bg-white/90 px-3 py-2 space-y-1 shadow-sm">
+                <div key={si} className="rounded-2xl border border-amber-200/70 bg-background px-3 py-2 space-y-1 shadow-sm">
                   <div className="flex items-center gap-1.5">
                     <ArrowLeftRight size={10} className="text-amber-400 shrink-0" />
                     <span className="text-[10px] text-muted-foreground/70 shrink-0">Substitui:</span>

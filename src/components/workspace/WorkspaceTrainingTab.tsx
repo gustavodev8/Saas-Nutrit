@@ -1268,7 +1268,7 @@ function PlanList({
                     {GOAL_LABELS[tpl.goal]}
                   </span>
                   {suggestion.suggestedGoal === tpl.goal && (
-                    <Sparkles size={11} className="text-[#166b50]" />
+                    <Sparkles size={11} className="text-primary" />
                   )}
                 </div>
                 <p className="text-xs font-medium">{tpl.label}</p>
@@ -1322,7 +1322,7 @@ function PlanList({
                 onClick={() => onSelectPlan(plan)}
                 className="flex-1 min-w-0 rounded-lg border bg-background p-4 text-left transition-colors hover:bg-muted/50 flex items-center gap-3"
               >
-                <Dumbbell size={18} className="text-[#166b50] shrink-0" />
+                <Dumbbell size={18} className="text-primary shrink-0" />
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 flex-wrap">
                     <span className="font-medium">{plan.name}</span>
