@@ -57,8 +57,8 @@ function SectionHeader({
   return (
     <div className="flex items-center justify-between gap-3">
       <div className="flex items-center gap-2.5">
-        <div className="rounded-lg bg-[#e6f1eb] p-1.5">
-          <Icon size={16} className="text-[#166b50]" />
+        <div className="rounded-lg bg-primary/10 p-1.5">
+          <Icon size={16} className="text-primary" />
         </div>
         <h3 className="text-sm font-semibold">{title}</h3>
         <span className={cn("rounded-full px-2 py-0.5 text-[11px] font-medium", toneClass)}>{status}</span>
@@ -93,7 +93,7 @@ function ServiceForm({
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-3 rounded-xl border border-[#166b50]/30 bg-[#f5f7f3] p-4">
+    <form onSubmit={handleSubmit} className="space-y-3 rounded-xl border border-border bg-muted/40 p-4">
       <div className="grid grid-cols-2 gap-3">
         <div className="col-span-2 space-y-1">
           <Label className="text-xs">Nome do serviço</Label>
@@ -121,7 +121,7 @@ function ServiceForm({
       </div>
       <div className="flex gap-2 justify-end">
         <Button type="button" variant="ghost" size="sm" onClick={onCancel}>Cancelar</Button>
-        <Button type="submit" size="sm" disabled={saving} className="bg-[#166b50] hover:bg-[#145e45] text-white">
+        <Button type="submit" size="sm" disabled={saving} className="bg-primary hover:bg-primary/90 text-primary-foreground">
           {saving ? <Loader2 size={14} className="animate-spin mr-1" /> : <Check size={14} className="mr-1" />}
           Salvar
         </Button>
@@ -277,8 +277,8 @@ export function WorkspaceBookingSettingsTab({ workspaceId, workspaceName }: { wo
     <div className="space-y-8">
       {/* Header */}
       <div className="flex items-center gap-3">
-        <div className="rounded-lg bg-[#e6f1eb] p-2">
-          <CalendarDays size={18} className="text-[#166b50]" />
+        <div className="rounded-lg bg-primary/10 p-2">
+          <CalendarDays size={18} className="text-primary" />
         </div>
         <div>
           <h2 className="font-semibold text-foreground">Agendamento online</h2>
@@ -452,7 +452,7 @@ export function WorkspaceBookingSettingsTab({ workspaceId, workspaceName }: { wo
           </div>
         </div>
 
-        <Button type="submit" disabled={savingSettings} className="bg-[#166b50] hover:bg-[#145e45] text-white">
+        <Button type="submit" disabled={savingSettings} className="bg-primary hover:bg-primary/90 text-primary-foreground">
           {savingSettings ? <Loader2 size={14} className="animate-spin mr-1.5" /> : <Check size={14} className="mr-1.5" />}
           Salvar configurações
         </Button>
@@ -542,7 +542,7 @@ export function WorkspaceBookingSettingsTab({ workspaceId, workspaceName }: { wo
                       </div>
                     ))}
                     <Button type="button" variant="ghost" size="sm"
-                      className="h-7 w-fit px-2 text-xs text-[#166b50]"
+                      className="h-7 w-fit px-2 text-xs text-primary"
                       onClick={() => handleWindowAdd(day, windows.length)}>
                       <Plus size={12} className="mr-1" /> Adicionar intervalo
                     </Button>

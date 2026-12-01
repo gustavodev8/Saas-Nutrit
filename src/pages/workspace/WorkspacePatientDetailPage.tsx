@@ -400,7 +400,7 @@ export default function WorkspacePatientDetailPage() {
                 <span className="capitalize">{activeTab}</span>
               </nav>
               <div className="flex flex-wrap items-center gap-4">
-                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#166b50]/10 text-[#166b50] font-semibold text-lg select-none">
+                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary font-semibold text-lg select-none">
                   {initials(patient.name)}
                 </div>
                 <div className="min-w-0">
@@ -433,7 +433,7 @@ export default function WorkspacePatientDetailPage() {
                     className={cn(
                       "flex shrink-0 items-center gap-1.5 border-b-2 px-4 py-3 text-sm font-medium transition-colors whitespace-nowrap",
                       activeTab === tab.key
-                        ? "border-[#166b50] text-[#166b50]"
+                        ? "border-primary text-primary"
                         : "border-transparent text-muted-foreground hover:text-foreground hover:border-muted-foreground/40",
                     )}
                     aria-selected={activeTab === tab.key}
@@ -453,32 +453,32 @@ export default function WorkspacePatientDetailPage() {
                 <div className="space-y-6">
                   <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                     <article className="rounded-md border bg-background p-4">
-                      <Mail className="mb-3 text-[#166b50]" size={18} aria-hidden="true" />
+                      <Mail className="mb-3 text-primary" size={18} aria-hidden="true" />
                       <p className="text-xs text-muted-foreground">E-mail</p>
                       <p className="mt-1 truncate text-sm font-medium">{patient.email || "Não informado"}</p>
                     </article>
                     <article className="rounded-md border bg-background p-4">
-                      <Phone className="mb-3 text-[#166b50]" size={18} aria-hidden="true" />
+                      <Phone className="mb-3 text-primary" size={18} aria-hidden="true" />
                       <p className="text-xs text-muted-foreground">Telefone</p>
                       <p className="mt-1 text-sm font-medium">{patient.phone || "Não informado"}</p>
                     </article>
                     <article className="rounded-md border bg-background p-4">
-                      <CalendarDays className="mb-3 text-[#166b50]" size={18} aria-hidden="true" />
+                      <CalendarDays className="mb-3 text-primary" size={18} aria-hidden="true" />
                       <p className="text-xs text-muted-foreground">Nascimento</p>
                       <p className="mt-1 text-sm font-medium">{formatDate(patient.birth_date)}</p>
                     </article>
                     <article className="rounded-md border bg-background p-4">
-                      <MapPin className="mb-3 text-[#166b50]" size={18} aria-hidden="true" />
+                      <MapPin className="mb-3 text-primary" size={18} aria-hidden="true" />
                       <p className="text-xs text-muted-foreground">Cidade</p>
                       <p className="mt-1 text-sm font-medium">{patient.city || "Não informada"}</p>
                     </article>
                     <article className="rounded-md border bg-background p-4">
-                      <UserRound className="mb-3 text-[#166b50]" size={18} aria-hidden="true" />
+                      <UserRound className="mb-3 text-primary" size={18} aria-hidden="true" />
                       <p className="text-xs text-muted-foreground">Ocupação</p>
                       <p className="mt-1 text-sm font-medium">{patient.occupation || "Não informada"}</p>
                     </article>
                     <article className="rounded-md border bg-background p-4">
-                      <UserRound className="mb-3 text-[#166b50]" size={18} aria-hidden="true" />
+                      <UserRound className="mb-3 text-primary" size={18} aria-hidden="true" />
                       <p className="text-xs text-muted-foreground">Sexo</p>
                       <p className="mt-1 text-sm font-medium">
                         {patient.gender === "M" ? "Masculino" : patient.gender === "F" ? "Feminino" : patient.gender === "outro" ? "Outro" : "Não informado"}
@@ -508,7 +508,7 @@ export default function WorkspacePatientDetailPage() {
               {activeTab === "perfil" && (
                 <form className="max-w-2xl space-y-4 rounded-md border bg-background p-5" onSubmit={handleSubmit}>
                   <div className="flex items-center gap-2 border-b pb-4">
-                    <Pencil size={18} className="text-[#166b50]" aria-hidden="true" />
+                    <Pencil size={18} className="text-primary" aria-hidden="true" />
                     <div>
                       <h2 className="font-semibold">Dados cadastrais</h2>
                       <p className="text-sm text-muted-foreground">Informações do paciente neste workspace.</p>
@@ -674,7 +674,7 @@ export default function WorkspacePatientDetailPage() {
                           <BookOpen size={14} aria-hidden="true" />Usar modelo
                         </Button>
                       )}
-                      <Button asChild size="sm" className="bg-[#166b50] hover:bg-[#145e45] text-white">
+                      <Button asChild size="sm" className="bg-primary hover:bg-primary/90 text-primary-foreground">
                         <Link to={`/workspace/patients/${patient.id}/plan/novo${templateId ? `?templateId=${templateId}` : ""}`}>
                           <BookOpen size={14} aria-hidden="true" />{templateId ? "Criar plano do modelo" : "Novo plano"}
                         </Link>
@@ -690,18 +690,18 @@ export default function WorkspacePatientDetailPage() {
                     />
                   )}
                   {templateId && (
-                    <div className="rounded-md border border-[#166b50]/30 bg-[#166b50]/5 px-4 py-3 flex items-center gap-3">
-                      <BookOpen size={16} className="text-[#166b50] shrink-0" />
-                      <p className="text-sm text-[#166b50]">Modelo selecionado — clique em <strong>Criar plano do modelo</strong> para pré-preencher o editor com as refeições do template.</p>
+                    <div className="rounded-md border border-border bg-primary/5 px-4 py-3 flex items-center gap-3">
+                      <BookOpen size={16} className="text-primary shrink-0" />
+                      <p className="text-sm text-primary">Modelo selecionado — clique em <strong>Criar plano do modelo</strong> para pré-preencher o editor com as refeições do template.</p>
                     </div>
                   )}
                   {mealPlanActionError && !mealPlanToDelete && (
                     <p role="alert" className="rounded-md border border-destructive/30 bg-background p-3 text-sm text-destructive">{mealPlanActionError}</p>
                   )}
                   {copyPanelOpen && mealPlansEnabled && (
-                    <div className="rounded-md border border-[#166b50]/30 bg-[#166b50]/5 p-4 space-y-3">
+                    <div className="rounded-md border border-border bg-primary/5 p-4 space-y-3">
                       <div className="flex items-center justify-between gap-2">
-                        <p className="text-sm font-semibold text-[#153f34]">Copiar plano de outro paciente</p>
+                        <p className="text-sm font-semibold text-foreground">Copiar plano de outro paciente</p>
                         <button type="button" onClick={closeCopyPanel}
                           className="text-xs text-muted-foreground hover:text-foreground">Fechar</button>
                       </div>
@@ -748,7 +748,7 @@ export default function WorkspacePatientDetailPage() {
                       {copyMealPlanError && <p role="alert" className="text-sm text-destructive">{copyMealPlanError}</p>}
 
                       {copyPatients.length > 0 && (
-                        <Button type="button" size="sm" className="bg-[#166b50] hover:bg-[#145e45] text-white"
+                        <Button type="button" size="sm" className="bg-primary hover:bg-primary/90 text-primary-foreground"
                           disabled={!sourceMealPlanId || loadingSourceMealPlans || copyingMealPlan}
                           onClick={() => void handleCopyFromPatient()}>
                           {copyingMealPlan
