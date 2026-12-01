@@ -474,6 +474,8 @@ export default function WorkspacePatientDetailPage() {
                         : "border-transparent text-muted-foreground hover:text-foreground hover:border-muted-foreground/40",
                     )}
                     aria-selected={activeTab === tab.key}
+                    id={`patient-tab-${tab.key}`}
+                    aria-controls="patient-tabpanel"
                     role="tab"
                   >
                     {tab.icon}{tab.label}
@@ -490,7 +492,13 @@ export default function WorkspacePatientDetailPage() {
             </div>
 
             {/* Tab content */}
-            <div className="pt-6">
+            <div
+              role="tabpanel"
+              id="patient-tabpanel"
+              aria-labelledby={`patient-tab-${activeTab}`}
+              tabIndex={0}
+              className="pt-6 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
+            >
 
               {/* ── Central ── */}
               {activeTab === "central" && (
