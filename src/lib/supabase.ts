@@ -1431,7 +1431,8 @@ export async function fetchAnamnesis(patientId: number): Promise<Anamnesis | nul
 export async function upsertAnamnesis(a: Anamnesis): Promise<{ id: number } | string> {
   const payload = { ...a, updated_at: new Date().toISOString() };
   if (a.id) {
-    const { data: previous } = await supabaseAdmin.from("anamnesis").select("*").eq("id", a.id).maybeSingle();
+    const anamnesisId = a.id;
+    const { data: previous } = await supabaseAdmin.from("anamnesis").select("*").eq("id", anamnesisId).maybeSingle();
     const { id, ...fields } = payload;
     const { error } = await supabaseAdmin.from("anamnesis").update(fields).eq("id", id);
     if (error) { console.error("[Supabase] upsertAnamnesis update:", error.message); return error.message; }
@@ -1441,7 +1442,7 @@ export async function upsertAnamnesis(a: Anamnesis): Promise<{ id: number } | st
       sectionLabel: "Anamnese",
       action: "update",
       entityType: "anamnesis",
-      entityId: a.id,
+      entityId: anamnesisId,
       summary: "Anamnese atualizada.",
       changedFields: getChangedFields(
         previous as Record<string, unknown> | null,
@@ -1452,7 +1453,7 @@ export async function upsertAnamnesis(a: Anamnesis): Promise<{ id: number } | st
         filled_fields: Object.keys(compactAuditMetadata(fields as Record<string, unknown>)).length,
       },
     });
-    return { id };
+    return { id: anamnesisId };
   } else {
     const { data, error } = await supabaseAdmin.from("anamnesis").insert(payload).select("id").single();
     if (error) { console.error("[Supabase] upsertAnamnesis insert:", error.message); return error.message; }
@@ -1884,6 +1885,18 @@ export async function fetchPortalBookings(
   });
 }
 
+/**
+ * Linha devolvida pela RPC `public_unavailable_booking_slots`.
+ * A versão em produção expõe apenas `appointment_time`; os demais campos
+ * existem nas variantes mais permissivas da função e por isso são opcionais.
+ */
+interface UnavailableBookingSlot {
+  appointment_time: string;
+  status?: BookingStatus;
+  created_at?: string;
+  booking_group_id?: string;
+}
+
 export async function fetchBookingsForDate(date: string, type: string, excludeGroupId?: string): Promise<Booking[]> {
   const { data, error } = await supabase
     .rpc('public_unavailable_booking_slots', {
@@ -1892,10 +1905,11 @@ export async function fetchBookingsForDate(date: string, type: string, excludeGr
       p_exclude_group_id: excludeGroupId ?? null,
     });
   if (error) { console.error("fetchBookingsForDate error:", error); return []; }
-  return (data || [])
+  const slots = (data ?? []) as UnavailableBookingSlot[];
+  return slots
     .filter(b => !isPendingBookingExpired(b))
     .map(b => ({
-      booking_group_id: b.booking_group_id,
+      booking_group_id: b.booking_group_id ?? "",
       session_number: 1,
       total_sessions: 1,
       client_name: "",
@@ -1906,7 +1920,7 @@ export async function fetchBookingsForDate(date: string, type: string, excludeGr
       appointment_date: date,
       appointment_time: b.appointment_time,
       type: type as Booking["type"],
-      status: b.status as BookingStatus,
+      status: b.status,
       created_at: b.created_at,
     }));
 }
