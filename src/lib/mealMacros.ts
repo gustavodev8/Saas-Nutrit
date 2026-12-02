@@ -19,7 +19,7 @@ export function hasStaleMealMacros(meals: Meal[]): boolean {
     const foodsHaveStaleMacros = (foods: Meal["foods"]) =>
       (foods ?? []).some((food) => {
         const recalculated = calculateFoodMacros(food);
-        return ["calories", "protein", "carbs", "fat"].some(
+        return (["calories", "protein", "carbs", "fat"] as const).some(
           (key) => recalculated[key] !== food[key],
         );
       });

@@ -1,6 +1,4 @@
-import {
-  enforceRateLimit,
-} from "../_shared/publicEndpoint.ts";
+import { enforceRateLimit } from "../_shared/publicEndpoint.ts";
 import {
   buildWorkspaceInvitationUrl,
   createWorkspaceInvitationToken,
@@ -51,7 +49,11 @@ export interface WorkspaceInvitationHandlerDependencies {
   timeoutMs?: number;
 }
 
-function jsonResponse(body: Record<string, unknown>, status: number, corsHeaders: Record<string, string>): Response {
+function jsonResponse(
+  body: Record<string, unknown>,
+  status: number,
+  corsHeaders: Record<string, string>,
+): Response {
   return new Response(JSON.stringify(body), {
     status,
     headers: { ...corsHeaders, "Content-Type": "application/json" },
@@ -124,14 +126,12 @@ function buildCorsHeaders(req: Request, allowed: string[]): Record<string, strin
   const requestOrigin = req.headers.get("origin")?.trim();
   const requestOriginKey = requestOrigin ? toOrigin(requestOrigin) : null;
   const allowOrigin =
-    requestOriginKey && allowed.includes(requestOriginKey)
-      ? requestOrigin
-      : (allowed[0] ?? "");
+    requestOriginKey && allowed.includes(requestOriginKey) ? requestOrigin : (allowed[0] ?? "");
 
   return {
     ...CORS_HEADERS,
     ...(allowOrigin ? { "Access-Control-Allow-Origin": allowOrigin } : {}),
-    "Vary": "Origin",
+    Vary: "Origin",
   };
 }
 
@@ -190,7 +190,8 @@ export function createWorkspaceInvitationHandler({
     if (originError) return originError;
 
     if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
-    if (req.method !== "POST") return jsonResponse({ ok: false, code: "method_not_allowed" }, 405, corsHeaders);
+    if (req.method !== "POST")
+      return jsonResponse({ ok: false, code: "method_not_allowed" }, 405, corsHeaders);
 
     const supabaseUrl = env("SUPABASE_URL")?.trim();
     const serviceKey = env("SUPABASE_SERVICE_ROLE_KEY")?.trim();
@@ -200,7 +201,14 @@ export function createWorkspaceInvitationHandler({
     const allowedAdmins = env("SAAS_PLATFORM_ADMIN_EMAILS") ?? "";
     const bearerToken = getBearerToken(req);
 
-    if (!supabaseUrl || !serviceKey || !anonKey || !resendKey || !resendFrom || !allowedAdmins.trim()) {
+    if (
+      !supabaseUrl ||
+      !serviceKey ||
+      !anonKey ||
+      !resendKey ||
+      !resendFrom ||
+      !allowedAdmins.trim()
+    ) {
       logStageFailure(logError, "configuration", 503, "missing_config");
       return jsonResponse({ ok: false, code: "service_unavailable" }, 503, corsHeaders);
     }
@@ -224,12 +232,17 @@ export function createWorkspaceInvitationHandler({
         return jsonResponse({ ok: false, code: "unauthorized" }, 401, corsHeaders);
       }
 
-      const user = await authResponse.json() as AuthenticatedUser;
+      const user = (await authResponse.json()) as AuthenticatedUser;
       const userEmail = typeof user.email === "string" ? normalizeEmail(user.email) : "";
       if (!userEmail) return jsonResponse({ ok: false, code: "unauthorized" }, 401, corsHeaders);
       if (!isConfirmedPlatformAdmin(userEmail, user.email_confirmed_at, allowedAdmins)) {
-        const isConfirmed = typeof user.email_confirmed_at === "string" && Boolean(user.email_confirmed_at);
-        return jsonResponse({ ok: false, code: isConfirmed ? "forbidden" : "unauthorized" }, isConfirmed ? 403 : 401, corsHeaders);
+        const isConfirmed =
+          typeof user.email_confirmed_at === "string" && Boolean(user.email_confirmed_at);
+        return jsonResponse(
+          { ok: false, code: isConfirmed ? "forbidden" : "unauthorized" },
+          isConfirmed ? 403 : 401,
+          corsHeaders,
+        );
       }
 
       stage = "admin_rate_limit";
@@ -242,25 +255,32 @@ export function createWorkspaceInvitationHandler({
       if (adminRateLimitError) {
         logStageFailure(logError, "admin_rate_limit", adminRateLimitError.status, "http_response");
         const isRateLimited = adminRateLimitError.status === 429;
-        return jsonResponse({ ok: false, code: isRateLimited ? "rate_limited" : "service_unavailable" }, adminRateLimitError.status, corsHeaders);
+        return jsonResponse(
+          { ok: false, code: isRateLimited ? "rate_limited" : "service_unavailable" },
+          adminRateLimitError.status,
+          corsHeaders,
+        );
       }
 
       stage = "request_processing";
       let payload: InvitationPayload;
       try {
-        payload = await req.json() as InvitationPayload;
+        payload = (await req.json()) as InvitationPayload;
       } catch {
         return jsonResponse({ ok: false, code: "invalid_input" }, 400, corsHeaders);
       }
-      if (!isInvitationPayload(payload)
-        || typeof payload.email !== "string"
-        || typeof payload.workspaceName !== "string") {
+      if (
+        !isInvitationPayload(payload) ||
+        typeof payload.email !== "string" ||
+        typeof payload.workspaceName !== "string"
+      ) {
         return jsonResponse({ ok: false, code: "invalid_input" }, 400, corsHeaders);
       }
 
       const email = normalizeEmail(payload.email);
       const workspaceName = payload.workspaceName.trim();
-      if (!isValidInvitationInput(email, workspaceName)) return jsonResponse({ ok: false, code: "invalid_input" }, 400, corsHeaders);
+      if (!isValidInvitationInput(email, workspaceName))
+        return jsonResponse({ ok: false, code: "invalid_input" }, 400, corsHeaders);
 
       stage = "recipient_rate_limit";
       const recipientRateLimitError = await rateLimit({
@@ -270,9 +290,18 @@ export function createWorkspaceInvitationHandler({
         identityKey: email,
       });
       if (recipientRateLimitError) {
-        logStageFailure(logError, "recipient_rate_limit", recipientRateLimitError.status, "http_response");
+        logStageFailure(
+          logError,
+          "recipient_rate_limit",
+          recipientRateLimitError.status,
+          "http_response",
+        );
         const isRateLimited = recipientRateLimitError.status === 429;
-        return jsonResponse({ ok: false, code: isRateLimited ? "rate_limited" : "service_unavailable" }, recipientRateLimitError.status, corsHeaders);
+        return jsonResponse(
+          { ok: false, code: isRateLimited ? "rate_limited" : "service_unavailable" },
+          recipientRateLimitError.status,
+          corsHeaders,
+        );
       }
 
       stage = "create_rpc";
@@ -296,7 +325,8 @@ export function createWorkspaceInvitationHandler({
       });
       if (!rpcResponse.ok) {
         logStageFailure(logError, "create_rpc", rpcResponse.status, "http_response");
-        const code = rpcResponse.status < 500 ? "invitation_not_created" : "invitation_status_unknown";
+        const code =
+          rpcResponse.status < 500 ? "invitation_not_created" : "invitation_status_unknown";
         return jsonResponse({ ok: false, code }, 503, corsHeaders);
       }
 
@@ -327,16 +357,27 @@ export function createWorkspaceInvitationHandler({
       if (!emailResponse.ok) {
         logStageFailure(logError, "resend", emailResponse.status, "http_response");
         const deliveryStatusIsUnknown = emailResponse.status >= 500;
-        return jsonResponse({
-          ok: false,
-          code: deliveryStatusIsUnknown ? "invitation_status_unknown" : "email_delivery_failed",
-        }, 503, corsHeaders);
+        return jsonResponse(
+          {
+            ok: false,
+            code: deliveryStatusIsUnknown ? "invitation_status_unknown" : "email_delivery_failed",
+          },
+          503,
+          corsHeaders,
+        );
       }
 
       return jsonResponse({ ok: true }, 200, corsHeaders);
     } catch (error) {
       logStageFailure(logError, `outer_exception_${stage}`, 503, getSafeErrorClass(error));
-      return jsonResponse({ ok: false, code: invitationMayBePending ? "invitation_status_unknown" : "service_unavailable" }, 503, corsHeaders);
+      return jsonResponse(
+        {
+          ok: false,
+          code: invitationMayBePending ? "invitation_status_unknown" : "service_unavailable",
+        },
+        503,
+        corsHeaders,
+      );
     }
   };
 }

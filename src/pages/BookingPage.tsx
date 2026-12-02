@@ -42,8 +42,33 @@ interface SessionSlot { date: Date | null; time: string | null; type: "online" |
 type PayTab = "pix" | "card";
 type Stage = "idle" | "loading" | "pix_qr" | "card_form" | "approved" | "error";
 
-declare global {
-  interface Window { MercadoPago: unknown; }
+// Minimal types for the MP Checkout Bricks (SDK loaded via CDN)
+interface MpPaymentBrickConfig {
+  initialization: { amount: number; payer?: { email: string } };
+  customization?: {
+    paymentMethods?: { creditCard?: string; debitCard?: string; maxInstallments?: number };
+    visual?: { hideFormTitle?: boolean; style?: { theme?: string } };
+  };
+  callbacks: {
+    onReady?: () => void;
+    onError?: (err: unknown) => void;
+    onSubmit?: (data: { formData: Record<string, unknown> }) => void | Promise<void>;
+  };
+}
+
+interface MpBricksBuilder {
+  create: (type: string, containerId: string, config: MpPaymentBrickConfig) => void;
+}
+
+interface MpSdkInstance {
+  bricks: () => MpBricksBuilder;
+}
+
+type MpSdkConstructor = new (key: string, opts: { locale: string }) => MpSdkInstance;
+
+// O SDK é injetado em `window` pelo script do Mercado Pago (sem tipos oficiais aqui).
+function getMercadoPago(): MpSdkConstructor | undefined {
+  return (window as Window & { MercadoPago?: MpSdkConstructor }).MercadoPago;
 }
 
 const BookingPage = () => {
@@ -298,16 +323,17 @@ const BookingPage = () => {
 
     const tryRender = (attempts = 0) => {
       // Wait for both: MercadoPago SDK and the div in the DOM
-      const mpReady = !!(window as unknown as Record<string, unknown>).MercadoPago;
+      const mpReady = !!getMercadoPago();
       const divReady = !!document.getElementById("mp-payment-brick");
       if (!mpReady || !divReady) {
         if (attempts < 30) setTimeout(() => tryRender(attempts + 1), 300);
         return;
       }
       brickRendered.current = true;
-      const mp = new (window as unknown as Record<string, new(key: string, opts: object) => unknown>).MercadoPago(MP_PUBLIC_KEY, { locale: "pt-BR" });
-      const builder = (mp as unknown as Record<string, unknown>).bricks();
-      (builder as unknown as Record<string, (type: string, id: string, config: object) => void>).create("payment", "mp-payment-brick", {
+      const MpCtor = getMercadoPago() as MpSdkConstructor;
+      const mp = new MpCtor(MP_PUBLIC_KEY, { locale: "pt-BR" });
+      const builder = mp.bricks();
+      builder.create("payment", "mp-payment-brick", {
         initialization: {
           amount: payableAmount,
           payer: { email: clientEmail },
@@ -827,7 +853,7 @@ const BookingPage = () => {
                   {[
                     { id: "online" as const, label: "Online", icon: Globe },
                     { id: "presencial" as const, label: "Presencial", icon: MapPin },
-                  ].filter(t => !planType || planType === "both" || planType === t.id)
+                  ].filter(t => !planType || planType === t.id)
                    .map(({ id, label, icon: Icon }) => (
                     <button key={id} onClick={() => handleSessionTypeChange(id)}
                       className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium border transition-all ${

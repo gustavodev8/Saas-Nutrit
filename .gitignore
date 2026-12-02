@@ -14,6 +14,9 @@ dist-ssr
 playwright-report/
 test-results/
 
+# TypeScript incremental build info (gerado por `tsc -b`)
+*.tsbuildinfo
+
 # Environment variables — NEVER commit these
 .env
 .env.local

@@ -23,7 +23,7 @@ function formatDate(iso?: string | null) {
   return `${d}/${m}/${y}`;
 }
 
-function formatQty(food: Meal["foods"][number]) {
+function formatQty(food: NonNullable<Meal["foods"]>[number]) {
   if (!food.quantity) return "";
   return `${food.quantity}${food.unit ?? "g"}`;
 }

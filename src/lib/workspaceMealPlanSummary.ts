@@ -19,11 +19,17 @@ export interface WorkspaceMealPlanSummary {
   alerts: ClinicalAlert[];
 }
 
+/** Só aceita metas de macro preenchidas e positivas. */
+const isPositiveNumber = (value: number | undefined): value is number =>
+  typeof value === "number" && value > 0;
+
 function buildMacroGoals(plan: WorkspaceMealPlanInput): MacroGoals | undefined {
   const protein = plan.target_protein_g;
   const carbohydrates = plan.target_carbs_g;
   const fat = plan.target_fat_g;
-  if (![protein, carbohydrates, fat].every((value) => typeof value === "number" && value > 0)) return undefined;
+  if (!isPositiveNumber(protein) || !isPositiveNumber(carbohydrates) || !isPositiveNumber(fat)) {
+    return undefined;
+  }
 
   const proteinKcal = protein * 4;
   const carbohydratesKcal = carbohydrates * 4;

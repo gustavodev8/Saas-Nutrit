@@ -139,7 +139,17 @@ function getDisplayQuantityAndUnit(monthlyQuantity: number, profile: UnitProfile
   };
 }
 
-export function generateMonthlyShoppingList(meals: Meal[], days = 30): MonthlyShoppingListResult {
+/**
+ * Estrutura mínima de uma refeição usada para montar a lista de compras.
+ * O editor de planos usa uma forma própria de refeição (sem `plan_id`), mas os
+ * campos consumidos aqui são os mesmos.
+ */
+export type ShoppingListMeal = Pick<Meal, "meal_name" | "foods">;
+
+export function generateMonthlyShoppingList(
+  meals: ShoppingListMeal[],
+  days = 30,
+): MonthlyShoppingListResult {
   const map = new Map<string, ItemAccumulator>();
 
   meals.forEach((meal) => {

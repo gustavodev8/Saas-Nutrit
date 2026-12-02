@@ -24,33 +24,38 @@ import { buildMonthGrid, canGoNextMonth, canGoPrevMonth, findNextAvailableDate }
 type Step = "service" | "datetime" | "info" | "payment" | "success";
 type PaymentMethod = "pix" | "credit_card";
 
-// Minimal type for MP Checkout Bricks controller
-declare global {
-  interface Window {
-    MercadoPago?: new (key: string, opts: { locale: string }) => {
-      bricks: () => {
-        create: (
-          type: string,
-          containerId: string,
-          config: {
-            initialization: { amount: number };
-            callbacks: {
-              onReady?: () => void;
-              onSubmit: (data: MpCardData) => Promise<void>;
-              onError?: (err: unknown) => void;
-            };
-          }
-        ) => Promise<{ unmount: () => void }>;
-      };
-    };
-  }
-}
-
+// Minimal types for the MP Checkout Bricks controller (SDK loaded via CDN)
 interface MpCardData {
   token: string;
   installments: number;
   payment_method_id: string;
   issuer_id?: string;
+}
+
+interface MpBricksBuilder {
+  create: (
+    type: string,
+    containerId: string,
+    config: {
+      initialization: { amount: number };
+      callbacks: {
+        onReady?: () => void;
+        onSubmit: (data: MpCardData) => Promise<void>;
+        onError?: (err: unknown) => void;
+      };
+    }
+  ) => Promise<{ unmount: () => void }>;
+}
+
+interface MpSdkInstance {
+  bricks: () => MpBricksBuilder;
+}
+
+type MpSdkConstructor = new (key: string, opts: { locale: string }) => MpSdkInstance;
+
+// O SDK é injetado em `window` pelo script do Mercado Pago (sem tipos oficiais aqui).
+function getMercadoPago(): MpSdkConstructor | undefined {
+  return (window as Window & { MercadoPago?: MpSdkConstructor }).MercadoPago;
 }
 
 const MONTHS = ["Janeiro","Fevereiro","Março","Abril","Maio","Junho","Julho","Agosto","Setembro","Outubro","Novembro","Dezembro"];
@@ -98,10 +103,11 @@ export default function WorkspacePublicBookingPage() {
 
   useEffect(() => {
     if (!slug) { setNotFound(true); setLoading(false); return; }
+    const currentSlug = slug;
     let cancelled = false;
     async function load() {
       try {
-        const s = await fetchPublicBookingSettings(slug);
+        const s = await fetchPublicBookingSettings(currentSlug);
         if (!s) {
           if (!cancelled) { setNotFound(true); setLoading(false); }
           return;
@@ -138,7 +144,8 @@ export default function WorkspacePublicBookingPage() {
       if (!selectedService) return;
       const totalAmount = selectedService.price_cents / 100;
 
-      new window.MercadoPago!(mpPublicKey, { locale: "pt-BR" })
+      const MpCtor = getMercadoPago() as MpSdkConstructor;
+      new MpCtor(mpPublicKey, { locale: "pt-BR" })
         .bricks()
         .create("cardPayment", "mp-card-brick", {
           initialization: { amount: totalAmount },
@@ -154,7 +161,7 @@ export default function WorkspacePublicBookingPage() {
         .then((ctrl) => { brickControllerRef.current = ctrl; });
     }
 
-    if (window.MercadoPago) {
+    if (getMercadoPago()) {
       initBrick();
       return;
     }

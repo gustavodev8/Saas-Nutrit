@@ -178,6 +178,7 @@ describe("WorkspaceMealPlanEditor", () => {
 
     const summary = screen.getByRole("heading", { name: "Totais das refeições principais" }).closest("section");
     expect(summary).not.toBeNull();
+    if (!summary) throw new Error("Seção de resumo nutricional não encontrada.");
     expect(within(summary).getByText("130")).toBeInTheDocument();
     expect(within(summary).queryByText("1.030")).not.toBeInTheDocument();
     expect(screen.getByText("Totais das refeições principais")).toBeInTheDocument();

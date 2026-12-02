@@ -7,7 +7,7 @@ import {
 import type { Patient } from "@/lib/supabase";
 
 const basePatient: Patient = {
-  id: "patient-1",
+  id: 1,
   name: "Maria Silva",
   email: "maria@example.com",
   phone: "75999990000",

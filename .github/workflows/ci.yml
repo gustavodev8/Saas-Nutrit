@@ -1,0 +1,135 @@
+# CI do Saas-Nutrit.
+#
+# Objetivo: barrar no pull request o que hoje so quebra em producao.
+# O caso real que motivou este arquivo: um identificador orfao em
+# src/pages/BookingPage.tsx chegou ao bundle de producao e quebrou o
+# passo 2 do agendamento online (PR #34) — nenhum typecheck real rodava.
+#
+# Por que `tsc -b` e nao `npx tsc`:
+# o tsconfig.json raiz e solution-style (files: [] + references), logo
+# `npx tsc` sem `-b` nao compila nada e reporta zero erros. `tsc -b`
+# percorre as referencias (tsconfig.app.json / tsconfig.node.json) e
+# typechecka de verdade. O mesmo vale para `pnpm run build`.
+
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  NODE_VERSION: "22.13.0"
+  PNPM_VERSION: "10.34.5"
+
+jobs:
+  quality:
+    name: Typecheck, lint e testes unitarios
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: ${{ env.PNPM_VERSION }}
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+
+      - name: Instalar dependencias
+        run: pnpm install --frozen-lockfile
+
+      - name: Typecheck (tsc -b)
+        run: pnpm exec tsc -b
+
+      - name: Lint
+        run: pnpm run lint
+
+      - name: Testes unitarios
+        run: pnpm exec vitest run --reporter=dot
+
+  build:
+    name: Build de producao
+    needs: quality
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: ${{ env.PNPM_VERSION }}
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+
+      - name: Instalar dependencias
+        run: pnpm install --frozen-lockfile
+
+      - name: Build
+        # Usa o mesmo script de producao (`tsc -b && vite build`), e nao
+        # apenas `vite build`. Assim o CI exercita exatamente o comando que
+        # a Vercel executa no deploy — inclusive o typecheck, que e o que
+        # barrou o bug de identificadores orfaos do PR #34.
+        run: pnpm run build
+        env:
+          # Placeholder: o bundle so precisa das variaveis presentes para
+          # o `import.meta.env` ser resolvido. Nenhum segredo real entra no CI.
+          VITE_SUPABASE_URL: https://placeholder.supabase.co
+          VITE_SUPABASE_ANON_KEY: placeholder-anon-key-ci
+
+  e2e:
+    name: Testes e2e (Playwright)
+    needs: quality
+    # `vars` liga/desliga o job; os valores ficam em `secrets`.
+    # Sem a variavel CI_E2E_ENABLED no repositorio, o job e pulado em vez
+    # de falhar (ex.: forks sem credencial).
+    if: ${{ vars.CI_E2E_ENABLED == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+      VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: ${{ env.PNPM_VERSION }}
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+
+      - name: Instalar dependencias
+        run: pnpm install --frozen-lockfile
+
+      - name: Instalar Chromium
+        run: pnpm exec playwright install --with-deps chromium
+
+      - name: Testes e2e
+        run: pnpm exec playwright test

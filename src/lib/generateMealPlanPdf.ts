@@ -1,8 +1,15 @@
 ﻿import type { jsPDF } from "jspdf";
+import type { CellHookData, UserOptions } from "jspdf-autotable";
 import type { MealPlan, Meal, Patient } from "@/lib/supabase";
 import { preparePdfMeals } from "@/lib/mealPlanPdfUtils";
 
 type RGB = [number, number, number];
+
+// `jspdf-autotable` e importado dinamicamente dentro de
+// `generateMealPlanPdf` (lazy import), o que impede referencia ao simbolo
+// `autoTable` no escopo do modulo. Este alias espelha a assinatura exportada
+// pelo pacote e e usado para tipar o parametro `autoTableFn` de `drawMeal`.
+type AutoTableFn = (doc: jsPDF, options: UserOptions) => void;
 
 const C = {
   ink: [17, 24, 39] as RGB,
@@ -338,7 +345,7 @@ function drawMeal(
   y: number,
   substitutionLayout: "stacked" | "columns" = "stacked",
   variant: "main" | "substitution" = "main",
-  autoTableFn: typeof autoTable,
+  autoTableFn: AutoTableFn,
 ) {
   const contentW = pageWidth - margin * 2;
   const estH = mealHeight(meal, substitutionLayout);
@@ -427,7 +434,7 @@ function drawMeal(
         4: { cellWidth: 15, halign: "right" },
         5: { cellWidth: 15, halign: "right" },
       },
-      didParseCell(data) {
+      didParseCell(data: CellHookData) {
         if (data.section === "body" && data.row.index === foods.length - 1) {
           data.cell.styles.fillColor = [248, 250, 252];
           data.cell.styles.fontStyle = "bold";

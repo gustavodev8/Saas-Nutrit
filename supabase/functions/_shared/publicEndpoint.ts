@@ -33,9 +33,11 @@ export const ORIGIN_ENV_VARS = ["SAAS_SITE_URL", "SITE_URL"] as const;
  * derrubaria a suite inteira.
  */
 function readEnv(name: string): string | undefined {
-  const deno = (globalThis as {
-    Deno?: { env?: { get?: (key: string) => string | undefined } };
-  }).Deno;
+  const deno = (
+    globalThis as {
+      Deno?: { env?: { get?: (key: string) => string | undefined } };
+    }
+  ).Deno;
   const get = deno?.env?.get;
   if (typeof get !== "function") return undefined;
   return get.call(deno?.env, name);
@@ -110,14 +112,12 @@ export function buildCorsHeaders(
   const requestOrigin = req.headers.get("origin")?.trim();
   const requestOriginKey = requestOrigin ? toOrigin(requestOrigin) : null;
   const allowOrigin =
-    requestOriginKey && allowed.includes(requestOriginKey)
-      ? requestOrigin
-      : (allowed[0] ?? "");
+    requestOriginKey && allowed.includes(requestOriginKey) ? requestOrigin : (allowed[0] ?? "");
 
   const headers: Record<string, string> = {
     "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
     "Access-Control-Allow-Methods": allowedMethods,
-    "Vary": "Origin",
+    Vary: "Origin",
   };
 
   if (allowOrigin) {
@@ -197,9 +197,7 @@ export function getClientIp(req: Request) {
   const forwardedFor = req.headers.get("x-forwarded-for");
   if (forwardedFor) return forwardedFor.split(",")[0].trim();
 
-  return req.headers.get("cf-connecting-ip")
-    ?? req.headers.get("x-real-ip")
-    ?? "unknown";
+  return req.headers.get("cf-connecting-ip") ?? req.headers.get("x-real-ip") ?? "unknown";
 }
 
 export async function sha256Hex(value: string) {
@@ -218,11 +216,7 @@ async function hmacSha256Hex(key: string, value: string) {
     false,
     ["sign"],
   );
-  const signature = await crypto.subtle.sign(
-    "HMAC",
-    cryptoKey,
-    new TextEncoder().encode(value),
-  );
+  const signature = await crypto.subtle.sign("HMAC", cryptoKey, new TextEncoder().encode(value));
   return Array.from(new Uint8Array(signature))
     .map((byte) => byte.toString(16).padStart(2, "0"))
     .join("");
@@ -308,7 +302,11 @@ export async function enforceRateLimit({
     }
 
     if (allowed === false) {
-      return jsonResponse({ error: "Muitas tentativas. Aguarde e tente novamente." }, 429, corsHeaders);
+      return jsonResponse(
+        { error: "Muitas tentativas. Aguarde e tente novamente." },
+        429,
+        corsHeaders,
+      );
     }
     if (allowed !== true) return unavailableResponse();
   } catch {

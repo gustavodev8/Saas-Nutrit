@@ -4,10 +4,7 @@ import {
   enforceRateLimit,
   resolveAllowedOrigins,
 } from "../_shared/publicEndpoint.ts";
-import {
-  isUuid,
-  isWorkspaceAccessRequestStatus,
-} from "../_shared/workspaceAccessRequests.ts";
+import { isUuid, isWorkspaceAccessRequestStatus } from "../_shared/workspaceAccessRequests.ts";
 import {
   isConfirmedPlatformAdmin,
   isValidInvitationSiteUrl,
@@ -72,8 +69,15 @@ export function createAccessRequestAdminHandler({
     const anonKey = env("SUPABASE_ANON_KEY")?.trim();
     const allowedAdmins = env("SAAS_PLATFORM_ADMIN_EMAILS") ?? "";
     const bearerToken = getBearerToken(req);
-    if (!supabaseUrl || !serviceKey || !anonKey || !allowedAdmins.trim()
-      || !bearerToken || bearerToken === serviceKey || bearerToken === anonKey) {
+    if (
+      !supabaseUrl ||
+      !serviceKey ||
+      !anonKey ||
+      !allowedAdmins.trim() ||
+      !bearerToken ||
+      bearerToken === serviceKey ||
+      bearerToken === anonKey
+    ) {
       return response({ ok: false }, 401, corsHeaders);
     }
 
@@ -84,11 +88,15 @@ export function createAccessRequestAdminHandler({
       });
       if (!authResponse.ok) return response({ ok: false }, 401, corsHeaders);
 
-      const user = await authResponse.json() as AuthenticatedUser;
+      const user = (await authResponse.json()) as AuthenticatedUser;
       const userEmail = typeof user.email === "string" ? normalizeEmail(user.email) : "";
       if (!isUuid(user.id) || !userEmail) return response({ ok: false }, 401, corsHeaders);
       if (!isConfirmedPlatformAdmin(userEmail, user.email_confirmed_at, allowedAdmins)) {
-        return response({ ok: false }, typeof user.email_confirmed_at === "string" && user.email_confirmed_at ? 403 : 401, corsHeaders);
+        return response(
+          { ok: false },
+          typeof user.email_confirmed_at === "string" && user.email_confirmed_at ? 403 : 401,
+          corsHeaders,
+        );
       }
 
       const limitError = await rateLimit({

@@ -15,10 +15,10 @@ describe("bookingBelongsToPatient", () => {
     expect(
       bookingBelongsToPatient(patient, {
         patient_id: 42,
-        client_name: null,
-        client_email: null,
-        client_phone: null,
-        client_cpf: null,
+        client_name: "",
+        client_email: "",
+        client_phone: "",
+        client_cpf: undefined,
       }),
     ).toBe(true);
   });
@@ -26,10 +26,10 @@ describe("bookingBelongsToPatient", () => {
   it("matches by normalized cpf", () => {
     expect(
       bookingBelongsToPatient(patient, {
-        patient_id: null,
+        patient_id: undefined,
         client_name: "Outra Pessoa",
-        client_email: null,
-        client_phone: null,
+        client_email: "",
+        client_phone: "",
         client_cpf: "12345678909",
       }),
     ).toBe(true);
@@ -38,11 +38,11 @@ describe("bookingBelongsToPatient", () => {
   it("matches by normalized email", () => {
     expect(
       bookingBelongsToPatient(patient, {
-        patient_id: null,
-        client_name: null,
+        patient_id: undefined,
+        client_name: "",
         client_email: "MARIA@example.com",
-        client_phone: null,
-        client_cpf: null,
+        client_phone: "",
+        client_cpf: undefined,
       }),
     ).toBe(true);
   });
@@ -50,11 +50,11 @@ describe("bookingBelongsToPatient", () => {
   it("matches by phone plus normalized name", () => {
     expect(
       bookingBelongsToPatient(patient, {
-        patient_id: null,
+        patient_id: undefined,
         client_name: "Maria Clara Santos",
-        client_email: null,
+        client_email: "",
         client_phone: "75999991234",
-        client_cpf: null,
+        client_cpf: undefined,
       }),
     ).toBe(true);
   });
@@ -62,7 +62,7 @@ describe("bookingBelongsToPatient", () => {
   it("does not match unrelated bookings", () => {
     expect(
       bookingBelongsToPatient(patient, {
-        patient_id: null,
+        patient_id: undefined,
         client_name: "Joao Pedro",
         client_email: "joao@example.com",
         client_phone: "75911112222",

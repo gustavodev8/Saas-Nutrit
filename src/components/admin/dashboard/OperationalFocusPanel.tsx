@@ -7,13 +7,7 @@ import {
   TimerReset,
 } from "lucide-react";
 
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 
 interface OperationalFocusCounts {
@@ -23,7 +17,7 @@ interface OperationalFocusCounts {
   pendingExams: number;
 }
 
-type OperationalItemTone = "default" | "warning" | "danger" | "success";
+type OperationalItemTone = "default" | "warning" | "danger" | "success" | "info";
 
 interface OperationalFocusItem {
   id: string;
@@ -74,7 +68,11 @@ const toneStyles: Record<OperationalItemTone, string> = {
   default: "border-border/70 bg-background",
   warning: "border-amber-200/80 bg-amber-50/70 dark:border-amber-900/70 dark:bg-amber-950/20",
   danger: "border-rose-200/80 bg-rose-50/70 dark:border-rose-900/70 dark:bg-rose-950/20",
-  success: "border-emerald-200/80 bg-emerald-50/70 dark:border-emerald-900/70 dark:bg-emerald-950/20",
+  success:
+    "border-emerald-200/80 bg-emerald-50/70 dark:border-emerald-900/70 dark:bg-emerald-950/20",
+  // Itens "info" não possuem estilo próprio: classe vazia mantém o mesmo
+  // visual atual (apenas as classes base do card).
+  info: "",
 };
 
 export function OperationalFocusPanel({
@@ -144,15 +142,9 @@ export function OperationalFocusPanel({
                 )}
               >
                 <div className="min-w-0 space-y-1">
-                  <div className="text-sm font-semibold text-foreground">
-                    {item.title}
-                  </div>
-                  <div className="text-sm text-muted-foreground">
-                    {item.patientName}
-                  </div>
-                  <p className="text-sm leading-relaxed text-foreground/80">
-                    {item.description}
-                  </p>
+                  <div className="text-sm font-semibold text-foreground">{item.title}</div>
+                  <div className="text-sm text-muted-foreground">{item.patientName}</div>
+                  <p className="text-sm leading-relaxed text-foreground/80">{item.description}</p>
                 </div>
 
                 <button
@@ -175,8 +167,8 @@ export function OperationalFocusPanel({
               Nenhuma prioridade critica agora
             </h3>
             <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-muted-foreground">
-              Os indicadores estao sob controle no momento. Quando surgirem pendencias
-              operacionais, elas aparecem aqui para orientar a proxima acao.
+              Os indicadores estao sob controle no momento. Quando surgirem pendencias operacionais,
+              elas aparecem aqui para orientar a proxima acao.
             </p>
           </div>
         )}

@@ -8,7 +8,6 @@ import {
   jsonResponse,
 } from "../_shared/publicEndpoint.ts";
 
-
 interface Payload {
   action?: string;
   patientId?: number;
@@ -52,7 +51,7 @@ serve(async (req) => {
   if (admin instanceof Response) return admin;
 
   try {
-    const payload = await req.json() as Payload;
+    const payload = (await req.json()) as Payload;
 
     if (payload.action !== "upsert_credentials") {
       return jsonResponse({ error: "Acao invalida." }, 400, corsHeaders);
@@ -85,7 +84,11 @@ serve(async (req) => {
       .maybeSingle();
 
     if (accountError) {
-      return jsonResponse({ error: "Nao foi possivel consultar o acesso atual." }, 500, corsHeaders);
+      return jsonResponse(
+        { error: "Nao foi possivel consultar o acesso atual." },
+        500,
+        corsHeaders,
+      );
     }
 
     const normalizedLogin = normalizeLogin(payload.login ?? existingAccount?.login ?? "");
@@ -98,7 +101,10 @@ serve(async (req) => {
 
     if (!LOGIN_REGEX.test(normalizedLogin)) {
       return jsonResponse(
-        { error: "Login invalido. Use 4 a 32 caracteres com letras, numeros, ponto, traço ou underscore." },
+        {
+          error:
+            "Login invalido. Use 4 a 32 caracteres com letras, numeros, ponto, traço ou underscore.",
+        },
         400,
         corsHeaders,
       );
@@ -156,10 +162,11 @@ serve(async (req) => {
         );
       }
     } else if (enabled) {
-      const { data: createdUser, error: createAuthError } = await adminSupabase.auth.admin.createUser({
-        ...authPayload,
-        password,
-      });
+      const { data: createdUser, error: createAuthError } =
+        await adminSupabase.auth.admin.createUser({
+          ...authPayload,
+          password,
+        });
 
       if (createAuthError || !createdUser.user?.id) {
         return jsonResponse(
@@ -180,7 +187,7 @@ serve(async (req) => {
       login_normalized: normalizedLogin,
       auth_email: authEmail,
       is_active: enabled,
-      password_set_at: password ? now : existingAccount?.password_set_at ?? null,
+      password_set_at: password ? now : (existingAccount?.password_set_at ?? null),
       last_login_at: existingAccount?.last_login_at ?? null,
       updated_at: now,
       updated_by: admin.userEmail,
@@ -210,6 +217,10 @@ serve(async (req) => {
     );
   } catch (error) {
     console.error("[patient-portal-credentials]", error);
-    return jsonResponse({ error: "Erro interno ao gerenciar credenciais do portal." }, 500, corsHeaders);
+    return jsonResponse(
+      { error: "Erro interno ao gerenciar credenciais do portal." },
+      500,
+      corsHeaders,
+    );
   }
 });

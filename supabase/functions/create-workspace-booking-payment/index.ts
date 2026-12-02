@@ -92,7 +92,7 @@ serve(async (req) => {
 
     let body: BookingRequest;
     try {
-      body = await req.json() as BookingRequest;
+      body = (await req.json()) as BookingRequest;
     } catch {
       return responseJson({ error: "Dados inválidos." }, 400);
     }
@@ -109,20 +109,30 @@ serve(async (req) => {
     const bookingTime = stringField(body.booking_time, 5);
     const patientName = stringField(body.patient_name, 160);
     const patientEmail = stringField(body.patient_email, 254)?.toLowerCase() ?? null;
-    const patientPhone = body.patient_phone === null || body.patient_phone === undefined
-      ? null
-      : stringField(body.patient_phone, 40);
-    const paymentMethod: PaymentMethod = body.payment_method_type === "credit_card" ? "credit_card" : "pix";
+    const patientPhone =
+      body.patient_phone === null || body.patient_phone === undefined
+        ? null
+        : stringField(body.patient_phone, 40);
+    const paymentMethod: PaymentMethod =
+      body.payment_method_type === "credit_card" ? "credit_card" : "pix";
 
     if (
-      (hasWorkspaceSlug && (!workspaceSlug || !SLUG_RE.test(workspaceSlug)))
-      || (hasWorkspaceId && (!requestedWorkspaceId || !UUID_RE.test(requestedWorkspaceId)))
-      || (!workspaceSlug && !requestedWorkspaceId)
-      || !serviceId || !UUID_RE.test(serviceId)
-      || !bookingDate || !validDate(bookingDate) || !bookingTime || !TIME_RE.test(bookingTime)
-      || !patientName || !patientEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(patientEmail)
-      || (body.patient_phone !== null && body.patient_phone !== undefined && !patientPhone)
-      || (body.payment_method_type !== undefined && body.payment_method_type !== "pix" && body.payment_method_type !== "credit_card")
+      (hasWorkspaceSlug && (!workspaceSlug || !SLUG_RE.test(workspaceSlug))) ||
+      (hasWorkspaceId && (!requestedWorkspaceId || !UUID_RE.test(requestedWorkspaceId))) ||
+      (!workspaceSlug && !requestedWorkspaceId) ||
+      !serviceId ||
+      !UUID_RE.test(serviceId) ||
+      !bookingDate ||
+      !validDate(bookingDate) ||
+      !bookingTime ||
+      !TIME_RE.test(bookingTime) ||
+      !patientName ||
+      !patientEmail ||
+      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(patientEmail) ||
+      (body.patient_phone !== null && body.patient_phone !== undefined && !patientPhone) ||
+      (body.payment_method_type !== undefined &&
+        body.payment_method_type !== "pix" &&
+        body.payment_method_type !== "credit_card")
     ) {
       return responseJson({ error: "Dados inválidos." }, 400);
     }
@@ -164,7 +174,7 @@ serve(async (req) => {
       { headers },
     );
     if (!settingsRes.ok) return responseJson({ error: "Agendamento indisponível." }, 404);
-    const settingsRows = await settingsRes.json() as BookingSettingsRow[];
+    const settingsRows = (await settingsRes.json()) as BookingSettingsRow[];
     const settings = settingsRows[0];
     if (!settings) return responseJson({ error: "Agendamento indisponível." }, 404);
 
@@ -191,7 +201,7 @@ serve(async (req) => {
       { headers },
     );
     if (!serviceRes.ok) return responseJson({ error: "Serviço não encontrado." }, 404);
-    const serviceRows = await serviceRes.json() as BookingServiceRow[];
+    const serviceRows = (await serviceRes.json()) as BookingServiceRow[];
     const service = serviceRows[0];
     if (!service) return responseJson({ error: "Serviço não encontrado." }, 404);
 
@@ -207,7 +217,7 @@ serve(async (req) => {
       }),
     });
     if (!slotRes.ok) return responseJson({ error: "Agendamento indisponível." }, 503);
-    const availableSlots = await slotRes.json() as AvailableSlotRow[];
+    const availableSlots = (await slotRes.json()) as AvailableSlotRow[];
     if (!availableSlots.some((slot) => slot.slot_time.slice(0, 5) === bookingTime)) {
       return responseJson({ error: "Este horário não está mais disponível. Escolha outro." }, 409);
     }
@@ -238,12 +248,15 @@ serve(async (req) => {
     if (!rpcRes.ok) {
       const rpcErr = await rpcRes.text();
       if (rpcErr.includes("BOOKING_CONFLICT") || rpcErr.includes("BOOKING_UNAVAILABLE")) {
-        return responseJson({ error: "Este horário já foi reservado ou está em conflito. Escolha outro." }, 409);
+        return responseJson(
+          { error: "Este horário já foi reservado ou está em conflito. Escolha outro." },
+          409,
+        );
       }
       console.error("create_workspace_booking_atomic failed", rpcRes.status);
       return responseJson({ error: "Erro ao criar agendamento." }, 500);
     }
-    const bookingId = await rpcRes.json() as string | null;
+    const bookingId = (await rpcRes.json()) as string | null;
     if (!bookingId) return responseJson({ error: "Erro ao criar agendamento." }, 500);
 
     const externalRef = `workspace_booking|${bookingId}|${settings.workspace_id}|${patientEmail}`;
@@ -252,26 +265,27 @@ serve(async (req) => {
     const lastName = nameParts.slice(1).join(" ") || "Paciente";
     const idempotencyKey = `workspace-booking-${bookingId}`;
 
-    const mpBody: Record<string, unknown> = paymentMethod === "credit_card"
-      ? {
-        transaction_amount: totalAmount,
-        token: cardToken,
-        description: `${service.name} — Agendamento`,
-        installments: typeof body.installments === "number" ? body.installments : 1,
-        payment_method_id: stringField(body.card_payment_method_id, 80) ?? undefined,
-        issuer_id: typeof body.issuer_id === "string" ? body.issuer_id : undefined,
-        external_reference: externalRef,
-        notification_url: `${supabaseUrl}/functions/v1/payment-webhook`,
-        payer: { email: patientEmail, first_name: firstName, last_name: lastName },
-      }
-      : {
-        transaction_amount: totalAmount,
-        payment_method_id: "pix",
-        description: `${service.name} — Agendamento`,
-        external_reference: externalRef,
-        notification_url: `${supabaseUrl}/functions/v1/payment-webhook`,
-        payer: { email: patientEmail, first_name: firstName, last_name: lastName },
-      };
+    const mpBody: Record<string, unknown> =
+      paymentMethod === "credit_card"
+        ? {
+            transaction_amount: totalAmount,
+            token: cardToken,
+            description: `${service.name} — Agendamento`,
+            installments: typeof body.installments === "number" ? body.installments : 1,
+            payment_method_id: stringField(body.card_payment_method_id, 80) ?? undefined,
+            issuer_id: typeof body.issuer_id === "string" ? body.issuer_id : undefined,
+            external_reference: externalRef,
+            notification_url: `${supabaseUrl}/functions/v1/payment-webhook`,
+            payer: { email: patientEmail, first_name: firstName, last_name: lastName },
+          }
+        : {
+            transaction_amount: totalAmount,
+            payment_method_id: "pix",
+            description: `${service.name} — Agendamento`,
+            external_reference: externalRef,
+            notification_url: `${supabaseUrl}/functions/v1/payment-webhook`,
+            payer: { email: patientEmail, first_name: firstName, last_name: lastName },
+          };
 
     const mpRes = await fetch("https://api.mercadopago.com/v1/payments", {
       method: "POST",
@@ -301,19 +315,25 @@ serve(async (req) => {
       return responseJson({ error: "Erro ao criar pagamento PIX." }, 500);
     }
 
-    const bookingStatus = mpPayment.status === "approved" ? "paid"
-      : mpPayment.status === "rejected" ? "cancelled"
-      : "pending_payment";
-    const updateRes = await fetch(`${supabaseUrl}/rest/v1/workspace_bookings?${bookingFilter.toString()}`, {
-      method: "PATCH",
-      headers: { ...headers, Prefer: "return=minimal" },
-      body: JSON.stringify({
-        mp_payment_id: String(mpPayment.id),
-        mp_payment_status: mpPayment.status,
-        status: bookingStatus,
-        updated_at: new Date().toISOString(),
-      }),
-    });
+    const bookingStatus =
+      mpPayment.status === "approved"
+        ? "paid"
+        : mpPayment.status === "rejected"
+          ? "cancelled"
+          : "pending_payment";
+    const updateRes = await fetch(
+      `${supabaseUrl}/rest/v1/workspace_bookings?${bookingFilter.toString()}`,
+      {
+        method: "PATCH",
+        headers: { ...headers, Prefer: "return=minimal" },
+        body: JSON.stringify({
+          mp_payment_id: String(mpPayment.id),
+          mp_payment_status: mpPayment.status,
+          status: bookingStatus,
+          updated_at: new Date().toISOString(),
+        }),
+      },
+    );
     if (!updateRes.ok) {
       console.error("workspace booking payment update failed", updateRes.status);
       return responseJson({ error: "Erro ao confirmar agendamento." }, 500);
@@ -341,7 +361,10 @@ serve(async (req) => {
       payment_type: "pix",
     });
   } catch (error) {
-    console.error("create-workspace-booking-payment error", error instanceof Error ? error.message : "unknown");
+    console.error(
+      "create-workspace-booking-payment error",
+      error instanceof Error ? error.message : "unknown",
+    );
     return responseJson({ error: "Erro interno." }, 500);
   }
 });

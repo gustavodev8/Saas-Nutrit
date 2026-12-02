@@ -247,7 +247,7 @@ export function PrescriptionBuilder({ patientId }: Props) {
   // Add entire ready formula as a new block
   const addFormula = (formula: ReadyFormula) => {
     const items: BlockItem[] = (formula.items ?? []).map((fi) => ({
-      substrateId: fi.substrate_id,
+      substrateId: fi.substrate_id ?? undefined,
       name:        fi.name ?? fi.substrate_name ?? fi.substrate?.name ?? "",
       dose:        fi.applied_dose,
       unit:        fi.unit,

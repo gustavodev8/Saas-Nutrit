@@ -165,18 +165,19 @@ export function ClinicalCentralTab({
   const [data, setData] = useState<ClinicalCentralData>(emptyClinicalData);
 
   useEffect(() => {
-    if (!patient.id) return;
+    const patientId = patient.id;
+    if (!patientId) return;
     let active = true;
     setLoading(true);
 
     const loadCentral = async () => {
       const [measurements, mealPlans, reports, examRequests, prescriptions, allBookings] =
         await Promise.all([
-          fetchMeasurements(patient.id),
-          fetchMealPlans(patient.id),
-          fetchPatientReports(patient.id),
-          fetchExamRequests(patient.id),
-          fetchPrescriptions(patient.id),
+          fetchMeasurements(patientId),
+          fetchMealPlans(patientId),
+          fetchPatientReports(patientId),
+          fetchExamRequests(patientId),
+          fetchPrescriptions(patientId),
           fetchBookings(),
         ]);
 
@@ -255,7 +256,7 @@ export function ClinicalCentralTab({
     return !(booking.status === "completed" && recordSessionKeys.has(key));
   });
 
-  const pendingActions: ClinicalAction[] = [
+  const pendingActionCandidates: (ClinicalAction | null)[] = [
     !nextBooking
       ? {
           id: "booking",
@@ -312,7 +313,9 @@ export function ClinicalCentralTab({
           priority: 50,
         }
       : null,
-  ]
+  ];
+
+  const pendingActions: ClinicalAction[] = pendingActionCandidates
     .filter((item): item is ClinicalAction => item !== null)
     .sort((a, b) => a.priority - b.priority);
 
@@ -341,7 +344,7 @@ export function ClinicalCentralTab({
   };
 
   const timeline: ClinicalTimelineEvent[] = [
-    ...timelineBookings.map((booking) => ({
+    ...timelineBookings.map((booking): ClinicalTimelineEvent => ({
       id: `booking-${booking.id ?? booking.booking_group_id}-${booking.session_number}`,
       dateValue: booking.appointment_date,
       sortValue: dateTimeValue(booking.appointment_date, booking.appointment_time),
@@ -361,7 +364,7 @@ export function ClinicalCentralTab({
           : "text-blue-700 bg-blue-50 border-blue-100",
       route: "/admin/agendamentos",
     })),
-    ...data.consultationRecords.map((record) => ({
+    ...data.consultationRecords.map((record): ClinicalTimelineEvent => ({
       id: `record-${record.id ?? record.booking_group_id}-${
         record.session_number ?? "sem-sessao"
       }`,
@@ -388,7 +391,7 @@ export function ClinicalCentralTab({
       toneClass: "text-teal-700 bg-teal-50 border-teal-100",
       route: record.booking_id == null ? undefined : "/admin/agendamentos",
     })),
-    ...data.measurements.map((measurement) => ({
+    ...data.measurements.map((measurement): ClinicalTimelineEvent => ({
       id: `measurement-${measurement.id}`,
       dateValue: measurement.assessment_date,
       sortValue: dateTimeValue(measurement.assessment_date),
@@ -406,7 +409,7 @@ export function ClinicalCentralTab({
       toneClass: "text-primary bg-primary/10 border-primary/10",
       actionTab: "antropometria",
     })),
-    ...data.mealPlans.map((plan) => ({
+    ...data.mealPlans.map((plan): ClinicalTimelineEvent => ({
       id: `plan-${plan.id}`,
       dateValue: plan.start_date ?? plan.created_at ?? today,
       sortValue: plan.start_date
@@ -428,7 +431,7 @@ export function ClinicalCentralTab({
           : undefined,
       actionTab: "planos",
     })),
-    ...data.examRequests.map((request) => ({
+    ...data.examRequests.map((request): ClinicalTimelineEvent => ({
       id: `exam-${request.id}`,
       dateValue: request.created_at ?? today,
       sortValue: instantDateValue(request.created_at),
@@ -453,7 +456,7 @@ export function ClinicalCentralTab({
           : "text-amber-700 bg-amber-50 border-amber-100",
       actionTab: "protocolos",
     })),
-    ...data.reports.map((report) => ({
+    ...data.reports.map((report): ClinicalTimelineEvent => ({
       id: `report-${report.id}`,
       dateValue: report.report_date,
       sortValue: dateTimeValue(report.report_date),
@@ -466,7 +469,7 @@ export function ClinicalCentralTab({
       toneClass: "text-slate-700 bg-slate-50 border-slate-100",
       actionTab: "relatorio",
     })),
-    ...data.prescriptions.map((prescription) => ({
+    ...data.prescriptions.map((prescription): ClinicalTimelineEvent => ({
       id: `prescription-${prescription.id}`,
       dateValue: prescription.created_at,
       sortValue: instantDateValue(prescription.created_at),

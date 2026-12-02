@@ -1,7 +1,10 @@
 import "@testing-library/jest-dom/vitest";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import WorkspaceAccessRequestsPanel from "./WorkspaceAccessRequestsPanel";
+import WorkspaceAccessRequestsPanel, {
+  type WorkspaceAccessRequestRecord,
+  type WorkspaceAccessStatus,
+} from "./WorkspaceAccessRequestsPanel";
 
 const invoke = vi.hoisted(() => vi.fn());
 
@@ -9,7 +12,7 @@ vi.mock("@/lib/workspaceSupabase", () => ({
   workspaceSupabase: { functions: { invoke } },
 }));
 
-const pendingRequest = {
+const pendingRequest: WorkspaceAccessRequestRecord = {
   id: "00000000-0000-4000-8000-000000000501",
   applicant_name: "Ana Nutricionista",
   professional_email: "ana@example.test",
@@ -29,8 +32,8 @@ describe("WorkspaceAccessRequestsPanel", () => {
 
   it("approves a request and only prepares the existing invitation flow after approval", async () => {
     let currentRequest = pendingRequest;
-    invoke.mockImplementation(async (_functionName: string, { body }: { body: { action: string; status?: string } }) => {
-      if (body.action === "review") currentRequest = { ...currentRequest, status: body.status };
+    invoke.mockImplementation(async (_functionName: string, { body }: { body: { action: string; status?: WorkspaceAccessStatus } }) => {
+      if (body.action === "review") currentRequest = { ...currentRequest, status: body.status ?? currentRequest.status };
       return { data: { ok: true, requests: [currentRequest] }, error: null };
     });
     const onPrepareInvite = vi.fn();

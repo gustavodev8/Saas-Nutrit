@@ -246,6 +246,8 @@ function parseDate(value?: string | Date | null): Date | null {
   return Number.isNaN(parsed.getTime()) ? null : parsed;
 }
 
+function startOfDay(date: Date): Date;
+function startOfDay(date: Date | null): Date | null;
 function startOfDay(date: Date | null): Date | null {
   if (!date) return null;
 

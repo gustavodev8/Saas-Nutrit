@@ -193,7 +193,7 @@ export function renderOperationalMessage(
   context: OperationalMessageContext = {},
 ): string {
   const template = getOperationalMessageTemplate(key);
-  const variables = {
+  const variables: Record<string, string> = {
     ...buildOperationalMessageVariables(context),
     ...normalizeCustomVariables(context.customVariables),
   };

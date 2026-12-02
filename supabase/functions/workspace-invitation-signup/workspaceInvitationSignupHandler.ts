@@ -42,11 +42,13 @@ function isSignupPayload(value: unknown): value is SignupPayload {
 }
 
 function isValidSignupInput(email: string, token: string, password: string) {
-  return email.length <= 320
-    && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
-    && /^[a-fA-F0-9]{64}$/.test(token)
-    && password.length >= 6
-    && password.length <= 256;
+  return (
+    email.length <= 320 &&
+    /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) &&
+    /^[a-fA-F0-9]{64}$/.test(token) &&
+    password.length >= 6 &&
+    password.length <= 256
+  );
 }
 
 async function readAuthErrorCode(response: Response): Promise<string> {
@@ -111,10 +113,12 @@ export function createWorkspaceInvitationSignupHandler({
     } catch {
       return response({ ok: false, code: "invalid_request" }, 400, corsHeaders);
     }
-    if (!isSignupPayload(payload)
-      || typeof payload.token !== "string"
-      || typeof payload.email !== "string"
-      || typeof payload.password !== "string") {
+    if (
+      !isSignupPayload(payload) ||
+      typeof payload.token !== "string" ||
+      typeof payload.email !== "string" ||
+      typeof payload.password !== "string"
+    ) {
       return response({ ok: false, code: "invalid_request" }, 400, corsHeaders);
     }
 
@@ -152,21 +156,24 @@ export function createWorkspaceInvitationSignupHandler({
           : response(GENERIC_FAILURE, 503, corsHeaders);
       }
 
-      const validationResponse = await fetchImpl(`${supabaseUrl}/rest/v1/rpc/validate_workspace_invitation_before_signup`, {
-        method: "POST",
-        headers: {
-          apikey: anonKey,
-          Authorization: `Bearer ${anonKey}`,
-          "Content-Type": "application/json",
+      const validationResponse = await fetchImpl(
+        `${supabaseUrl}/rest/v1/rpc/validate_workspace_invitation_before_signup`,
+        {
+          method: "POST",
+          headers: {
+            apikey: anonKey,
+            Authorization: `Bearer ${anonKey}`,
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({ p_token: token, p_email: email }),
+          signal: AbortSignal.timeout(timeoutMs),
         },
-        body: JSON.stringify({ p_token: token, p_email: email }),
-        signal: AbortSignal.timeout(timeoutMs),
-      });
+      );
       if (!validationResponse.ok) {
         logError("workspace-invitation-signup: invitation validation unavailable");
         return response(GENERIC_FAILURE, 503, corsHeaders);
       }
-      if (await validationResponse.json().catch(() => null) !== true) {
+      if ((await validationResponse.json().catch(() => null)) !== true) {
         return response({ ok: false, code: "invitation_invalid" }, 200, corsHeaders);
       }
 

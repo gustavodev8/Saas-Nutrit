@@ -39,7 +39,8 @@ export async function compressPdf(
     canvas.height = h;
     const ctx = canvas.getContext("2d")!;
 
-    await page.render({ canvasContext: ctx, viewport: vp }).promise;
+    // `canvas: null` mantém o uso do `canvasContext` já criado, como antes.
+    await page.render({ canvas: null, canvasContext: ctx, viewport: vp }).promise;
 
     const dataUrl = canvas.toDataURL("image/jpeg", q);
 

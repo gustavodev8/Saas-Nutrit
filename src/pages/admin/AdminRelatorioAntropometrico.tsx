@@ -610,7 +610,9 @@ export default function AdminRelatorioAntropometrico() {
   const colSpan = N + 1;
 
   // ── Pre-compute derived values per selected column ──────────────────────────
-  const derived = cols.map((measurement) => calculateAnthropometryReportValues(measurement, gender, patient.birth_date));
+  const derived = cols.map((measurement) =>
+    calculateAnthropometryReportValues(measurement, gender, patient.birth_date ?? null),
+  );
   const sfSums = derived.map((values) => values.skinfoldSum);
 
   const hasArmData = derived.some((d) => d.arm != null);

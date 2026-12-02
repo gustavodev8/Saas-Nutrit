@@ -86,7 +86,7 @@ export default function WorkspacePatientsPage() {
 
   const loadPatients = useCallback(async () => {
     const requestId = ++patientRequestRef.current;
-    if (!membership) { setPatientSnapshot({ workspaceId: null, items: [] }); setLoading(false); return; }
+    if (!membership) { setPatientSnapshot({ workspaceId: null, items: [], archived: [] }); setLoading(false); return; }
     const workspaceId = membership.workspaceId;
     setLoading(true);
     try {

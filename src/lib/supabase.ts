@@ -491,6 +491,9 @@ export interface Patient {
   notes?: string;
   report_text?: string;
   created_at?: string;
+  /** Vinculação ao workspace (SaaS). Nulo para pacientes legados do Fillipe. */
+  workspace_id?: string | null;
+  archived_at?: string | null;
 }
 
 export interface PatientPhoto {
@@ -578,7 +581,7 @@ export interface AnamnesisStructured {
   clinical_dyslipidemia?: boolean;
   clinical_hypothyroidism?: boolean;
   clinical_pcos?: boolean;
-  clinical_mental_healthá: boolean;
+  clinical_mental_health?: boolean;
   clinical_allergies?: string;
   clinical_food_aversions?: string;
   clinical_notes?: string;
@@ -609,6 +612,7 @@ export interface Anamnesis {
   goals?: string;
   // Epic 6: triagem estruturada
   structured_data?: AnamnesisStructured;
+  created_at?: string;
   updated_at?: string;
 }
 
@@ -718,6 +722,8 @@ export interface AlternativeMeal {
   time_suggestion?: string;
   notes?:           string;
   foods?:           MealFood[];
+  /** Opções de substituição desta alternativa (coluna `meals.alternative_meals` é JSONB). */
+  substitution_items?: SubstitutionItem[];
 }
 
 export interface Meal {
@@ -755,6 +761,8 @@ export interface MealFood {
   household_measure?: string;   // ex: "colher de sopa", "unidade média"
   measure_amount?: number;      // ex: 1, 2, 0.5
   food_group?: string;          // ex: "Carboidrato", "Proteína" ? para substituições
+  /** Vinculação ao workspace (coluna `meal_foods.workspace_id`). */
+  workspace_id?: string | null;
 }
 
 // ─── Clínica ? CRUD ──────────────────────────────────────────────────────────────────?
@@ -1423,7 +1431,8 @@ export async function fetchAnamnesis(patientId: number): Promise<Anamnesis | nul
 export async function upsertAnamnesis(a: Anamnesis): Promise<{ id: number } | string> {
   const payload = { ...a, updated_at: new Date().toISOString() };
   if (a.id) {
-    const { data: previous } = await supabaseAdmin.from("anamnesis").select("*").eq("id", a.id).maybeSingle();
+    const anamnesisId = a.id;
+    const { data: previous } = await supabaseAdmin.from("anamnesis").select("*").eq("id", anamnesisId).maybeSingle();
     const { id, ...fields } = payload;
     const { error } = await supabaseAdmin.from("anamnesis").update(fields).eq("id", id);
     if (error) { console.error("[Supabase] upsertAnamnesis update:", error.message); return error.message; }
@@ -1433,7 +1442,7 @@ export async function upsertAnamnesis(a: Anamnesis): Promise<{ id: number } | st
       sectionLabel: "Anamnese",
       action: "update",
       entityType: "anamnesis",
-      entityId: a.id,
+      entityId: anamnesisId,
       summary: "Anamnese atualizada.",
       changedFields: getChangedFields(
         previous as Record<string, unknown> | null,
@@ -1444,7 +1453,7 @@ export async function upsertAnamnesis(a: Anamnesis): Promise<{ id: number } | st
         filled_fields: Object.keys(compactAuditMetadata(fields as Record<string, unknown>)).length,
       },
     });
-    return { id };
+    return { id: anamnesisId };
   } else {
     const { data, error } = await supabaseAdmin.from("anamnesis").insert(payload).select("id").single();
     if (error) { console.error("[Supabase] upsertAnamnesis insert:", error.message); return error.message; }
@@ -1876,6 +1885,18 @@ export async function fetchPortalBookings(
   });
 }
 
+/**
+ * Linha devolvida pela RPC `public_unavailable_booking_slots`.
+ * A versão em produção expõe apenas `appointment_time`; os demais campos
+ * existem nas variantes mais permissivas da função e por isso são opcionais.
+ */
+interface UnavailableBookingSlot {
+  appointment_time: string;
+  status?: BookingStatus;
+  created_at?: string;
+  booking_group_id?: string;
+}
+
 export async function fetchBookingsForDate(date: string, type: string, excludeGroupId?: string): Promise<Booking[]> {
   const { data, error } = await supabase
     .rpc('public_unavailable_booking_slots', {
@@ -1884,10 +1905,11 @@ export async function fetchBookingsForDate(date: string, type: string, excludeGr
       p_exclude_group_id: excludeGroupId ?? null,
     });
   if (error) { console.error("fetchBookingsForDate error:", error); return []; }
-  return (data || [])
+  const slots = (data ?? []) as UnavailableBookingSlot[];
+  return slots
     .filter(b => !isPendingBookingExpired(b))
     .map(b => ({
-      booking_group_id: b.booking_group_id,
+      booking_group_id: b.booking_group_id ?? "",
       session_number: 1,
       total_sessions: 1,
       client_name: "",
@@ -1898,7 +1920,7 @@ export async function fetchBookingsForDate(date: string, type: string, excludeGr
       appointment_date: date,
       appointment_time: b.appointment_time,
       type: type as Booking["type"],
-      status: b.status as BookingStatus,
+      status: b.status,
       created_at: b.created_at,
     }));
 }
@@ -1994,7 +2016,8 @@ export interface ConsultationRecord {
   session_number?: number;
   client_name?: string;
   client_email?: string;
-  notes?: string;
+  /** Coluna TEXT nullable em `consultation_records` — vazio é gravado como NULL. */
+  notes?: string | null;
   weight?: number | null;
   height?: number | null;
   next_return_date?: string | null;
@@ -2235,8 +2258,16 @@ export async function fetchDietTemplates(includeInactive = false): Promise<DietT
   }));
 }
 
+/**
+ * Entrada aceita ao salvar um modelo de dieta. O `id` é opcional porque a mesma
+ * função faz insert (id ausente) e update (id presente) via RPC.
+ */
+export type DietTemplateInput = Omit<DietTemplate, "meals" | "created_at" | "id"> & {
+  id?: number;
+};
+
 export async function upsertDietTemplate(
-  template: Omit<DietTemplate, "meals" | "created_at">
+  template: DietTemplateInput
 ): Promise<DietTemplate | null> {
   const { id, ...fields } = template;
   const { data, error } = await supabaseAdmin.rpc("save_admin_diet_template_aggregate", {
@@ -2247,7 +2278,7 @@ export async function upsertDietTemplate(
 }
 
 export async function saveDietTemplateAggregate(
-  template: Omit<DietTemplate, "meals" | "created_at">,
+  template: DietTemplateInput,
   meals: TemplateMealInput[],
 ): Promise<DietTemplate | null> {
   const { id, ...fields } = template;
@@ -2369,8 +2400,16 @@ export async function fetchMealPresets(includeInactive = false): Promise<MealPre
   }));
 }
 
+/**
+ * Entrada aceita ao salvar um preset de refeição. O `id` é opcional porque a
+ * mesma função faz insert (id ausente) e update (id presente) via RPC.
+ */
+export type MealPresetInput = Omit<MealPreset, "foods" | "created_at" | "id"> & {
+  id?: number;
+};
+
 export async function upsertMealPreset(
-  preset: Omit<MealPreset, "foods" | "created_at"> & { id?: number },
+  preset: MealPresetInput,
 ): Promise<MealPreset | null> {
   const { id, ...fields } = preset;
   const { data, error } = await supabaseAdmin.rpc("save_admin_meal_preset_aggregate", {
@@ -2381,7 +2420,7 @@ export async function upsertMealPreset(
 }
 
 export async function saveMealPresetAggregate(
-  preset: Omit<MealPreset, "foods" | "created_at"> & { id?: number },
+  preset: MealPresetInput,
   foods: Array<Omit<MealPresetFood, "preset_id">>,
 ): Promise<MealPreset | null> {
   const { id, ...fields } = preset;

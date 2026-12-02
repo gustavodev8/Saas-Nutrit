@@ -34,7 +34,7 @@ function clonePlan(plan: WorkspaceMealPlanInput): WorkspaceMealPlanInput {
     ...plan,
     meals: plan.meals.map((meal) => ({
       ...meal,
-      foods: (meal.foods ?? []).map((food) => ({ ...food })),
+      foods: (meal.foods ?? []).map((food: WorkspaceMealFood) => ({ ...food })),
       alternative_meals: (meal.alternative_meals ?? []).map((alternative) => ({
         ...alternative,
         foods: (alternative.foods ?? []).map((food) => ({ ...food })),
@@ -78,7 +78,10 @@ function fromEditorMeal(meal: EditorMeal, current: WorkspaceMeal, index: number)
     plan_id: current.plan_id,
     id: current.id,
     sort_order: index,
-    foods: (meal.foods ?? []).map((food) => ({ ...food })),
+    foods: (meal.foods ?? []).map((food) => ({
+      ...food,
+      workspace_id: food.workspace_id ?? current.workspace_id,
+    })),
     alternative_meals: (meal.alternative_meals ?? []).map((alternative) => ({
       ...alternative,
       foods: (alternative.foods ?? []).map((food) => ({ ...food })),
