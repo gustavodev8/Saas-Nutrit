@@ -42,7 +42,7 @@ function buildCorsHeaders(req: Request): Record<string, string> {
   const headers: Record<string, string> = {
     "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
     "Access-Control-Allow-Methods": "POST, OPTIONS",
-    "Vary": "Origin",
+    Vary: "Origin",
   };
 
   if (allowOrigin) {
@@ -52,10 +52,7 @@ function buildCorsHeaders(req: Request): Record<string, string> {
   return headers;
 }
 
-function assertAllowedOrigin(
-  req: Request,
-  corsHeaders: Record<string, string>,
-): Response | null {
+function assertAllowedOrigin(req: Request, corsHeaders: Record<string, string>): Response | null {
   const allowed = allowedOrigins();
   if (allowed.length === 0) return null;
 
@@ -74,8 +71,7 @@ function assertAllowedOrigin(
   if (referer) {
     const refererOrigin = normalizeOrigin(referer);
     const refererAllowed = allowed.some(
-      (candidate) =>
-        refererOrigin === candidate || refererOrigin.startsWith(`${candidate}/`),
+      (candidate) => refererOrigin === candidate || refererOrigin.startsWith(`${candidate}/`),
     );
 
     if (!refererAllowed) {
@@ -89,7 +85,10 @@ function assertAllowedOrigin(
 const MAX_ATTACHMENTS = 8;
 const MAX_BASE64_BYTES = 14 * 1024 * 1024;
 
-interface Attachment { filename: string; content: string }
+interface Attachment {
+  filename: string;
+  content: string;
+}
 interface Payload {
   workspace_id?: string;
   patient_id?: number;
@@ -102,8 +101,10 @@ interface Payload {
 
 function escapeHtml(value: string) {
   return value
-    .replace(/&/g, "&amp;").replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
 }
 
 function isEmail(value: string) {
@@ -150,12 +151,12 @@ serve(async (req) => {
       headers: { apikey: serviceKey, Authorization: `Bearer ${token}` },
     });
     if (!userRes.ok) return json({ error: "Sessão inválida. Faça login novamente." }, 401);
-    const user = await userRes.json().catch(() => null) as { id?: string } | null;
+    const user = (await userRes.json().catch(() => null)) as { id?: string } | null;
     const userId = user?.id?.trim();
     if (!userId || !UUID_RE.test(userId)) return json({ error: "Sessão inválida." }, 401);
 
     // ── Payload ──
-    const payload = await req.json() as Payload;
+    const payload = (await req.json()) as Payload;
     const workspaceId = payload.workspace_id?.trim() ?? "";
     const patientId = Number(payload.patient_id);
     const to = payload.to?.trim().toLowerCase() ?? "";
@@ -164,14 +165,21 @@ serve(async (req) => {
     const attachments = payload.attachments ?? [];
 
     if (!UUID_RE.test(workspaceId)) return json({ error: "workspace_id inválido." }, 400);
-    if (!Number.isInteger(patientId) || patientId <= 0) return json({ error: "patient_id inválido." }, 400);
-    if (!to || !subject || !body) return json({ error: "Campos obrigatórios: to, subject, body." }, 400);
+    if (!Number.isInteger(patientId) || patientId <= 0)
+      return json({ error: "patient_id inválido." }, 400);
+    if (!to || !subject || !body)
+      return json({ error: "Campos obrigatórios: to, subject, body." }, 400);
     if (!isEmail(to)) return json({ error: "E-mail inválido." }, 400);
-    if (!Array.isArray(attachments) || attachments.length === 0 || attachments.length > MAX_ATTACHMENTS) {
+    if (
+      !Array.isArray(attachments) ||
+      attachments.length === 0 ||
+      attachments.length > MAX_ATTACHMENTS
+    ) {
       return json({ error: "Quantidade de anexos inválida." }, 400);
     }
     const totalBase64 = attachments.reduce((acc, a) => acc + (a?.content?.length ?? 0), 0);
-    if (totalBase64 > MAX_BASE64_BYTES) return json({ error: "Anexos acima do limite permitido." }, 400);
+    if (totalBase64 > MAX_BASE64_BYTES)
+      return json({ error: "Anexos acima do limite permitido." }, 400);
 
     const restHeaders = { apikey: serviceKey, Authorization: `Bearer ${serviceKey}` };
 
@@ -184,7 +192,7 @@ serve(async (req) => {
     memberUrl.searchParams.set("limit", "1");
     const memberRes = await fetch(memberUrl.toString(), { headers: restHeaders });
     if (!memberRes.ok) return json({ error: "Falha ao validar acesso." }, 500);
-    const members = await memberRes.json().catch(() => []) as Array<{ role?: string }>;
+    const members = (await memberRes.json().catch(() => [])) as Array<{ role?: string }>;
     const role = members[0]?.role;
     if (!role || (role !== "owner" && role !== "nutritionist")) {
       return json({ error: "Sem permissão para enviar material neste workspace." }, 403);
@@ -198,8 +206,9 @@ serve(async (req) => {
     patientUrl.searchParams.set("limit", "1");
     const patientRes = await fetch(patientUrl.toString(), { headers: restHeaders });
     if (!patientRes.ok) return json({ error: "Falha ao validar paciente." }, 500);
-    const patients = await patientRes.json().catch(() => []) as Array<{ email?: string | null }>;
-    if (patients.length === 0) return json({ error: "Paciente não encontrado neste workspace." }, 404);
+    const patients = (await patientRes.json().catch(() => [])) as Array<{ email?: string | null }>;
+    if (patients.length === 0)
+      return json({ error: "Paciente não encontrado neste workspace." }, 404);
     const patientEmail = patients[0].email?.trim().toLowerCase() ?? "";
     if (!patientEmail) return json({ error: "Paciente sem e-mail cadastrado." }, 422);
     if (patientEmail !== to) {

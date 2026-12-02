@@ -19,11 +19,14 @@ async function withRateLimitRuntime(
     configurable: true,
     value: {
       env: {
-        get: (key: string) => ({
-          SUPABASE_URL: "https://supabase.test",
-          SUPABASE_SERVICE_ROLE_KEY: "test-service-role-key",
-          SAAS_RATE_LIMIT_HMAC_SECRET: hmacSecret,
-        } as Record<string, string>)[key],
+        get: (key: string) =>
+          (
+            ({
+              SUPABASE_URL: "https://supabase.test",
+              SUPABASE_SERVICE_ROLE_KEY: "test-service-role-key",
+              SAAS_RATE_LIMIT_HMAC_SECRET: hmacSecret,
+            }) as Record<string, string>
+          )[key],
       },
     },
   });
@@ -38,8 +41,14 @@ async function withRateLimitRuntime(
 
 test("identity fingerprints normalize input, stay 64-hex, and depend on the dedicated HMAC secret", async () => {
   await withRateLimitRuntime("hmac-secret-a", async () => {
-    const normalized = await getRateLimitIdentityHash("workspace-invitation-admin", " ADMIN@example.com ");
-    const equivalent = await getRateLimitIdentityHash("workspace-invitation-admin", "admin@example.com");
+    const normalized = await getRateLimitIdentityHash(
+      "workspace-invitation-admin",
+      " ADMIN@example.com ",
+    );
+    const equivalent = await getRateLimitIdentityHash(
+      "workspace-invitation-admin",
+      "admin@example.com",
+    );
     assert.match(normalized, /^[a-f0-9]{64}$/);
     assert.equal(normalized, equivalent);
   });
@@ -47,10 +56,16 @@ test("identity fingerprints normalize input, stay 64-hex, and depend on the dedi
   let firstKeyHash = "";
   let secondKeyHash = "";
   await withRateLimitRuntime("hmac-secret-a", async () => {
-    firstKeyHash = await getRateLimitIdentityHash("workspace-invitation-admin", "admin@example.com");
+    firstKeyHash = await getRateLimitIdentityHash(
+      "workspace-invitation-admin",
+      "admin@example.com",
+    );
   });
   await withRateLimitRuntime("hmac-secret-b", async () => {
-    secondKeyHash = await getRateLimitIdentityHash("workspace-invitation-admin", "admin@example.com");
+    secondKeyHash = await getRateLimitIdentityHash(
+      "workspace-invitation-admin",
+      "admin@example.com",
+    );
   });
   assert.notEqual(firstKeyHash, secondKeyHash);
 });
@@ -126,7 +141,10 @@ test("origin helpers derive a dual-origin allowlist and echo the request origin"
 
     assert.equal(assertAllowedOrigin(request("https://saas.example.test"), saasHeaders), null);
     assert.equal(assertAllowedOrigin(request("https://legacy.example.test"), legacyHeaders), null);
-    assert.equal(assertAllowedOrigin(request("https://attacker.example"), foreignHeaders)?.status, 403);
+    assert.equal(
+      assertAllowedOrigin(request("https://attacker.example"), foreignHeaders)?.status,
+      403,
+    );
 
     // `Referer` de origem nao autorizada tambem e bloqueado.
     assert.equal(
@@ -166,7 +184,10 @@ test("origin helpers accept extra origins and reject lookalike hosts", async () 
     // Host que apenas COMECA com uma origem autorizada nao pode passar.
     const lookalike = "https://saas.example.test.attacker.example";
     assert.equal(assertAllowedOrigin(request(lookalike), headers, extra)?.status, 403);
-    assert.equal(assertAllowedOrigin(request("https://saas.example.test.evil"), headers, extra)?.status, 403);
+    assert.equal(
+      assertAllowedOrigin(request("https://saas.example.test.evil"), headers, extra)?.status,
+      403,
+    );
 
     // `Origin: null` (origem opaca) nao e uma origem autorizada.
     assert.equal(assertAllowedOrigin(request("null"), headers, extra)?.status, 403);

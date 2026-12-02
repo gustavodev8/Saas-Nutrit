@@ -42,7 +42,7 @@ function buildCorsHeaders(req: Request): Record<string, string> {
   const headers: Record<string, string> = {
     "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
     "Access-Control-Allow-Methods": "POST, OPTIONS",
-    "Vary": "Origin",
+    Vary: "Origin",
   };
 
   if (allowOrigin) {
@@ -52,10 +52,7 @@ function buildCorsHeaders(req: Request): Record<string, string> {
   return headers;
 }
 
-function assertAllowedOrigin(
-  req: Request,
-  corsHeaders: Record<string, string>,
-): Response | null {
+function assertAllowedOrigin(req: Request, corsHeaders: Record<string, string>): Response | null {
   const allowed = allowedOrigins();
   if (allowed.length === 0) return null;
 
@@ -74,8 +71,7 @@ function assertAllowedOrigin(
   if (referer) {
     const refererOrigin = normalizeOrigin(referer);
     const refererAllowed = allowed.some(
-      (candidate) =>
-        refererOrigin === candidate || refererOrigin.startsWith(`${candidate}/`),
+      (candidate) => refererOrigin === candidate || refererOrigin.startsWith(`${candidate}/`),
     );
 
     if (!refererAllowed) {
@@ -133,7 +129,7 @@ async function isPlatformAdmin(
 
   if (!lookupRes.ok) return false;
 
-  const rows = await lookupRes.json().catch(() => []) as Array<{ email?: string }>;
+  const rows = (await lookupRes.json().catch(() => [])) as Array<{ email?: string }>;
   return rows.some((row) => row.email?.trim().toLowerCase() === normalized);
 }
 
@@ -162,7 +158,7 @@ async function resolveOwnerWorkspace(
 
   if (!memberRes.ok) return null;
 
-  const members = await memberRes.json().catch(() => []) as Array<{ workspace_id?: string }>;
+  const members = (await memberRes.json().catch(() => [])) as Array<{ workspace_id?: string }>;
   const workspaceId = members[0]?.workspace_id?.trim();
   if (!workspaceId) return null;
 
@@ -177,7 +173,7 @@ async function resolveOwnerWorkspace(
 
   if (!wsRes.ok) return null;
 
-  const workspaces = await wsRes.json().catch(() => []) as Array<{ id?: string; name?: string }>;
+  const workspaces = (await wsRes.json().catch(() => [])) as Array<{ id?: string; name?: string }>;
   const name = workspaces[0]?.name?.trim();
   if (!name) return null;
 
@@ -192,10 +188,7 @@ async function resolveOwnerWorkspace(
  * notificação chega e ninguém lê. Se não houver administrador
  * configurado, a função devolve 503 em vez de fingir sucesso.
  */
-async function resolveNotifyRecipient(
-  supabaseUrl: string,
-  serviceKey: string,
-): Promise<string> {
+async function resolveNotifyRecipient(supabaseUrl: string, serviceKey: string): Promise<string> {
   const fromEnv = adminEmailsFromEnv()[0];
   if (fromEnv) return fromEnv;
 
@@ -209,14 +202,16 @@ async function resolveNotifyRecipient(
 
   if (!lookupRes.ok) return "";
 
-  const rows = await lookupRes.json().catch(() => []) as Array<{ email?: string }>;
+  const rows = (await lookupRes.json().catch(() => [])) as Array<{ email?: string }>;
   return rows[0]?.email?.trim().toLowerCase() ?? "";
 }
 
 function escapeHtml(str: string): string {
   return String(str)
-    .replace(/&/g, "&amp;").replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;").replace(/"/g, "&quot;")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
     .replace(/'/g, "&#x27;");
 }
 
@@ -355,7 +350,10 @@ serve(async (req) => {
 
     if (!supabaseUrl || !supabaseServiceKey || !resendApiKey) {
       return json(
-        { error: "Configuração incompleta (RESEND_API_KEY, SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY)." },
+        {
+          error:
+            "Configuração incompleta (RESEND_API_KEY, SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY).",
+        },
         503,
       );
     }
@@ -370,7 +368,7 @@ serve(async (req) => {
     // e o gate de autorização (que depende do tipo) rodaria antes de
     // qualquer decisão — o que permitiria alcançar ramos administrativos
     // com uma requisição sem `type` válido.
-    const body = await req.json().catch(() => null) as {
+    const body = (await req.json().catch(() => null)) as {
       type?: string;
       email?: string;
       workspace_name?: string;
@@ -413,8 +411,10 @@ serve(async (req) => {
       if (!userRes.ok) {
         return json({ error: "Sessão inválida. Faça login novamente." }, 401);
       }
-      const user = (await userRes.json().catch(() => null)) as
-        { id?: string; email?: string } | null;
+      const user = (await userRes.json().catch(() => null)) as {
+        id?: string;
+        email?: string;
+      } | null;
       callerUserId = user?.id?.trim() ?? "";
       callerEmail = user?.email?.trim().toLowerCase() ?? "";
       if (!callerUserId || !callerEmail) {
@@ -497,14 +497,20 @@ serve(async (req) => {
     // ── Trial expiring batch (called daily by pg_cron) ──
     if (emailType === "trial-expiring-batch") {
       const serviceClient = createClient(supabaseUrl, supabaseServiceKey);
-      const { data: expiring, error } = await serviceClient.rpc("get_expiring_trials", { days_ahead: 3 });
+      const { data: expiring, error } = await serviceClient.rpc("get_expiring_trials", {
+        days_ahead: 3,
+      });
       if (error) {
         console.error("send-workspace-email: get_expiring_trials error", error);
         return json({ error: error.message }, 500);
       }
 
       const results: { email: string; ok: boolean }[] = [];
-      for (const row of (expiring ?? []) as Array<{ owner_email: string; workspace_name: string; trial_ends_at: string }>) {
+      for (const row of (expiring ?? []) as Array<{
+        owner_email: string;
+        workspace_name: string;
+        trial_ends_at: string;
+      }>) {
         const daysLeft = Math.ceil(
           (new Date(row.trial_ends_at).getTime() - Date.now()) / (1000 * 60 * 60 * 24),
         );

@@ -95,24 +95,27 @@ export function createWorkspaceAccessRequestHandler({
     if (emailLimit) return response({ ok: false }, emailLimit.status, corsHeaders);
 
     try {
-      const rpcResponse = await fetchImpl(`${supabaseUrl}/rest/v1/rpc/submit_workspace_access_request`, {
-        method: "POST",
-        headers: {
-          apikey: serviceKey,
-          Authorization: `Bearer ${serviceKey}`,
-          "Content-Type": "application/json",
+      const rpcResponse = await fetchImpl(
+        `${supabaseUrl}/rest/v1/rpc/submit_workspace_access_request`,
+        {
+          method: "POST",
+          headers: {
+            apikey: serviceKey,
+            Authorization: `Bearer ${serviceKey}`,
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            p_applicant_name: parsed.value.applicantName,
+            p_professional_email: parsed.value.professionalEmail,
+            p_phone: parsed.value.phone,
+            p_crn: parsed.value.crn,
+            p_need_category: parsed.value.needCategory,
+            p_consent: parsed.value.consent,
+          }),
+          signal: AbortSignal.timeout(timeoutMs),
         },
-        body: JSON.stringify({
-          p_applicant_name: parsed.value.applicantName,
-          p_professional_email: parsed.value.professionalEmail,
-          p_phone: parsed.value.phone,
-          p_crn: parsed.value.crn,
-          p_need_category: parsed.value.needCategory,
-          p_consent: parsed.value.consent,
-        }),
-        signal: AbortSignal.timeout(timeoutMs),
-      });
-      if (!rpcResponse.ok || await rpcResponse.json().catch(() => null) !== true) {
+      );
+      if (!rpcResponse.ok || (await rpcResponse.json().catch(() => null)) !== true) {
         return response({ ok: false }, 503, corsHeaders);
       }
 

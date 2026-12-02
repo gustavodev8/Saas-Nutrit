@@ -91,11 +91,7 @@ for (const fn of Object.keys(CORS_SOURCES)) {
   test(`${fn}: deriva a origem das DUAS variaveis de ambiente`, async () => {
     const surface = await readCorsSurface(fn);
 
-    assert.match(
-      surface,
-      /\bSAAS_SITE_URL\b/,
-      `${fn} precisa derivar a origem de SAAS_SITE_URL`,
-    );
+    assert.match(surface, /\bSAAS_SITE_URL\b/, `${fn} precisa derivar a origem de SAAS_SITE_URL`);
     assert.match(
       surface,
       /\bSITE_URL\b/,
