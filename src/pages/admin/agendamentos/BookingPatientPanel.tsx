@@ -58,7 +58,7 @@ interface BookingPatientPanelProps {
   onOpenEdit: () => void;
   onCancelEdit: () => void;
   onSaveEdit: () => void;
-  onOpenPatient: (patientId: string) => void;
+  onOpenPatient: (patientId: number) => void;
   onCreatePatient: () => void;
 }
 
