@@ -2016,7 +2016,8 @@ export interface ConsultationRecord {
   session_number?: number;
   client_name?: string;
   client_email?: string;
-  notes?: string;
+  /** Coluna TEXT nullable em `consultation_records` — vazio é gravado como NULL. */
+  notes?: string | null;
   weight?: number | null;
   height?: number | null;
   next_return_date?: string | null;
@@ -2257,8 +2258,16 @@ export async function fetchDietTemplates(includeInactive = false): Promise<DietT
   }));
 }
 
+/**
+ * Entrada aceita ao salvar um modelo de dieta. O `id` é opcional porque a mesma
+ * função faz insert (id ausente) e update (id presente) via RPC.
+ */
+export type DietTemplateInput = Omit<DietTemplate, "meals" | "created_at" | "id"> & {
+  id?: number;
+};
+
 export async function upsertDietTemplate(
-  template: Omit<DietTemplate, "meals" | "created_at">
+  template: DietTemplateInput
 ): Promise<DietTemplate | null> {
   const { id, ...fields } = template;
   const { data, error } = await supabaseAdmin.rpc("save_admin_diet_template_aggregate", {
@@ -2269,7 +2278,7 @@ export async function upsertDietTemplate(
 }
 
 export async function saveDietTemplateAggregate(
-  template: Omit<DietTemplate, "meals" | "created_at">,
+  template: DietTemplateInput,
   meals: TemplateMealInput[],
 ): Promise<DietTemplate | null> {
   const { id, ...fields } = template;
@@ -2391,8 +2400,16 @@ export async function fetchMealPresets(includeInactive = false): Promise<MealPre
   }));
 }
 
+/**
+ * Entrada aceita ao salvar um preset de refeição. O `id` é opcional porque a
+ * mesma função faz insert (id ausente) e update (id presente) via RPC.
+ */
+export type MealPresetInput = Omit<MealPreset, "foods" | "created_at" | "id"> & {
+  id?: number;
+};
+
 export async function upsertMealPreset(
-  preset: Omit<MealPreset, "foods" | "created_at"> & { id?: number },
+  preset: MealPresetInput,
 ): Promise<MealPreset | null> {
   const { id, ...fields } = preset;
   const { data, error } = await supabaseAdmin.rpc("save_admin_meal_preset_aggregate", {
@@ -2403,7 +2420,7 @@ export async function upsertMealPreset(
 }
 
 export async function saveMealPresetAggregate(
-  preset: Omit<MealPreset, "foods" | "created_at"> & { id?: number },
+  preset: MealPresetInput,
   foods: Array<Omit<MealPresetFood, "preset_id">>,
 ): Promise<MealPreset | null> {
   const { id, ...fields } = preset;
