@@ -1,4 +1,11 @@
-import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type FormEvent,
+  type ReactNode,
+} from "react";
 import {
   Activity,
   CalendarDays,
@@ -38,7 +45,7 @@ function formatIsoDate(value?: string | null) {
   return year && month && day ? `${day}/${month}/${year}` : value;
 }
 
-function MetaChip({ icon: Icon, children }: { icon: typeof Activity; children: string }) {
+function MetaChip({ icon: Icon, children }: { icon: typeof Activity; children: ReactNode }) {
   return (
     <span className="inline-flex min-h-8 max-w-full min-w-0 items-center gap-1.5 whitespace-normal break-words rounded-full border border-border/60 bg-background/80 px-3 text-xs font-medium text-muted-foreground max-[390px]:px-2.5">
       <Icon aria-hidden="true" size={14} className="text-primary" />
@@ -47,8 +54,11 @@ function MetaChip({ icon: Icon, children }: { icon: typeof Activity; children: s
   );
 }
 
+/** Formato canônico do UUID gerado por `crypto.randomUUID()`. */
+type TrainingRequestId = `${string}-${string}-${string}-${string}-${string}`;
+
 type TrainingLogDraft = {
-  requestId: string;
+  requestId: TrainingRequestId;
   performedAt: string;
   difficulty: "easy" | "moderate" | "hard";
   notes: string;
@@ -587,7 +597,10 @@ export default function PatientPortalTraining() {
                                       {new Date(log.performed_at).toLocaleDateString("pt-BR", { timeZone: "UTC" })}
                                     </p>
                                     <span className="rounded-full bg-muted px-2 py-0.5 text-[11px] font-medium text-muted-foreground">
-                                      {difficultyLabels[log.perceived_difficulty] ?? "Dificuldade registrada"}
+                                      {log.perceived_difficulty == null
+                                        ? "Dificuldade registrada"
+                                        : difficultyLabels[log.perceived_difficulty] ??
+                                          "Dificuldade registrada"}
                                     </span>
                                   </div>
                                   {log.exercises.length > 0 ? (

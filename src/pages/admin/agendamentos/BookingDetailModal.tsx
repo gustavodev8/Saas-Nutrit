@@ -30,7 +30,7 @@ interface BookingDetailModalProps {
   confirmDeleteGroup: string | null;
   deletingGroup: boolean;
   onClose: () => void;
-  onOpenPatient: (patientId: string) => void;
+  onOpenPatient: (patientId: number) => void;
   onCreatePatient: () => void;
   onSendMaterial: () => void;
   onRequestDelete: () => void;
