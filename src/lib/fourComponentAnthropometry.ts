@@ -58,12 +58,20 @@ function validateCompleteInput(input: FourComponentInput): string[] {
   return errors;
 }
 
+/**
+ * Considera a medida preenchida quando não é nula e não é string vazia.
+ * A string vazia é mantida na checagem porque o formulário pode enviar ""
+ * em campos ainda não preenchidos.
+ */
+const isFilledMeasurement = (value: number | string | null | undefined): boolean =>
+  value !== undefined && value !== null && value !== "";
+
 /** Validates only when the optional protocol has started, preventing partial records. */
 export function validateFourComponentProtocol(input: FourComponentProtocolInput): string[] {
   const protocolStarted = [
     input.biestyloidDiameterMm,
     input.biepicondylarFemurDiameterMm,
-  ].some((value) => value !== undefined && value !== null && value !== "");
+  ].some((value) => isFilledMeasurement(value));
   if (!protocolStarted) return [];
 
   const missing: string[] = [];
