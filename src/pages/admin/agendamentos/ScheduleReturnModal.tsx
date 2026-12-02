@@ -1,4 +1,5 @@
 import { CalendarPlus, Loader2, X } from "lucide-react";
+import { AccessibleModal } from "@/components/AccessibleModal";
 import { Button } from "@/components/ui/button";
 import type { Booking } from "@/lib/supabase";
 import { CITIES } from "./bookingDateUtils";
@@ -47,7 +48,15 @@ export const ScheduleReturnModal = ({
   const times = selectedDate ? getTimesForDate(selectedDate, returnType) : [];
 
   return (
-    <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/50">
+    <AccessibleModal
+      open
+      onOpenChange={(next) => {
+        if (!next) onClose();
+      }}
+      title="Agendar proximo retorno"
+      variant="center"
+      className="max-w-md"
+    >
       <div className="bg-card rounded-lg border border-border shadow-2xl w-full max-w-md">
         <div className="flex items-center justify-between px-6 py-4 border-b border-border">
           <div className="flex items-center gap-2">
@@ -163,6 +172,6 @@ export const ScheduleReturnModal = ({
           </Button>
         </div>
       </div>
-    </div>
+    </AccessibleModal>
   );
 };

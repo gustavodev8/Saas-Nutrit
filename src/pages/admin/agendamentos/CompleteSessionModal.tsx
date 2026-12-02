@@ -2,6 +2,7 @@ import {
   CheckCircle2, ChevronLeft, ChevronRight, ClipboardList, Globe, Loader2, MapPin, Paperclip, X,
 } from "lucide-react";
 import type { Dispatch, SetStateAction } from "react";
+import { AccessibleModal } from "@/components/AccessibleModal";
 import { Button } from "@/components/ui/button";
 import type { Booking } from "@/lib/supabase";
 import { CITIES, toLocalISO } from "./bookingDateUtils";
@@ -97,7 +98,15 @@ export const CompleteSessionModal = ({
   };
 
   return (
-    <div className="fixed inset-0 z-[60] flex items-end md:items-center justify-center md:p-4 bg-black/60 backdrop-blur-[2px]">
+    <AccessibleModal
+      open
+      onOpenChange={(next) => {
+        if (!next) onClose();
+      }}
+      title="Concluir sessao de atendimento"
+      variant="sheet"
+      className="md:max-w-lg"
+    >
       <div className="bg-background rounded-t-2xl md:rounded-xl border border-border shadow-2xl w-full md:max-w-lg flex flex-col" style={{ maxHeight: "90dvh" }}>
         <div className="flex items-center gap-3 px-6 py-4 border-b border-border shrink-0">
           <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center shrink-0">
@@ -361,6 +370,6 @@ export const CompleteSessionModal = ({
           </Button>
         </div>
       </div>
-    </div>
+    </AccessibleModal>
   );
 };

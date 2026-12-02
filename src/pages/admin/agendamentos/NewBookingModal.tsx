@@ -3,6 +3,7 @@ import {
   CalendarCheck, CalendarPlus, CheckCircle2, ChevronLeft, ChevronRight, Clock,
   Globe, LinkIcon, Loader2, Mail, MapPin, Phone, Search, User, X,
 } from "lucide-react";
+import { AccessibleModal } from "@/components/AccessibleModal";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -189,9 +190,14 @@ export const NewBookingModal = ({
   const timesForSelectedDate = modalTimesForDate();
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-end md:items-center justify-center md:p-6 bg-black/60 backdrop-blur-[2px]"
-      onClick={onClose}
+    <AccessibleModal
+      open
+      onOpenChange={(next) => {
+        if (!next) onClose();
+      }}
+      title="Nova consulta"
+      variant="sheet"
+      className="md:max-w-5xl"
     >
       <div
         className="w-full md:max-w-5xl bg-background rounded-t-2xl md:rounded-2xl shadow-2xl flex flex-col overflow-hidden"
@@ -572,6 +578,6 @@ export const NewBookingModal = ({
           </Button>
         </div>
       </div>
-    </div>
+    </AccessibleModal>
   );
 };

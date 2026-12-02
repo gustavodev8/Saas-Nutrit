@@ -1,4 +1,5 @@
 import { Loader2, Paperclip, Send, X } from "lucide-react";
+import { AccessibleModal } from "@/components/AccessibleModal";
 import { Button } from "@/components/ui/button";
 import type { Booking } from "@/lib/supabase";
 import type { AttachmentFile } from "./useSendMaterial";
@@ -42,7 +43,15 @@ export const SendMaterialModal = ({
   if (!target) return null;
 
   return (
-    <div className="fixed inset-0 z-[60] flex items-end md:items-center justify-center md:p-4 bg-black/60 backdrop-blur-[2px]">
+    <AccessibleModal
+      open
+      onOpenChange={(next) => {
+        if (!next) onClose();
+      }}
+      title="Enviar material ao paciente"
+      variant="sheet"
+      className="md:max-w-lg"
+    >
       <div className="bg-background rounded-t-2xl md:rounded-xl border border-border shadow-2xl w-full md:max-w-lg max-h-[92svh] md:max-h-[90vh] flex flex-col">
         <div className="flex items-center gap-3 px-6 py-4 border-b border-border shrink-0">
           <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center shrink-0">
@@ -121,6 +130,6 @@ export const SendMaterialModal = ({
           </Button>
         </div>
       </div>
-    </div>
+    </AccessibleModal>
   );
 };

@@ -1,4 +1,5 @@
 import { ArrowRight, CalendarCheck, FileText, Paperclip, Pencil, Trash2, X } from "lucide-react";
+import { AccessibleModal } from "@/components/AccessibleModal";
 import { Button } from "@/components/ui/button";
 import type { ConsultationRecord } from "@/lib/supabase";
 
@@ -44,9 +45,14 @@ export const RecordDetailModal = ({
   };
 
   return (
-    <div
-      className="fixed inset-0 z-[70] flex items-end md:items-center justify-center md:p-4 bg-black/60 backdrop-blur-[2px]"
-      onClick={onClose}
+    <AccessibleModal
+      open
+      onOpenChange={(next) => {
+        if (!next) onClose();
+      }}
+      title="Detalhe do prontuario"
+      variant="sheet"
+      className="md:max-w-lg"
     >
       <div
         className="bg-background rounded-t-2xl md:rounded-2xl shadow-2xl w-full md:max-w-lg flex flex-col max-h-[92svh] md:max-h-[88vh] overflow-hidden"
@@ -175,6 +181,6 @@ export const RecordDetailModal = ({
           </Button>
         </div>
       </div>
-    </div>
+    </AccessibleModal>
   );
 };

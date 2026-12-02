@@ -3,6 +3,7 @@ import { CalendarRange, ChevronRight, FileText, Loader2, Mail, Send, Sparkles, X
 import { toast } from "sonner";
 import { supabase } from "@/lib/supabase";
 import { generateMealPlanPdf } from "@/lib/generateMealPlanPdf";
+import { AccessibleModal } from "@/components/AccessibleModal";
 import { MealPlanPdfOptionsDialog } from "@/components/admin/MealPlanPdfOptionsDialog";
 import type { MealPlan, Meal, Patient } from "@/lib/supabase";
 
@@ -68,11 +69,14 @@ export function EmailPlanModal({ plan, meals, patient, onClose }: Props) {
   };
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-4 backdrop-blur-sm"
-      onClick={(e) => {
-        if (e.target === e.currentTarget && !sending) onClose();
+    <AccessibleModal
+      open
+      onOpenChange={(next) => {
+        if (!next && !sending) onClose();
       }}
+      title="Enviar plano alimentar ao paciente"
+      variant="center"
+      className="max-w-2xl"
     >
       <div className="w-full max-w-2xl overflow-hidden rounded-[28px] border border-border/60 bg-background shadow-2xl">
         <div className="border-b border-border/60 bg-gradient-to-br from-primary/10 via-background to-emerald-500/10 px-6 py-5">
@@ -223,6 +227,6 @@ export function EmailPlanModal({ plan, meals, patient, onClose }: Props) {
         }}
         onConfirm={handleSend}
       />
-    </div>
+    </AccessibleModal>
   );
 }

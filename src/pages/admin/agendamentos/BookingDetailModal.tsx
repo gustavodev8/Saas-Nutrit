@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { ChevronDown, Globe, LinkIcon, Loader2, MapPin, Send, Trash2, UserPlus, X } from "lucide-react";
+import { AccessibleModal } from "@/components/AccessibleModal";
 import type { Booking } from "@/lib/supabase";
 import { PaymentPill, StatusPill } from "./bookingPills";
 import { getBookingGroupStatus, getPaymentGroupStatus } from "./bookingStatusUtils";
@@ -73,9 +74,14 @@ export const BookingDetailModal = ({
   ];
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-end md:items-center justify-center md:p-6 bg-black/60 backdrop-blur-[2px]"
-      onClick={closeModal}
+    <AccessibleModal
+      open
+      onOpenChange={(next) => {
+        if (!next) closeModal();
+      }}
+      title="Detalhes da consulta"
+      variant="sheet"
+      className="md:max-w-4xl"
     >
       <div
         className="w-full md:max-w-4xl bg-background rounded-t-2xl md:rounded-2xl shadow-2xl flex flex-col overflow-hidden"
@@ -220,6 +226,6 @@ export const BookingDetailModal = ({
           </div>
         </div>
       </div>
-    </div>
+    </AccessibleModal>
   );
 };

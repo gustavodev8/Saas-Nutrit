@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from "react";
+import { AccessibleModal } from "@/components/AccessibleModal";
 import {
   Loader2,
   X, User,
@@ -1178,9 +1179,14 @@ const AdminAgendamentos = () => {
 
       {/* ── Duplicate patient modal ──────────────────────────────────────────── */}
       {duplicateModal && (
-        <div
-          className="fixed inset-0 bg-black/50 backdrop-blur-[2px] z-[60] flex items-center justify-center p-4"
-          onClick={(e) => { if (e.target === e.currentTarget) setDuplicateModal(null); }}
+        <AccessibleModal
+          open
+          onOpenChange={(next) => {
+            if (!next) setDuplicateModal(null);
+          }}
+          title="Duplicar paciente"
+          variant="center"
+          className="max-w-md"
         >
           <div className="bg-card border border-border rounded-2xl w-full max-w-md shadow-2xl overflow-hidden">
             {/* Header */}
@@ -1240,7 +1246,7 @@ const AdminAgendamentos = () => {
               </button>
             </div>
           </div>
-        </div>
+        </AccessibleModal>
       )}
     </div>
   );

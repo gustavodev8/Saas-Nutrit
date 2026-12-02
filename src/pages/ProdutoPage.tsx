@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 import { useParams, Link, Navigate } from "react-router-dom";
+import { AccessibleModal } from "@/components/AccessibleModal";
 import {
   ArrowLeft, BookOpen, Loader2, Mail, CheckCircle2,
   Copy, Check, X, User, CreditCard, ChevronLeft, ChevronRight, MessageCircle, Info
@@ -145,9 +146,14 @@ const ScreenshotsCarousel = ({ screenshots }: { screenshots: Screenshot[] }) => 
 
       {/* Lightbox */}
       {lightbox && (
-        <div
-          className="fixed inset-0 z-[200] bg-black/95 flex items-center justify-center p-4"
-          onClick={() => setLightbox(null)}
+        <AccessibleModal
+          open
+          onOpenChange={(next) => {
+            if (!next) setLightbox(null);
+          }}
+          title="Mensagem ampliada"
+          variant="lightbox"
+          hideCloseButton
         >
           <button
             onClick={() => setLightbox(null)}
@@ -161,7 +167,7 @@ const ScreenshotsCarousel = ({ screenshots }: { screenshots: Screenshot[] }) => 
             className="max-w-full max-h-[90vh] rounded-xl object-contain shadow-2xl"
             onClick={e => e.stopPropagation()}
           />
-        </div>
+        </AccessibleModal>
       )}
     </>
   );

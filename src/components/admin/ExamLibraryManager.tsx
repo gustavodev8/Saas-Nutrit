@@ -5,6 +5,7 @@ import {
   CheckCircle2, SlidersHorizontal, Users,
 } from "lucide-react";
 import { toast } from "sonner";
+import { AccessibleModal } from "@/components/AccessibleModal";
 import { cn } from "@/lib/utils";
 import { matchesNormalizedSearch, searchNormalizedRecords } from "@/lib/normalizedSearch";
 import { SearchAliasesField } from "@/components/admin/SearchAliasesField";
@@ -155,15 +156,15 @@ function ExamSlideOver({
   const inputCls = "h-8 w-full rounded border border-border/60 bg-transparent px-2.5 text-sm focus:outline-none focus:ring-1 focus:ring-ring text-foreground";
 
   return (
-    <div className="fixed inset-0 z-50 flex">
-      {/* Overlay */}
-      <button
-        type="button"
-        aria-label="Fechar painel de exames"
-        onClick={onClose}
-        className="flex-1 bg-black/40 backdrop-blur-sm cursor-default"
-      />
-
+    <AccessibleModal
+      open
+      onOpenChange={(next) => {
+        if (!next) onClose();
+      }}
+      title={exam ? `Exame: ${exam.name}` : "Exame"}
+      variant="panel"
+      hideCloseButton
+    >
       {/* Panel */}
       <div className="w-full max-w-[520px] h-full bg-background border-l border-border flex flex-col shadow-2xl overflow-hidden">
 
@@ -175,7 +176,12 @@ function ExamSlideOver({
               {form.id ? "Editar Exame" : "Novo Exame"}
             </h2>
           </div>
-          <button onClick={onClose} className="text-muted-foreground hover:text-foreground transition-colors">
+          <button
+            type="button"
+            aria-label="Fechar painel de exames"
+            onClick={onClose}
+            className="text-muted-foreground hover:text-foreground transition-colors"
+          >
             <X className="h-4 w-4" />
           </button>
         </div>
@@ -352,7 +358,7 @@ function ExamSlideOver({
           </div>
         </div>
       </div>
-    </div>
+    </AccessibleModal>
   );
 }
 

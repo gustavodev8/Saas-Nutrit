@@ -1,6 +1,7 @@
 import { type ChangeEvent, useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { ChevronDown, ChevronRight, Globe, Loader2, Plus, Search, Sparkles, X } from "lucide-react";
+import { AccessibleModal } from "@/components/AccessibleModal";
 import {
   adminEmptyStateClass,
   adminEyebrowClass,
@@ -417,11 +418,14 @@ export function FoodSearchInput({ value, onSelect, onCustomName, storageScope }:
       </div>
 
       {showModal ? (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm"
-          onClick={(event) => {
-            if (event.target === event.currentTarget) closeModal();
+        <AccessibleModal
+          open
+          onOpenChange={(next) => {
+            if (!next) closeModal();
           }}
+          title="Cadastrar alimento personalizado"
+          variant="center"
+          className="max-w-2xl"
         >
           <div className={cn(adminSurfaceClass, "w-full max-w-2xl max-h-[90vh] overflow-y-auto")}>
             <div className="flex items-center justify-between border-b border-border px-6 pb-4 pt-6">
@@ -543,7 +547,7 @@ export function FoodSearchInput({ value, onSelect, onCustomName, storageScope }:
               </button>
             </div>
           </div>
-        </div>
+        </AccessibleModal>
       ) : null}
     </>
   );

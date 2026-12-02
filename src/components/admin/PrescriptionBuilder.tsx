@@ -4,6 +4,7 @@ import {
   ChevronDown, FileText, Beaker, History, ChevronRight, Pencil, X,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { AccessibleModal } from "@/components/AccessibleModal";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "sonner";
@@ -652,7 +653,16 @@ export function PrescriptionBuilder({ patientId }: Props) {
 
   if (creatingProtocol) {
     return (
-      <div className="fixed inset-0 z-50 bg-black/45 backdrop-blur-sm p-3 md:p-6 overflow-hidden">
+      <AccessibleModal
+        open
+        onOpenChange={(next) => {
+          if (!next) setCreatingProtocol(false);
+        }}
+        title="Criar novo protocolo magistral"
+        variant="panel"
+        hideCloseButton
+        className="max-w-none inset-0 bg-black/45 backdrop-blur-sm p-3 md:p-6 border-0"
+      >
         <div className="mx-auto flex h-full w-full max-w-[1600px] flex-col overflow-hidden rounded-[28px] border border-border/60 bg-background shadow-2xl">
           <div className="flex items-center justify-between border-b border-border/60 px-5 py-4 bg-gradient-to-r from-background to-muted/20">
             <div className="min-w-0">
@@ -933,7 +943,7 @@ export function PrescriptionBuilder({ patientId }: Props) {
             </div>
           </div>
         </div>
-      </div>
+      </AccessibleModal>
     );
   }
 

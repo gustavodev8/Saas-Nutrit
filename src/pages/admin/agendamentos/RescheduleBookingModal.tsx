@@ -1,4 +1,5 @@
 import { CalendarClock, Loader2, X } from "lucide-react";
+import { AccessibleModal } from "@/components/AccessibleModal";
 import { Button } from "@/components/ui/button";
 import type { Booking } from "@/lib/supabase";
 
@@ -33,7 +34,15 @@ export const RescheduleBookingModal = ({
   if (!booking) return null;
 
   return (
-    <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/50">
+    <AccessibleModal
+      open
+      onOpenChange={(next) => {
+        if (!next) onClose();
+      }}
+      title="Realizar consulta"
+      variant="center"
+      className="max-w-md"
+    >
       <div className="bg-card rounded-lg border border-border shadow-2xl w-full max-w-md">
         <div className="flex items-center justify-between px-6 py-4 border-b border-border">
           <div className="flex items-center gap-2">
@@ -104,6 +113,6 @@ export const RescheduleBookingModal = ({
           </Button>
         </div>
       </div>
-    </div>
+    </AccessibleModal>
   );
 };
