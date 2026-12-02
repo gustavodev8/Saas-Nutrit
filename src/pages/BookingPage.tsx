@@ -963,7 +963,7 @@ const BookingPage = () => {
             <div className="space-y-4">
               <div className="space-y-3">
 
-                {/* CPF field with lookup */}
+                {/* CPF field — validacao local de formato */}
                 <div className="space-y-1.5">
                   <Label htmlFor="cpf" className="text-sm font-medium">CPF</Label>
                   <div className="relative">
@@ -981,16 +981,9 @@ const BookingPage = () => {
                       placeholder="000.000.000-00"
                       className={`pl-9 rounded-xl ${cpfError ? "border-destructive focus-visible:ring-destructive/30" : ""}`}
                     />
-                    {cpfLookingUp && <Loader2 className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 animate-spin text-muted-foreground" />}
                   </div>
                   {cpfError && (
                     <p className="text-xs text-destructive font-medium">{cpfError}</p>
-                  )}
-                  {!cpfError && returningPatient && (
-                    <p className="text-xs text-primary font-medium flex items-center gap-1">
-                      <CheckCircle2 className="h-3.5 w-3.5" />
-                      Paciente encontrado — dados preenchidos automaticamente
-                    </p>
                   )}
                 </div>
 
