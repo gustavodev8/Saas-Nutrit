@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from "react";
 import { X, ChevronLeft, ChevronRight } from "lucide-react";
+import { AccessibleModal } from "@/components/AccessibleModal";
 import { useScrollAnimation } from "@/hooks/useScrollAnimation";
 import { useContent } from "@/contexts/ContentContext";
 
@@ -106,9 +107,14 @@ const TestimonialsSection = () => {
 
       {/* Lightbox */}
       {lightbox && (
-        <div
-          className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4"
-          onClick={() => setLightbox(null)}
+        <AccessibleModal
+          open
+          onOpenChange={(next) => {
+            if (!next) setLightbox(null);
+          }}
+          title="Depoimento ampliado"
+          variant="lightbox"
+          hideCloseButton
         >
           <button
             className="absolute top-4 right-4 w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white transition-colors"
@@ -122,7 +128,7 @@ const TestimonialsSection = () => {
             className="max-h-[90vh] max-w-full rounded-2xl shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           />
-        </div>
+        </AccessibleModal>
       )}
     </section>
   );

@@ -2,6 +2,7 @@ import {
   assertAllowedOrigin,
   buildCorsHeaders,
   enforceRateLimit,
+  resolveAllowedOrigins,
 } from "../_shared/publicEndpoint.ts";
 import { isValidInvitationSiteUrl } from "../_shared/workspaceInvitation.ts";
 import { parseWorkspaceAccessRequest } from "../_shared/workspaceAccessRequests.ts";
@@ -21,11 +22,6 @@ function response(body: Record<string, unknown>, status: number, headers: Record
   });
 }
 
-function getCorsHeaders(siteUrl: string | null) {
-  const origin = siteUrl ? new URL(siteUrl).origin : "null";
-  return buildCorsHeaders("POST, OPTIONS", origin);
-}
-
 function isValidSiteOrigin(value: string) {
   if (!isValidInvitationSiteUrl(value)) return false;
   const url = new URL(value);
@@ -42,10 +38,15 @@ export function createWorkspaceAccessRequestHandler({
   return async (req) => {
     const configuredSiteUrl = env("SAAS_SITE_URL")?.trim() ?? "";
     const siteUrlIsValid = isValidSiteOrigin(configuredSiteUrl);
-    const corsHeaders = getCorsHeaders(siteUrlIsValid ? configuredSiteUrl : null);
+    // SEC-C-03: o bundle e servido nos DOIS hosts Vercel (legado e piloto) e o
+    // `SaaSPilotRouteGate` filtra ROTAS, nao HOSTS — as DUAS origens sao de
+    // primeira parte. Fixar apenas `SAAS_SITE_URL` quebrava o formulario
+    // publico quando aberto a partir do host legado.
+    const permittedOrigins = resolveAllowedOrigins(env);
+    const corsHeaders = buildCorsHeaders(req, "POST, OPTIONS", permittedOrigins);
     if (!siteUrlIsValid) return response({ ok: false }, 503, corsHeaders);
 
-    const originError = assertAllowedOrigin(req, corsHeaders, configuredSiteUrl);
+    const originError = assertAllowedOrigin(req, corsHeaders, permittedOrigins);
     if (originError) return originError;
     if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
     if (req.method !== "POST") return response({ ok: false }, 405, corsHeaders);

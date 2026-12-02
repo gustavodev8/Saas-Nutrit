@@ -1,4 +1,5 @@
 import { CalendarPlus, Loader2, X } from "lucide-react";
+import { AccessibleModal } from "@/components/AccessibleModal";
 import { Button } from "@/components/ui/button";
 import type { Booking } from "@/lib/supabase";
 import { CITIES } from "./bookingDateUtils";
@@ -47,14 +48,25 @@ export const ScheduleReturnModal = ({
   const times = selectedDate ? getTimesForDate(selectedDate, returnType) : [];
 
   return (
-    <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/50">
+    <AccessibleModal
+      open
+      onOpenChange={(next) => {
+        if (!next) onClose();
+      }}
+      title="Agendar proximo retorno"
+      variant="center"
+      className="max-w-md"
+    >
       <div className="bg-card rounded-lg border border-border shadow-2xl w-full max-w-md">
         <div className="flex items-center justify-between px-6 py-4 border-b border-border">
           <div className="flex items-center gap-2">
             <CalendarPlus className="h-4 w-4 text-primary" />
             <h2 className="font-semibold text-sm">Agendar próximo retorno</h2>
           </div>
-          <button onClick={onClose} className="w-7 h-7 rounded hover:bg-muted flex items-center justify-center text-muted-foreground transition-colors">
+          <button
+            onClick={onClose}
+            className="w-7 h-7 rounded hover:bg-muted flex items-center justify-center text-muted-foreground transition-colors"
+          >
             <X className="h-4 w-4" />
           </button>
         </div>
@@ -68,7 +80,7 @@ export const ScheduleReturnModal = ({
 
         <div className="px-6 py-5 space-y-4">
           <div className="grid grid-cols-2 gap-2">
-            {(["online", "presencial"] as const).map(type => (
+            {(["online", "presencial"] as const).map((type) => (
               <button
                 key={type}
                 type="button"
@@ -90,19 +102,24 @@ export const ScheduleReturnModal = ({
           {returnType === "presencial" && (
             <select
               value={returnCity}
-              onChange={e => {
+              onChange={(e) => {
                 setReturnCity(e.target.value);
                 resetReturnSelection();
               }}
               className="w-full h-9 px-3 rounded-md border border-border bg-background text-sm text-foreground focus:outline-none focus:ring-1 focus:ring-primary/40"
             >
-              {CITIES.map(city => <option key={city} value={city}>{city}</option>)}
+              {CITIES.map((city) => (
+                <option key={city} value={city}>
+                  {city}
+                </option>
+              ))}
             </select>
           )}
 
           {!loadingReturnSlots && availableDates.length === 0 && (
             <p className="text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded-md px-3 py-2">
-              Não existe disponibilidade cadastrada para essa modalidade{returnType === "presencial" ? ` em ${returnCity}` : ""}.
+              Não existe disponibilidade cadastrada para essa modalidade
+              {returnType === "presencial" ? ` em ${returnCity}` : ""}.
             </p>
           )}
 
@@ -111,14 +128,19 @@ export const ScheduleReturnModal = ({
               <label className="text-xs text-muted-foreground">Data</label>
               <select
                 value={selectedDate}
-                onChange={e => onSelectDate(e.target.value, returnType)}
+                onChange={(e) => onSelectDate(e.target.value, returnType)}
                 className="w-full px-3 py-2 rounded-md border border-border bg-background text-sm focus:outline-none focus:ring-1 focus:ring-primary/40"
                 disabled={loadingReturnSlots}
               >
                 <option value="">Selecione</option>
-                {availableDates.map(date => (
+                {availableDates.map((date) => (
                   <option key={date} value={date}>
-                    {new Date(date + "T12:00:00").toLocaleDateString("pt-BR", { weekday: "short", day: "2-digit", month: "short", year: "numeric" })}
+                    {new Date(date + "T12:00:00").toLocaleDateString("pt-BR", {
+                      weekday: "short",
+                      day: "2-digit",
+                      month: "short",
+                      year: "numeric",
+                    })}
                   </option>
                 ))}
               </select>
@@ -128,14 +150,15 @@ export const ScheduleReturnModal = ({
               <label className="text-xs text-muted-foreground">Horário</label>
               <select
                 value={selectedTime}
-                onChange={e => setSelectedTime(e.target.value)}
+                onChange={(e) => setSelectedTime(e.target.value)}
                 disabled={!selectedDate || loadingReturnSlots}
                 className="w-full px-3 py-2 rounded-md border border-border bg-background text-sm focus:outline-none focus:ring-1 focus:ring-primary/40 disabled:opacity-50"
               >
                 <option value="">Selecione</option>
-                {times.map(time => (
+                {times.map((time) => (
                   <option key={time} value={time} disabled={bookedTimes.includes(time)}>
-                    {time}{bookedTimes.includes(time) ? " — ocupado" : ""}
+                    {time}
+                    {bookedTimes.includes(time) ? " — ocupado" : ""}
                   </option>
                 ))}
               </select>
@@ -149,20 +172,34 @@ export const ScheduleReturnModal = ({
           )}
 
           <p className="text-xs text-muted-foreground bg-muted/30 border border-border/50 rounded-md px-3 py-2">
-            O retorno será criado como consulta confirmada e manterá o mesmo status de pagamento do plano.
+            O retorno será criado como consulta confirmada e manterá o mesmo status de pagamento do
+            plano.
           </p>
         </div>
 
         <div className="flex gap-2 px-6 pb-5">
-          <Button variant="outline" className="flex-1 rounded-md" onClick={onClose} disabled={saving}>
+          <Button
+            variant="outline"
+            className="flex-1 rounded-md"
+            onClick={onClose}
+            disabled={saving}
+          >
             Cancelar
           </Button>
-          <Button className="flex-1 rounded-md gap-2" onClick={onSubmit} disabled={saving || !selectedDate || !selectedTime}>
-            {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <CalendarPlus className="h-4 w-4" />}
+          <Button
+            className="flex-1 rounded-md gap-2"
+            onClick={onSubmit}
+            disabled={saving || !selectedDate || !selectedTime}
+          >
+            {saving ? (
+              <Loader2 className="h-4 w-4 animate-spin" />
+            ) : (
+              <CalendarPlus className="h-4 w-4" />
+            )}
             Agendar
           </Button>
         </div>
       </div>
-    </div>
+    </AccessibleModal>
   );
 };

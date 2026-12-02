@@ -17,7 +17,7 @@ interface Props {
   confirmLabel: string;
   emptyMessage: string;
   onOpenChange: (open: boolean) => void;
-  onConfirm: (selectedAlternatives: SelectedAlternatives, substitutionLayout: PdfSubstitutionLayout) => void;
+  onConfirm: (selectedAlternatives: SelectedAlternatives, substitutionLayout: PdfSubstitutionLayout) => void | Promise<void>;
 }
 
 function buildInitialSelection(meals: Meal[]) {
@@ -92,7 +92,7 @@ export function MealPlanPdfOptionsDialog({
     setLayout(nextLayout);
   };
 
-  const handleConfirm = () => {
+  const handleConfirm = async () => {
     const normalizedSelection: SelectedAlternatives = {};
 
     pdfMeals.forEach((meal, mealIndex) => {
@@ -102,7 +102,7 @@ export function MealPlanPdfOptionsDialog({
       }
     });
 
-    onConfirm(normalizedSelection, layout);
+    await onConfirm(normalizedSelection, layout);
   };
 
   const mealsWithAlternatives = pdfMeals.filter((meal) => (meal.alternative_meals?.length ?? 0) > 0);

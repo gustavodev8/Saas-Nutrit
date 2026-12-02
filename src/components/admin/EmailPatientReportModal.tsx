@@ -3,6 +3,7 @@ import { X, FileText, Send, Loader2, Mail } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/lib/supabase";
 import { generatePatientReportPdf } from "@/lib/generatePatientReportPdf";
+import { AccessibleModal } from "@/components/AccessibleModal";
 import type { Patient, PatientReport } from "@/lib/supabase";
 
 interface Props {
@@ -56,11 +57,14 @@ export function EmailPatientReportModal({ patient, report, onClose }: Props) {
   };
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm"
-      onClick={(e) => {
-        if (e.target === e.currentTarget && !sending) onClose();
+    <AccessibleModal
+      open
+      onOpenChange={(next) => {
+        if (!next && !sending) onClose();
       }}
+      title="Enviar relatorio ao paciente"
+      variant="center"
+      className="max-w-lg"
     >
       <div className="flex w-full max-w-lg flex-col overflow-hidden rounded-2xl border border-border bg-background shadow-xl">
         <div className="flex items-center justify-between border-b border-border px-5 py-4">
@@ -143,6 +147,6 @@ export function EmailPatientReportModal({ patient, report, onClose }: Props) {
           </button>
         </div>
       </div>
-    </div>
+    </AccessibleModal>
   );
 }

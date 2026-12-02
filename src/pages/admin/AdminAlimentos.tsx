@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { AccessibleModal } from "@/components/AccessibleModal";
 import {
   Check,
   ChevronDown,
@@ -178,11 +179,14 @@ function FormModal({
   );
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm"
-      onClick={(event) => {
-        if (event.target === event.currentTarget) onClose();
+    <AccessibleModal
+      open
+      onOpenChange={(next) => {
+        if (!next) onClose();
       }}
+      title="Cadastrar alimento"
+      variant="center"
+      className="max-w-2xl"
     >
       <div className={cn(adminSurfaceClass, "w-full max-w-2xl")}>
         <div className="flex items-center justify-between border-b border-border px-5 py-4">
@@ -256,7 +260,7 @@ function FormModal({
           </button>
         </div>
       </div>
-    </div>
+    </AccessibleModal>
   );
 }
 

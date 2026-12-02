@@ -4,11 +4,87 @@
 // AUTOSSUFICIENTE (sem imports de ../_shared) para permitir deploy pelo dashboard do Supabase.
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
-  "Access-Control-Allow-Methods": "POST, OPTIONS",
-};
+// SEC-C-03: o CORS era `*` num endpoint que ENVIA e-mail com material
+// clínico. Implementado localmente (sem `_shared`) por causa da restrição
+// autossuficiente acima.
+//
+// O bundle é servido em DOIS hosts (site legado `SITE_URL` e piloto SaaS
+// `SAAS_SITE_URL`) e o `SaaSPilotRouteGate` filtra ROTAS, não HOSTS:
+// `/admin*` e `/workspace/*` respondem nos dois hosts. Logo as DUAS origens
+// são de primeira parte e `Access-Control-Allow-Origin` precisa ECOAR o
+// `Origin` da requisição — o header não aceita lista.
+function normalizeOrigin(value: string) {
+  return value.trim().replace(/\/+$/, "").toLowerCase();
+}
+
+function allowedOrigins(): string[] {
+  const origins: string[] = [];
+
+  for (const name of ["SITE_URL", "SAAS_SITE_URL"]) {
+    const raw = Deno.env.get(name)?.trim();
+    if (!raw) continue;
+    const normalized = normalizeOrigin(raw);
+    if (!/^https?:\/\//i.test(normalized)) continue;
+    if (!origins.includes(normalized)) origins.push(normalized);
+  }
+
+  return origins;
+}
+
+function buildCorsHeaders(req: Request): Record<string, string> {
+  const allowed = allowedOrigins();
+  const requestOrigin = req.headers.get("origin")?.trim();
+  const allowOrigin =
+    requestOrigin && allowed.includes(normalizeOrigin(requestOrigin))
+      ? requestOrigin
+      : (allowed[0] ?? "");
+
+  const headers: Record<string, string> = {
+    "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+    "Access-Control-Allow-Methods": "POST, OPTIONS",
+    "Vary": "Origin",
+  };
+
+  if (allowOrigin) {
+    headers["Access-Control-Allow-Origin"] = allowOrigin;
+  }
+
+  return headers;
+}
+
+function assertAllowedOrigin(
+  req: Request,
+  corsHeaders: Record<string, string>,
+): Response | null {
+  const allowed = allowedOrigins();
+  if (allowed.length === 0) return null;
+
+  const origin = req.headers.get("origin")?.trim();
+  const referer = req.headers.get("referer")?.trim();
+  const deny = () =>
+    new Response(JSON.stringify({ error: "Origem nao autorizada." }), {
+      status: 403,
+      headers: { ...corsHeaders, "Content-Type": "application/json" },
+    });
+
+  if (origin && !allowed.includes(normalizeOrigin(origin))) {
+    return deny();
+  }
+
+  if (referer) {
+    const refererOrigin = normalizeOrigin(referer);
+    const refererAllowed = allowed.some(
+      (candidate) =>
+        refererOrigin === candidate || refererOrigin.startsWith(`${candidate}/`),
+    );
+
+    if (!refererAllowed) {
+      return deny();
+    }
+  }
+
+  return null;
+}
 
 const MAX_ATTACHMENTS = 8;
 const MAX_BASE64_BYTES = 14 * 1024 * 1024;
@@ -24,13 +100,6 @@ interface Payload {
   attachments?: Attachment[];
 }
 
-function json(body: Record<string, unknown>, status: number) {
-  return new Response(JSON.stringify(body), {
-    status,
-    headers: { ...corsHeaders, "Content-Type": "application/json" },
-  });
-}
-
 function escapeHtml(value: string) {
   return value
     .replace(/&/g, "&amp;").replace(/</g, "&lt;")
@@ -44,6 +113,13 @@ function isEmail(value: string) {
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 serve(async (req) => {
+  const corsHeaders = buildCorsHeaders(req);
+  const json = (body: Record<string, unknown>, status: number) =>
+    new Response(JSON.stringify(body), {
+      status,
+      headers: { ...corsHeaders, "Content-Type": "application/json" },
+    });
+
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
   if (req.method !== "POST") return json({ error: "Método não permitido." }, 405);
 
@@ -58,6 +134,10 @@ serve(async (req) => {
     if (!supabaseUrl || !serviceKey || !resendKey) {
       return json({ error: "Envio de e-mail não configurado." }, 503);
     }
+
+    // Rejeita requisição vinda de origem não autorizada.
+    const originError = assertAllowedOrigin(req, corsHeaders);
+    if (originError) return originError;
 
     // ── Autenticação: precisa de um JWT de usuário (não anon/service) ──
     const authHeader = req.headers.get("Authorization") ?? "";

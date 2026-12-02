@@ -3,7 +3,6 @@ import { supabase } from "@/lib/supabase";
 import { Badge } from "@/components/ui/badge";
 import { Loader2, ShoppingBag, User, Mail, Package, Calendar, FileText } from "lucide-react";
 import { useContent } from "@/contexts/ContentContext";
-import { jsPDF } from "jspdf";
 import { toast } from "sonner";
 import { getOperationalErrorMessage, recordOperationalEvent } from "@/lib/operationalLogs";
 
@@ -28,10 +27,7 @@ const AdminPagamentos = () => {
 
   useEffect(() => {
     const fetchLogs = async () => {
-      const { data, error } = await supabase
-        .from("payment_logs")
-        .select("*")
-        .order("created_at", { ascending: false });
+      const { data, error } = await supabase.rpc("list_payment_logs_admin");
 
       if (error) {
         const message = "Erro ao carregar logs: " + error.message;
@@ -40,7 +36,7 @@ const AdminPagamentos = () => {
           status: "error",
           action: "Falha ao carregar pagamentos",
           message: error.message,
-          context: { table: "payment_logs" },
+          context: { table: "payment_logs", via: "rpc" },
         });
         setError(getOperationalErrorMessage("payment", message));
       } else {
@@ -84,6 +80,7 @@ const AdminPagamentos = () => {
 
   const generateReceiptPdf = async (log: PaymentLog) => {
     try {
+      const { jsPDF } = await import("jspdf");
       const doc = new jsPDF({ unit: "mm", format: "a4" });
       const pageWidth = doc.internal.pageSize.getWidth();
       const margin = 20;

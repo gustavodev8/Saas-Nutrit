@@ -83,7 +83,7 @@ export function WorkspaceEmailMaterialModal({
       >
         <DialogHeader className="shrink-0 space-y-1 border-b border-border px-5 py-4 text-left sm:px-6">
           <DialogTitle className="flex items-center gap-2.5 text-base">
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#166b50]/10 text-[#166b50]">
+            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/10 text-primary">
               <Mail size={16} aria-hidden="true" />
             </span>
             Enviar por e-mail
@@ -114,7 +114,7 @@ export function WorkspaceEmailMaterialModal({
           </div>
 
           <div className="flex items-center gap-2 rounded-lg border border-dashed border-border bg-muted/20 px-3 py-2.5">
-            <FileText size={16} className="shrink-0 text-[#166b50]" aria-hidden="true" />
+            <FileText size={16} className="shrink-0 text-primary" aria-hidden="true" />
             <span className="truncate text-sm text-foreground">{filename}</span>
           </div>
         </div>
@@ -125,7 +125,7 @@ export function WorkspaceEmailMaterialModal({
           </Button>
           <Button
             type="button" size="sm" onClick={handleSend} disabled={!canSend}
-            className="bg-[#166b50] hover:bg-[#145e45] text-white"
+            className="bg-primary hover:bg-primary/90 text-primary-foreground"
           >
             {sending ? <><Loader2 size={14} className="animate-spin" />Enviando…</> : <><Send size={14} />Enviar</>}
           </Button>

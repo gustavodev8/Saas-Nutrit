@@ -18,6 +18,40 @@ Para limitar envios repetidos, o fluxo também grava registros técnicos em `pub
 
 O esquema desses registros contém `created_at` e `updated_at`. **O prazo de retenção e o processo de limpeza desses registros não estão definidos; não foi encontrado um mecanismo de expurgo nas migrations/funções revisadas. Essa pendência bloqueia a abertura pública do intake.** Nenhum prazo de retenção para esses registros está proposto ou aprovado neste documento.
 
+### Evidência da pendência (verificada em 2026-12-01)
+
+A ausência de expurgo não é uma omissão de leitura: ela decorre de como o
+controle de frequência é implementado.
+
+- `supabase/migrations/20260803020000_public_rate_limits.sql` cria a tabela
+  `public.public_request_rate_limits` com `id`, `endpoint`, `fingerprint_hash`,
+  `bucket_start`, `hit_count`, `created_at` e `updated_at`. Não há coluna de
+  expiração, nem `deleted_at`, nem política de expurgo.
+- `supabase/migrations/20260831000000_atomic_security_controls.sql` define
+  `consume_public_rate_limit()`, que faz `INSERT ... ON CONFLICT DO UPDATE`
+  sobre a chave `(endpoint, fingerprint_hash, bucket_start)`. A função grava e
+  incrementa; ela nunca apaga.
+- `supabase/functions/_shared/publicEndpoint.ts` (`enforceRateLimit`) calcula
+  `bucket_start` a partir do relógio e grava uma linha por combinação de
+  endpoint, impressão e janela. As janelas usadas pelo intake são de 1 hora
+  (limite 5, por IP) e de 24 horas (limite 3, por e-mail), em
+  `supabase/functions/workspace-access-request/workspaceAccessRequestHandler.ts`.
+
+Consequência: cada janela decorrida deixa uma linha permanente, mesmo que a
+pessoa concerneda nunca mais use o formulário. O crescimento da tabela é
+proporcional ao número de janelas distintas já usadas, e não ao volume de
+tentativas dentro de uma janela.
+
+**O que está faltando para destravar:** um prazo de retenção aprovado e um
+mecanismo de expurgo (job agendado no `pg_cron`, ou chamada de uma Edge
+Function agendada, executando `DELETE` com um corte por `created_at`). As duas
+metades precisam existir juntas: sem o expurgo o dado se acumula, e sem o prazo
+aprovado não há parâmetro para o expurgo usar.
+
+Isso é uma decisão de produto e de privacidade, não uma correção técnica —
+por isso a pendência está registrada aqui e a publicação do documento continua
+bloqueada, aguardando aprovação do proprietário e revisão jurídica.
+
 ## Finalidade e limite de uso
 
 Conforme o texto de consentimento apresentado no formulário, os dados profissionais são usados para analisar manualmente o pedido e entrar em contato sobre o SaaS. O consentimento não autoriza mensagens de marketing. Não usar os dados para finalidades diferentes sem definir e informar previamente uma base e um aviso apropriados.
@@ -36,3 +70,21 @@ Antes de informar que a exclusão é total, é necessário confirmar os prazos e
 - Aprovação do proprietário pendente, inclusive para o prazo proposto de 90 dias.
 - Obter revisão jurídica antes de qualquer publicação ou abertura pública do formulário.
 - A ativação pública do intake permanece sujeita à definição e validação do aviso, da retenção e do processo de exclusão.
+
+### Estado técnico do intake (verificado em 2026-12-01)
+
+- O formulário está **atras de uma feature flag**: `VITE_SAAS_ACCESS_REQUESTS_ENABLED`
+  (`src/App.tsx:107`), que só habilita `PublicSaaSLandingPage` com
+  `accessRequestsEnabled` quando o valor é exatamente `"true"`. Por padrão o
+  formulário não é renderizado.
+- A tabela `public.workspace_access_requests` está definida em
+  `supabase/migration-candidates/20261105010000_workspace_access_requests_candidate.sql`,
+  sob o diretório de *candidates* — a migration ainda não foi promovida para
+  `supabase/migrations/` e, portanto, não é aplicada pela CLI do Supabase.
+  A pendência de retenção já está registrada como gate de liberação pública
+  em `supabase/migration-candidates/README.md` ("Public-release gate for
+  access requests").
+- A pendência de retenção dos registros técnicos de limite contra abuso
+  (§ "Evidência da pendência") é a que bloqueia a abertura pública. Ela é
+  independente da feature flag: abrir a flag sem resolver o expurgo deixaria
+  a tabela de rate limit crescendo sem limite.

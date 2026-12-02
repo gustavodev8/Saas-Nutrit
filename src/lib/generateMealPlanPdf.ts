@@ -1,5 +1,4 @@
-﻿import { jsPDF } from "jspdf";
-import autoTable from "jspdf-autotable";
+﻿import type { jsPDF } from "jspdf";
 import type { MealPlan, Meal, Patient } from "@/lib/supabase";
 import { preparePdfMeals } from "@/lib/mealPlanPdfUtils";
 
@@ -339,6 +338,7 @@ function drawMeal(
   y: number,
   substitutionLayout: "stacked" | "columns" = "stacked",
   variant: "main" | "substitution" = "main",
+  autoTableFn: typeof autoTable,
 ) {
   const contentW = pageWidth - margin * 2;
   const estH = mealHeight(meal, substitutionLayout);
@@ -389,7 +389,7 @@ function drawMeal(
     doc.text("Nenhum alimento cadastrado.", margin + 4, cursorY + 4.5);
     cursorY += 9;
   } else {
-    autoTable(doc, {
+    autoTableFn(doc, {
       startY: cursorY,
       margin: { left: margin + 4, right: margin + 4 },
       theme: "grid",
@@ -475,14 +475,16 @@ function drawMeal(
   return totalY + 8;
 }
 
-export function generateMealPlanPdf(
+export async function generateMealPlanPdf(
   plan: MealPlan,
   meals: Meal[],
   patient: Patient | null,
   options?: MealPlanPdfOptions,
-): jsPDF {
+): Promise<jsPDF> {
+  const { jsPDF: jsPDFCtor } = await import("jspdf");
+  const autoTable = (await import("jspdf-autotable")).default;
   const substitutionLayout = options?.substitutionLayout ?? "stacked";
-  const doc = new jsPDF({
+  const doc = new jsPDFCtor({
     unit: "mm",
     format: "a4",
     orientation: substitutionLayout === "columns" ? "landscape" : "portrait",
@@ -639,14 +641,14 @@ export function generateMealPlanPdf(
       y = 14;
     }
 
-    y = drawMeal(doc, meal, label, pageWidth, pageHeight, margin, y, substitutionLayout, "main");
+    y = drawMeal(doc, meal, label, pageWidth, pageHeight, margin, y, substitutionLayout, "main", autoTable);
 
     if (substitutionLayout === "columns" && selectedAlternatives.length > 0) {
       y = drawAlternativeMealColumns(doc, selectedAlternatives, pageWidth, pageHeight, margin, y);
     } else {
       selectedAlternatives.forEach((altMeal, altIdx) => {
         const subLabel = `${label}.${String.fromCharCode(97 + altIdx)}`;
-        y = drawMeal(doc, altMeal, subLabel, pageWidth, pageHeight, margin, y, substitutionLayout, "substitution");
+        y = drawMeal(doc, altMeal, subLabel, pageWidth, pageHeight, margin, y, substitutionLayout, "substitution", autoTable);
       });
     }
   });

@@ -85,7 +85,7 @@ function RecallCard({
             onClick={onEdit}
             aria-label="Editar recordatório"
             title="Editar recordatório"
-            className="p-1.5 rounded text-muted-foreground hover:text-[#166b50] hover:bg-[#166b50]/10 transition-colors"
+            className="p-1.5 rounded text-muted-foreground hover:text-primary hover:bg-primary/10 transition-colors"
           >
             <Pencil size={13} />
           </button>
@@ -287,7 +287,7 @@ export function WorkspaceRecordatorioTab({ workspaceId, patient }: Props) {
         <button
           type="button"
           onClick={showForm ? closeForm : openForm}
-          className="inline-flex items-center gap-1.5 rounded-lg bg-[#166b50] px-3 py-2 text-xs font-semibold text-white hover:bg-[#145e45] transition-colors"
+          className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-3 py-2 text-xs font-semibold text-primary-foreground hover:bg-primary/90 transition-colors"
         >
           <Plus size={13} /> Registrar R24h
         </button>
@@ -295,9 +295,9 @@ export function WorkspaceRecordatorioTab({ workspaceId, patient }: Props) {
 
       {/* Form */}
       {showForm && (
-        <form onSubmit={handleSubmit} className="rounded-xl border border-[#166b50]/30 bg-[#166b50]/5 p-4 space-y-4">
+        <form onSubmit={handleSubmit} className="rounded-xl border border-primary/30 bg-primary/5 p-4 space-y-4">
           <div className="flex items-center justify-between">
-            <p className="text-sm font-semibold text-[#153f34]">{isEditing ? "Editar recordatório" : "Novo recordatório"}</p>
+            <p className="text-sm font-semibold text-foreground">{isEditing ? "Editar recordatório" : "Novo recordatório"}</p>
             <div>
               <label className="text-xs font-medium text-muted-foreground mr-2">Data</label>
               <input
@@ -348,7 +348,7 @@ export function WorkspaceRecordatorioTab({ workspaceId, patient }: Props) {
             <button type="button" onClick={closeForm} className="rounded-lg border border-border px-4 py-2 text-sm text-muted-foreground hover:bg-muted transition-colors">
               Cancelar
             </button>
-            <button type="submit" disabled={saving} className="inline-flex items-center gap-1.5 rounded-lg bg-[#166b50] px-4 py-2 text-sm font-semibold text-white hover:bg-[#145e45] transition-colors disabled:opacity-60">
+            <button type="submit" disabled={saving} className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground hover:bg-primary/90 transition-colors disabled:opacity-60">
               {saving && <Loader2 size={13} className="animate-spin" />}
               {isEditing ? "Salvar alterações" : "Registrar"}
             </button>
@@ -361,7 +361,7 @@ export function WorkspaceRecordatorioTab({ workspaceId, patient }: Props) {
         <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-border py-16 gap-3 text-muted-foreground">
           <Utensils size={32} className="opacity-30" />
           <p className="text-sm">Nenhum recordatório registrado</p>
-          <button type="button" onClick={openForm} className="text-xs text-[#166b50] font-semibold hover:underline">
+          <button type="button" onClick={openForm} className="text-xs text-primary font-semibold hover:underline">
             Registrar primeiro recordatório
           </button>
         </div>

@@ -107,9 +107,21 @@ export const BookingRecordsTab = ({
           return (
             <div key={record.id} className="rounded-lg border border-border overflow-hidden">
               {!isEditing && !isConfirmingDelete && (
-                <button
+                <div
+                  role="button"
+                  tabIndex={0}
                   onClick={() => onOpenRecord(record)}
-                  className="w-full text-left hover:bg-muted/30 transition-colors group"
+                  onKeyDown={event => {
+                    // Só responde quando o foco está na própria linha — os botões
+                    // de ação internos tratam o próprio teclado.
+                    if (event.target !== event.currentTarget) return;
+                    if (event.key === "Enter" || event.key === " ") {
+                      event.preventDefault();
+                      onOpenRecord(record);
+                    }
+                  }}
+                  aria-label={`Ver detalhes de ${sessionLabel}`}
+                  className="w-full text-left hover:bg-muted/30 transition-colors group cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
                 >
                   <div className="flex items-center justify-between px-4 py-3 border-b border-border/60">
                     <div className="flex items-center gap-2.5 flex-wrap">
@@ -141,16 +153,26 @@ export const BookingRecordsTab = ({
                         </span>
                       )}
                     </div>
-                    <div className="flex items-center gap-1 shrink-0" onClick={event => event.stopPropagation()}>
+                    <div className="flex items-center gap-1 shrink-0">
                       <button
-                        onClick={() => onEditRecord(record)}
+                        type="button"
+                        aria-label={`Editar prontuário ${sessionLabel}`}
+                        onClick={event => {
+                          event.stopPropagation();
+                          onEditRecord(record);
+                        }}
                         className="w-7 h-7 rounded-md flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
                       >
                         <Pencil className="h-3 w-3" />
                       </button>
                       {record.id && (
                         <button
-                          onClick={() => onRequestDelete(record.id!)}
+                          type="button"
+                          aria-label={`Excluir prontuário ${sessionLabel}`}
+                          onClick={event => {
+                            event.stopPropagation();
+                            onRequestDelete(record.id!);
+                          }}
                           className="w-7 h-7 rounded-md flex items-center justify-center text-muted-foreground hover:text-red-500 hover:bg-red-50 transition-colors"
                         >
                           <Trash2 className="h-3 w-3" />
@@ -176,7 +198,7 @@ export const BookingRecordsTab = ({
                       </p>
                     )}
                   </div>
-                </button>
+                </div>
               )}
 
               {isConfirmingDelete && !isEditing && record.id && (

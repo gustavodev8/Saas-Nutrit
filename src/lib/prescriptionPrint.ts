@@ -177,7 +177,6 @@ export function buildPrescriptionHtml(
     </div>
   </div>
 </div>
-<script>window.onload = () => { window.print(); }</script>
 </body>
 </html>`;
 }
@@ -207,6 +206,14 @@ export async function printPrescriptionDocument(
   const html = buildPrescriptionHtml(blocks, patientName, resolved, signatureDataUrl, today);
   const win = window.open("", "_blank");
   if (!win) return false;
+  // SEC-5: o `<script>window.onload = ...</script>` que vivia dentro do HTML
+  // foi removido — com `script-src 'unsafe-inline'` no CSP, um script inline
+  // no documento aberto por `document.write` seria bloqueado. O listener
+  // abaixo e JS do bundle (nao inline no HTML), entao nao viola a CSP.
+  win.addEventListener("load", () => {
+    win.focus();
+    win.print();
+  });
   win.document.write(html);
   win.document.close();
   return true;

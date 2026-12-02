@@ -1,4 +1,5 @@
 import { ArrowRight, CalendarCheck, FileText, Paperclip, Pencil, Trash2, X } from "lucide-react";
+import { AccessibleModal } from "@/components/AccessibleModal";
 import { Button } from "@/components/ui/button";
 import type { ConsultationRecord } from "@/lib/supabase";
 
@@ -44,13 +45,18 @@ export const RecordDetailModal = ({
   };
 
   return (
-    <div
-      className="fixed inset-0 z-[70] flex items-end md:items-center justify-center md:p-4 bg-black/60 backdrop-blur-[2px]"
-      onClick={onClose}
+    <AccessibleModal
+      open
+      onOpenChange={(next) => {
+        if (!next) onClose();
+      }}
+      title="Detalhe do prontuario"
+      variant="sheet"
+      className="md:max-w-lg"
     >
       <div
         className="bg-background rounded-t-2xl md:rounded-2xl shadow-2xl w-full md:max-w-lg flex flex-col max-h-[92svh] md:max-h-[88vh] overflow-hidden"
-        onClick={event => event.stopPropagation()}
+        onClick={(event) => event.stopPropagation()}
       >
         <div className="flex items-center gap-3 px-5 py-4 border-b border-border shrink-0">
           <div className="w-9 h-9 rounded-xl bg-primary/10 flex items-center justify-center shrink-0">
@@ -104,15 +110,21 @@ export const RecordDetailModal = ({
               <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/40">
                 Observações da consulta
               </p>
-              <p className="text-sm text-foreground/85 leading-relaxed whitespace-pre-wrap">{record.notes}</p>
+              <p className="text-sm text-foreground/85 leading-relaxed whitespace-pre-wrap">
+                {record.notes}
+              </p>
             </div>
           )}
 
           {record.next_steps && (
             <div className="space-y-2">
-              <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/40">Próximos passos</p>
+              <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/40">
+                Próximos passos
+              </p>
               <div className="border-l-2 border-primary/30 pl-3">
-                <p className="text-sm text-foreground/85 leading-relaxed whitespace-pre-wrap">{record.next_steps}</p>
+                <p className="text-sm text-foreground/85 leading-relaxed whitespace-pre-wrap">
+                  {record.next_steps}
+                </p>
               </div>
             </div>
           )}
@@ -163,7 +175,9 @@ export const RecordDetailModal = ({
           {isEmpty && (
             <div className="flex flex-col items-center justify-center py-12 text-center">
               <FileText className="h-8 w-8 text-muted-foreground/20 mb-3" />
-              <p className="text-sm text-muted-foreground">Nenhuma informação registrada neste prontuário.</p>
+              <p className="text-sm text-muted-foreground">
+                Nenhuma informação registrada neste prontuário.
+              </p>
             </div>
           )}
         </div>
@@ -175,6 +189,6 @@ export const RecordDetailModal = ({
           </Button>
         </div>
       </div>
-    </div>
+    </AccessibleModal>
   );
 };

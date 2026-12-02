@@ -1,5 +1,6 @@
 import { X, Zap, TrendingDown, Minus, TrendingUp, ChevronDown } from "lucide-react";
 import { useState } from "react";
+import { AccessibleModal } from "@/components/AccessibleModal";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -81,7 +82,15 @@ export function StrategyModal({ energyInput, onConfirm, onClose }: StrategyModal
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+    <AccessibleModal
+      open
+      onOpenChange={(next) => {
+        if (!next) onClose();
+      }}
+      title="Estrategia nutricional"
+      variant="center"
+      className="max-w-3xl"
+    >
       {/* Modal container — sharp, professional */}
       <div className="bg-background border border-border rounded-lg shadow-2xl w-full max-w-3xl overflow-hidden flex flex-col max-h-[90vh]">
 
@@ -315,6 +324,6 @@ export function StrategyModal({ energyInput, onConfirm, onClose }: StrategyModal
           </Button>
         </div>
       </div>
-    </div>
+    </AccessibleModal>
   );
 }

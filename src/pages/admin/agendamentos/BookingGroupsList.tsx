@@ -65,10 +65,11 @@ export const BookingGroupsList = ({ loading, groupEntries, onOpenDetail }: Booki
         const borderColor = BORDER_COLOR[overallStatus] || "border-l-border";
 
         return (
-          <div
+          <button
             key={groupId}
+            type="button"
             onClick={() => onOpenDetail(groupId)}
-            className={`border-l-[3px] ${borderColor} cursor-pointer hover:bg-muted/20 transition-colors ${
+            className={`block w-full text-left border-l-[3px] ${borderColor} cursor-pointer hover:bg-muted/20 transition-colors focus-visible:outline-none focus-visible:border-primary ${
               index !== groupEntries.length - 1 ? "border-b border-border" : ""
             }`}
           >
@@ -211,7 +212,7 @@ export const BookingGroupsList = ({ loading, groupEntries, onOpenDetail }: Booki
                 <PaymentPill status={paymentStatus} />
               </div>
             </div>
-          </div>
+          </button>
         );
       })}
     </div>

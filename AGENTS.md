@@ -10,7 +10,7 @@ Painel administrativo completo para o nutricionista gerenciar conteúdo, agendam
 - React 18 + TypeScript + Vite
 - Tailwind CSS + shadcn/ui (Radix UI)
 - Supabase (PostgreSQL + Auth + Storage + Edge Functions)
-- React Router v6 (SPA — depende do vercel.json para funcionar no deploy)
+- React Router v7 (SPA — depende do vercel.json para funcionar no deploy)
 - Deploy: Vercel (auto-deploy via push para main)
 
 ## Estrutura de páginas
@@ -25,7 +25,7 @@ Painel administrativo completo para o nutricionista gerenciar conteúdo, agendam
 - Componentes de UI prontos ficam em `src/components/ui/` — não editar manualmente
 - Ícones: usar **lucide-react** (já instalado)
 - Estilização: **Tailwind CSS** — não usar CSS inline nem arquivos .css separados
-- TypeScript estrito: sem `any`, sempre tipar props e retornos
+- Tipagem: sempre tipar props e retornos; evitar `any` (ver "TypeScript" no CLAUDE.md — o `tsconfig.app.json` **não** está em modo estrito)
 
 ## Padrões importantes
 - Páginas internas (não-home) usam `<PageLayout>` que já inclui Navbar + Footer + WhatsApp
@@ -43,6 +43,8 @@ Tabelas: `site_content`, `bookings`, `availability_slots`, `consultation_records
 - Não editar arquivos em `src/components/ui/` (são componentes shadcn/ui)
 - Não remover o `vercel.json` (SPA routing depende dele)
 - Não usar `ShopSection`, `PricingSection` ou `ScheduleSection` — estão obsoletos
+  (`ShopSection` e `ScheduleSection` já foram removidos; `PricingSection` ainda
+  existe e está reservado para o Grupo 4)
 - Não fazer push com `--force` para o main
 
 ## Protocolo Permanente de Colaboração
@@ -50,8 +52,8 @@ Tabelas: `site_content`, `bookings`, `availability_slots`, `consultation_records
 Estas regras se aplicam a qualquer Codex que trabalhar neste repositório.
 
 1. O Codex principal atua como arquiteto e coordenador: entende requisitos, inspeciona o repositório, define critérios de aceite, revisa diffs e comunica decisões. Ele só edita documentação de governança ou handoff quando necessário.
-2. Alterações de implementação devem ser delegadas a um agente full-stack com `gpt-5.6-luna` e raciocínio `high`.
-3. Após a implementação, um segundo agente independente, também com `gpt-5.6-luna` e raciocínio `high`, deve fazer QA em modo read-only. O QA relata achados reproduzíveis, severidade, arquivo/linha, impacto e recomendação; não corrige código.
+2. Alterações de implementação devem ser delegadas a um subagente full-stack (Claude Sonnet), conforme o modelo de 3 níveis descrito em `.agents/team.md`.
+3. Após a implementação, um segundo agente independente deve fazer QA em modo read-only. O QA relata achados reproduzíveis, severidade, arquivo/linha, impacto e recomendação; não corrige código.
 4. Achados que reprovem o QA retornam ao mesmo agente implementador. O ciclo continua até `PASS` ou `PASS condicional`, com as condições registradas.
 5. Antes de qualquer ação remota, confirme projeto, ambiente e escopo. Nunca exponha segredos em chat, logs, commits, screenshots ou comandos exibidos.
 6. Migrations, deploys e alterações remotas devem respeitar dependências de publicação. Não publique funções que dependem de migrations ainda não aplicadas.
@@ -71,6 +73,9 @@ O produto evolui do sistema clínico do Fillipe, no mesmo banco, com isolamento 
 ## Comandos úteis
 ```bash
 npm run dev       # servidor local (localhost:8080)
-npm run build     # build de produção
+npm run build     # build de produção (tsc + vite build)
+npm run lint      # ESLint
+npm test          # suíte unitária (vitest)
+npm run format    # Prettier — reescreve os arquivos
 git push origin main  # dispara auto-deploy no Vercel
 ```

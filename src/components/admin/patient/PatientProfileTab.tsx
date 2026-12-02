@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Camera, ImageIcon, KeyRound, Loader2, Plus, Save, ShieldCheck, UserRound, X } from "lucide-react";
 import { toast } from "sonner";
+import { AccessibleModal } from "@/components/AccessibleModal";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -630,19 +631,28 @@ export function PatientProfileTab({ patient, onSaved }: PatientProfileTabProps) 
       </div>
 
       {lightbox && (
-        <div
-          className="animate-in fade-in fixed inset-0 z-[999] flex items-center justify-center bg-black/95 p-6 duration-300"
-          onClick={() => setLightbox(null)}
+        <AccessibleModal
+          open
+          onOpenChange={(next) => {
+            if (!next) setLightbox(null);
+          }}
+          title="Foto ampliada do paciente"
+          variant="lightbox"
+          hideCloseButton
         >
-          <button className="absolute right-6 top-6 flex h-12 w-12 items-center justify-center rounded-2xl bg-white/10 text-white transition-colors hover:bg-white/20">
+          <button
+            onClick={() => setLightbox(null)}
+            className="absolute right-6 top-6 flex h-12 w-12 items-center justify-center rounded-2xl bg-white/10 text-white transition-colors hover:bg-white/20"
+          >
             <X size={24} />
           </button>
           <img
             src={lightbox}
+            alt="Foto do paciente ampliada"
             className="max-h-[90vh] max-w-full rounded-3xl object-contain shadow-2xl"
             onClick={(event) => event.stopPropagation()}
           />
-        </div>
+        </AccessibleModal>
       )}
     </div>
   );

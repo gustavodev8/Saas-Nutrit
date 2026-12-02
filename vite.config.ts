@@ -7,7 +7,9 @@ export default defineConfig(({ command, mode }) => ({
   define: {
     __BUILD_TIME__: JSON.stringify(new Date().toISOString()),
   },
-  cacheDir: "/tmp/vite-cache",
+  // Caminho relativo ao projeto: "/tmp/vite-cache" e um path Unix e nao
+  // existe em Windows (a build local falhava ao criar o cache dir).
+  cacheDir: "node_modules/.vite",
   server: {
     host: "127.0.0.1",
     port: 8080,
@@ -29,6 +31,12 @@ export default defineConfig(({ command, mode }) => ({
   },
   build: {
     rollupOptions: {
+      // `html2canvas` (201 kB) e uma optionalDependency do jspdf. Nao ha
+      // nenhum import direto dele no codigo do projeto e nenhuma chamada ao
+      // metodo `.html()` do jspdf, entao ele era empacotado num chunk morto
+      // (201,42 kB / 48,03 kB gzip). Externalizado, so seria carregado se
+      // algum gerador de PDF usasse `.html()` — o que nao ocorre.
+      external: ["html2canvas"],
       output: {
         manualChunks: {
           "react-vendor": ["react", "react-dom", "react-router-dom"],

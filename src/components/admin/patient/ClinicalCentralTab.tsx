@@ -581,7 +581,7 @@ export function ClinicalCentralTab({
               className="flex w-full items-center justify-between gap-4 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-left text-amber-900 transition-all hover:-translate-y-0.5 hover:shadow-sm lg:max-w-[360px]"
             >
               <span className="flex min-w-0 items-center gap-3">
-                <span className="rounded-xl bg-white/70 p-2 text-amber-700">
+                <span className="rounded-xl bg-background/70 p-2 text-amber-700">
                   <primaryAction.icon size={18} />
                 </span>
                 <span className="min-w-0">

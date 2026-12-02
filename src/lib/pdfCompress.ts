@@ -1,9 +1,5 @@
-import * as pdfjsLib from "pdfjs-dist";
+import type { jsPDF } from "jspdf";
 import workerUrl from "pdfjs-dist/build/pdf.worker.min.mjs?url";
-import jsPDF from "jspdf";
-
-// Worker set up once at module load (module is lazy-loaded with the Ferramentas page)
-pdfjsLib.GlobalWorkerOptions.workerSrc = workerUrl;
 
 export type PdfQuality = "baixa" | "media" | "alta";
 
@@ -18,6 +14,9 @@ export async function compressPdf(
   quality: PdfQuality,
   onProgress?: (done: number, total: number) => void,
 ): Promise<Blob> {
+  const pdfjsLib = await import("pdfjs-dist");
+  pdfjsLib.GlobalWorkerOptions.workerSrc = workerUrl;
+  const { jsPDF: jsPDFCtor } = await import("jspdf");
   const { dpi, q } = PRESETS[quality];
   const scale = dpi / 72;
 
@@ -45,7 +44,7 @@ export async function compressPdf(
     const dataUrl = canvas.toDataURL("image/jpeg", q);
 
     if (!outPdf) {
-      outPdf = new jsPDF({ unit: "px", format: [w, h], compress: true });
+      outPdf = new jsPDFCtor({ unit: "px", format: [w, h], compress: true });
     } else {
       outPdf.addPage([w, h]);
     }

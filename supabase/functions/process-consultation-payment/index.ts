@@ -9,7 +9,6 @@ import {
 } from "../_shared/publicEndpoint.ts";
 import { confirmLegacyBookingGroup } from "../_shared/bookingGroupConfirmation.ts";
 
-const corsHeaders = buildCorsHeaders();
 
 interface DiscountConfig {
   active?: boolean;
@@ -85,6 +84,7 @@ async function resolveExpectedConsultationAmount(planName: string) {
 }
 
 serve(async (req) => {
+  const corsHeaders = buildCorsHeaders(req);
   const optionsResponse = handlePublicOptions(req, corsHeaders);
   if (optionsResponse) return optionsResponse;
 

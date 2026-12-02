@@ -49,6 +49,16 @@
     --sidebar-accent-foreground: 240 5.9% 10%;
     --sidebar-border: 220 13% 91%;
     --sidebar-ring: 217.2 91.2% 59.8%;
+
+    /* Cores das séries dos gráficos de evolução. Precisam existir como
+       tokens (e não hex no JSX) porque o SVG usa `stroke`/`fill` diretos,
+       que não aceitam classes utilitárias do Tailwind. Cada uma tem um
+       valor mais claro na variante .dark para manter o contraste. */
+    --chart-weight: 152 45% 28%;
+    --chart-body-fat: 24 72% 52%;
+    --chart-lean-mass: 158 52% 38%;
+    --chart-waist: 258 45% 56%;
+    --chart-hip: 328 45% 50%;
   }
 
   .dark {
@@ -79,6 +89,13 @@
     --sidebar-accent-foreground: 240 4.8% 95.9%;
     --sidebar-border: 240 3.7% 15.9%;
     --sidebar-ring: 217.2 91.2% 59.8%;
+
+    /* Variantes mais claras das séries de gráfico para o dark mode. */
+    --chart-weight: 152 45% 55%;
+    --chart-body-fat: 26 80% 64%;
+    --chart-lean-mass: 158 55% 55%;
+    --chart-waist: 258 60% 72%;
+    --chart-hip: 328 55% 66%;
   }
 }
 

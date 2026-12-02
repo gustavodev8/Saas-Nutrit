@@ -5,6 +5,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { AccessibleModal } from "@/components/AccessibleModal";
 import { Label } from "@/components/ui/label";
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
@@ -636,7 +637,7 @@ export default function AdminPacientes() {
                 <button
                   onClick={(e) => patient.id !== undefined && handleDelete(e, patient.id)}
                   disabled={deletingId === patient.id}
-                  className="flex h-8 w-8 items-center justify-center rounded-lg text-[#9aa69f] opacity-0 transition-all hover:bg-red-50 hover:text-red-600 group-hover:opacity-100 disabled:opacity-40"
+                  className="flex h-8 w-8 items-center justify-center rounded-lg text-[#9aa69f] opacity-0 transition-all hover:bg-red-50 hover:text-red-600 group-hover:opacity-100 focus:opacity-100 focus-visible:opacity-100 disabled:opacity-40"
                   aria-label="Excluir"
                 >
                   {deletingId === patient.id
@@ -710,9 +711,14 @@ export default function AdminPacientes() {
 
       {/* ── New Patient Modal ────────────────────────────────────────────────── */}
       {showModal && (
-        <div
-          className="fixed inset-0 bg-black/50 backdrop-blur-[2px] z-50 flex items-center justify-center p-4 animate-in fade-in duration-200"
-          onClick={(e) => { if (e.target === e.currentTarget) { setShowModal(false); setForm(emptyForm); } }}
+        <AccessibleModal
+          open
+          onOpenChange={(next) => {
+            if (!next) setShowModal(false); setForm(emptyForm);
+          }}
+          title="Novo paciente"
+          variant="center"
+          className="max-w-xl"
         >
           <div className="bg-card border border-border/80 rounded-2xl w-full max-w-xl shadow-2xl shadow-black/20 overflow-hidden animate-in zoom-in-95 duration-200">
 
@@ -853,7 +859,7 @@ export default function AdminPacientes() {
               </Button>
             </div>
           </div>
-        </div>
+        </AccessibleModal>
       )}
 
       {/* ── Confirm delete dialog ── */}

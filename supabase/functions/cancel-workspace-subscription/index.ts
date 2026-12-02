@@ -1,13 +1,18 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
-};
+import {
+  assertAllowedOrigin,
+  buildCorsHeaders,
+  enforceRateLimit,
+  handlePublicOptions,
+  jsonResponse,
+} from "../_shared/publicEndpoint.ts";
 
 serve(async (req) => {
-  if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
+  const corsHeaders = buildCorsHeaders(req);
+
+  const optionsResponse = handlePublicOptions(req, corsHeaders);
+  if (optionsResponse) return optionsResponse;
 
   try {
     const supabaseUrl = Deno.env.get("SUPABASE_URL")?.trim();
@@ -15,28 +20,34 @@ serve(async (req) => {
     const mpAccessToken = Deno.env.get("MP_ACCESS_TOKEN")?.trim();
 
     if (!supabaseUrl || !supabaseServiceKey || !mpAccessToken) {
-      return new Response(
-        JSON.stringify({ error: "Configuração incompleta." }),
-        { status: 503, headers: { ...corsHeaders, "Content-Type": "application/json" } },
-      );
+      return jsonResponse({ error: "Configuração incompleta." }, 503, corsHeaders);
     }
+
+    // Rejeita requisição vinda de origem não autorizada.
+    const originError = assertAllowedOrigin(req, corsHeaders);
+    if (originError) return originError;
+
+    // SEC-A-08: sem rate limit, um endpoint autenticado de mutação pode ser
+    // acionado em loop por um titular logado (ou por um token vazado).
+    const rateLimitError = await enforceRateLimit({
+      req,
+      corsHeaders,
+      endpoint: "cancel-workspace-subscription",
+      limit: 10,
+      windowSeconds: 300,
+    });
+    if (rateLimitError) return rateLimitError;
 
     const authHeader = req.headers.get("Authorization");
     if (!authHeader) {
-      return new Response(
-        JSON.stringify({ error: "Não autorizado." }),
-        { status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" } },
-      );
+      return jsonResponse({ error: "Não autorizado." }, 401, corsHeaders);
     }
 
     const serviceClient = createClient(supabaseUrl, supabaseServiceKey);
     const token = authHeader.replace("Bearer ", "");
     const { data: { user }, error: authError } = await serviceClient.auth.getUser(token);
     if (authError || !user) {
-      return new Response(
-        JSON.stringify({ error: "Não autorizado." }),
-        { status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" } },
-      );
+      return jsonResponse({ error: "Não autorizado." }, 401, corsHeaders);
     }
 
     // Must be workspace owner
@@ -48,10 +59,7 @@ serve(async (req) => {
       .single();
 
     if (memberError || !memberData) {
-      return new Response(
-        JSON.stringify({ error: "Workspace não encontrado ou sem permissão." }),
-        { status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" } },
-      );
+      return jsonResponse({ error: "Workspace não encontrado ou sem permissão." }, 403, corsHeaders);
     }
 
     const { data: subData, error: subError } = await serviceClient
@@ -61,17 +69,11 @@ serve(async (req) => {
       .single();
 
     if (subError || !subData) {
-      return new Response(
-        JSON.stringify({ error: "Assinatura não encontrada." }),
-        { status: 404, headers: { ...corsHeaders, "Content-Type": "application/json" } },
-      );
+      return jsonResponse({ error: "Assinatura não encontrada." }, 404, corsHeaders);
     }
 
     if (subData.status === "canceled") {
-      return new Response(
-        JSON.stringify({ ok: true, already_canceled: true }),
-        { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } },
-      );
+      return jsonResponse({ ok: true, already_canceled: true }, 200, corsHeaders);
     }
 
     // Cancel in Mercado Pago
@@ -90,10 +92,7 @@ serve(async (req) => {
       if (!mpRes.ok) {
         const mpErr = await mpRes.text();
         console.error("cancel-workspace-subscription: MP error", mpErr);
-        return new Response(
-          JSON.stringify({ error: "Erro ao cancelar no Mercado Pago." }),
-          { status: 502, headers: { ...corsHeaders, "Content-Type": "application/json" } },
-        );
+        return jsonResponse({ error: "Erro ao cancelar no Mercado Pago." }, 502, corsHeaders);
       }
     }
 
@@ -102,13 +101,9 @@ serve(async (req) => {
       .update({ status: "canceled" })
       .eq("workspace_id", memberData.workspace_id);
 
-    return new Response(JSON.stringify({ ok: true }), {
-      status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" },
-    });
+    return jsonResponse({ ok: true }, 200, corsHeaders);
   } catch (err) {
     console.error("cancel-workspace-subscription: unexpected error", err);
-    return new Response(JSON.stringify({ error: "Erro interno." }), {
-      status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" },
-    });
+    return jsonResponse({ error: "Erro interno." }, 500, corsHeaders);
   }
 });

@@ -8,7 +8,6 @@ import {
   jsonResponse,
 } from "../_shared/publicEndpoint.ts";
 
-const corsHeaders = buildCorsHeaders();
 
 async function resolveProduct(productIndex: number) {
   const supabaseUrl = Deno.env.get("SUPABASE_URL");
@@ -46,6 +45,7 @@ async function resolveProduct(productIndex: number) {
 }
 
 serve(async (req) => {
+  const corsHeaders = buildCorsHeaders(req);
   const optionsResponse = handlePublicOptions(req, corsHeaders);
   if (optionsResponse) return optionsResponse;
 

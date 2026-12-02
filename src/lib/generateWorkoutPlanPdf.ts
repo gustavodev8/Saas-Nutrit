@@ -1,5 +1,4 @@
-import { jsPDF } from "jspdf";
-import autoTable from "jspdf-autotable";
+import type { jsPDF } from "jspdf";
 import type {
   WorkspaceTrainingExercise,
   WorkspaceTrainingPlan,
@@ -96,7 +95,9 @@ export async function generateWorkoutPlanPdf(
   exercises: WorkspaceTrainingExercise[],
   options: WorkoutPlanPdfOptions = {},
 ): Promise<jsPDF> {
-  const doc = new jsPDF({ unit: "mm", format: "a4", orientation: "portrait" });
+  const { jsPDF: jsPDFCtor } = await import("jspdf");
+  const autoTable = (await import("jspdf-autotable")).default;
+  const doc = new jsPDFCtor({ unit: "mm", format: "a4", orientation: "portrait" });
   const pageWidth = doc.internal.pageSize.getWidth();
   const pageHeight = doc.internal.pageSize.getHeight();
   const margin = 14;

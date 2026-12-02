@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { X, Leaf, Gift, Loader2, CheckCircle2 } from "lucide-react";
+import { AccessibleModal } from "@/components/AccessibleModal";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { supabase } from "@/lib/supabase";
@@ -50,21 +51,19 @@ const LeadCapturePopup = () => {
   if (!visible) return null;
 
   return (
-    <>
-      {/* Backdrop */}
-      <div
-        className="fixed inset-0 z-50 bg-black/40 backdrop-blur-sm"
-        onClick={dismiss}
-        aria-hidden="true"
-      />
-
+    <AccessibleModal
+      open
+      onOpenChange={(next) => {
+        if (!next) dismiss();
+      }}
+      title="Cadastre-se para receber o material"
+      variant="center"
+      className="max-w-sm"
+      hideCloseButton
+    >
       {/* Modal */}
       <div
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="lead-popup-title"
         className={cn(
-          "fixed z-50 left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2",
           "w-full max-w-sm mx-4",
           "bg-card border border-border rounded-3xl shadow-2xl overflow-hidden",
           "animate-in fade-in zoom-in-95 duration-300"
@@ -158,7 +157,7 @@ const LeadCapturePopup = () => {
           )}
         </div>
       </div>
-    </>
+    </AccessibleModal>
   );
 };
 

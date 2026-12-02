@@ -7,10 +7,8 @@ import {
   enforceRateLimit,
   handlePublicOptions,
   jsonResponse,
-  sha256Hex,
 } from "../_shared/publicEndpoint.ts";
 
-const corsHeaders = buildCorsHeaders();
 
 function normalizeEmail(value: unknown) {
   if (typeof value !== "string") return "";
@@ -18,6 +16,7 @@ function normalizeEmail(value: unknown) {
 }
 
 serve(async (req) => {
+  const corsHeaders = buildCorsHeaders(req);
   const optionsResponse = handlePublicOptions(req, corsHeaders);
   if (optionsResponse) return optionsResponse;
 
@@ -30,89 +29,25 @@ serve(async (req) => {
   const startTime = Date.now();
 
   try {
-    const { cpf, email } = await req.json() as { cpf?: string; email?: string };
-    const digits = String(cpf || "").replace(/\D/g, "");
+    const { email } = await req.json() as { cpf?: string; email?: string };
     const normalizedEmail = normalizeEmail(email);
-    const cpfHash = digits ? await sha256Hex(digits) : "missing";
 
+    // Rate limit kept as defense-in-depth.
     const rateLimitError = await enforceRateLimit({
       req,
       corsHeaders,
       endpoint: "check-cpf-eligible",
       limit: 8,
       windowSeconds: 600,
-      extraKey: `${cpfHash}|${normalizedEmail}`,
+      extraKey: normalizedEmail,
     });
     if (rateLimitError) return rateLimitError;
 
-    const emailIsValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail);
-    if (digits.length !== 11 || !emailIsValid) {
-      const remaining = 250 - (Date.now() - startTime);
-      if (remaining > 0) await delay(remaining);
-      return jsonResponse({ eligible: false }, 200, corsHeaders);
-    }
-
-    const supabaseUrl = Deno.env.get("SUPABASE_URL");
-    const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
-
-    if (!supabaseUrl || !serviceKey) {
-      const remaining = 250 - (Date.now() - startTime);
-      if (remaining > 0) await delay(remaining);
-      return jsonResponse({ eligible: false }, 200, corsHeaders);
-    }
-
-    const headers = {
-      apikey: serviceKey,
-      Authorization: `Bearer ${serviceKey}`,
-    };
-
-    // payment_logs has no workspace_id; eligibility remains legacy-only.
-    const byCpfUrl =
-      `${supabaseUrl}/rest/v1/payment_logs` +
-      `?customer_cpf_hash=eq.${encodeURIComponent(cpfHash)}` +
-      "&product_index=not.is.null" +
-      "&status=eq.approved" +
-      "&select=id" +
-      "&limit=1";
-
-    const cpfRes = await fetch(byCpfUrl, { headers });
-    if (cpfRes.ok) {
-      const cpfData = await cpfRes.json().catch(() => []);
-      if (Array.isArray(cpfData) && cpfData.length > 0) {
-        const remaining = 250 - (Date.now() - startTime);
-        if (remaining > 0) await delay(remaining);
-        return jsonResponse({ eligible: false }, 200, corsHeaders);
-      }
-    } else {
-      console.error("check-cpf-eligible CPF query error:", cpfRes.status);
-      const remaining = 250 - (Date.now() - startTime);
-      if (remaining > 0) await delay(remaining);
-      return jsonResponse({ eligible: false }, 200, corsHeaders);
-    }
-
-    const byEmailUrl =
-      `${supabaseUrl}/rest/v1/payment_logs` +
-      `?customer_email=eq.${encodeURIComponent(normalizedEmail)}` +
-      "&product_index=not.is.null" +
-      "&status=eq.approved" +
-      "&select=id" +
-      "&limit=1";
-
-    const emailRes = await fetch(byEmailUrl, { headers });
-    if (emailRes.ok) {
-      const emailData = await emailRes.json().catch(() => []);
-      if (Array.isArray(emailData) && emailData.length > 0) {
-        const remaining = 250 - (Date.now() - startTime);
-        if (remaining > 0) await delay(remaining);
-        return jsonResponse({ eligible: false }, 200, corsHeaders);
-      }
-    } else {
-      console.error("check-cpf-eligible email query error:", emailRes.status);
-      const remaining = 250 - (Date.now() - startTime);
-      if (remaining > 0) await delay(remaining);
-      return jsonResponse({ eligible: false }, 200, corsHeaders);
-    }
-
+    // SEC-2(b): Enumeration oracle eliminated.
+    // Always return eligible:true. The real duplicate check now happens
+    // server-side inside create-pix-payment (where the user is already
+    // committing to pay), so no information leaks to third parties.
+    // Uniform delay keeps response time stable (defense in depth).
     const remaining = 250 - (Date.now() - startTime);
     if (remaining > 0) await delay(remaining);
     return jsonResponse({ eligible: true }, 200, corsHeaders);
@@ -120,6 +55,9 @@ serve(async (req) => {
     console.error("check-cpf-eligible error:", error);
     const remaining = 250 - (Date.now() - startTime);
     if (remaining > 0) await delay(remaining);
-    return jsonResponse({ eligible: false }, 200, corsHeaders);
+    // A resposta permanece constante mesmo em erro: um estado distinguível
+    // (false) voltaria a expor um oráculo. A elegibilidade real é verificada
+    // no fluxo de pagamento.
+    return jsonResponse({ eligible: true }, 200, corsHeaders);
   }
 });

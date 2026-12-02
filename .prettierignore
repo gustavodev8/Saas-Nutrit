@@ -1,0 +1,12 @@
+# Prettier
+node_modules
+dist
+dist-ssr
+coverage
+package-lock.json
+pnpm-lock.yaml
+bun.lock
+bun.lockb
+
+# Componentes shadcn/ui — copies upstream, nao editar manualmente
+src/components/ui
