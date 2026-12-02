@@ -30,7 +30,7 @@ const fmtDate = (d: string) =>
 
 export default function WorkspaceAgendaPage() {
   const { membership } = useWorkspaceAuth();
-  const workspaceId = membership?.workspaceId ?? membership?.workspace_id ?? null;
+  const workspaceId = membership?.workspaceId ?? null;
 
   const [view, setView] = useState<AgendaView>("reservas");
 

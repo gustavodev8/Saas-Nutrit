@@ -4,7 +4,10 @@ import { useContent } from "@/contexts/ContentContext";
 
 const PrivacidadePage = () => {
   const { content } = useContent();
-  const { hero } = content;
+  // O objeto `hero` gravado em `site_content` pode carregar campos legados (como `name`)
+  // que sobrevivem ao deepMerge com o DEFAULT_CONTENT, embora não existam no tipo
+  // SiteContent. O cast mantém o texto exibido exatamente como hoje.
+  const hero = content.hero as typeof content.hero & { name?: string };
 
   return (
     <div className="min-h-screen bg-background text-foreground">

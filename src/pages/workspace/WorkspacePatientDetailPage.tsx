@@ -351,8 +351,9 @@ export default function WorkspacePatientDetailPage() {
     let active = true;
     if (!workspaceReady || !workspaceId) { setWorkspaceNameSnapshot({ workspaceId: null, name: null, displayName: null, crn: null, signatureUrl: null }); return () => { active = false; }; }
     setWorkspaceNameSnapshot({ workspaceId, name: null, displayName: null, crn: null, signatureUrl: null });
-    void workspaceSupabase.from("workspaces").select("name, display_name, crn, signature_path").eq("id", workspaceId).maybeSingle()
-      .then(async ({ data }) => {
+    void (async () => {
+      try {
+        const { data } = await workspaceSupabase.from("workspaces").select("name, display_name, crn, signature_path").eq("id", workspaceId).maybeSingle();
         if (!active) return;
         setWorkspaceNameSnapshot({ workspaceId, name: data?.name ?? null, displayName: data?.display_name ?? null, crn: data?.crn ?? null, signatureUrl: null });
         const sigPath = (data as { signature_path?: string | null } | null)?.signature_path ?? null;
@@ -360,8 +361,10 @@ export default function WorkspacePatientDetailPage() {
           const url = await getWorkspaceSignatureUrl(sigPath).catch(() => null);
           if (active && url) setWorkspaceNameSnapshot((prev) => prev.workspaceId === workspaceId ? { ...prev, signatureUrl: url } : prev);
         }
-      })
-      .catch(() => { if (active) setWorkspaceNameSnapshot({ workspaceId, name: null, displayName: null, crn: null, signatureUrl: null }); });
+      } catch {
+        if (active) setWorkspaceNameSnapshot({ workspaceId, name: null, displayName: null, crn: null, signatureUrl: null });
+      }
+    })();
     return () => { active = false; };
   }, [authUserId, workspaceId, workspaceReady]);
 
@@ -642,7 +645,18 @@ export default function WorkspacePatientDetailPage() {
                   <PatientAnthropometryTab
                     key={`${workspaceId}:${patient.id}`}
                     patientId={String(patient.id)}
-                    patient={{ ...patient }}
+                    patient={{
+                      ...patient,
+                      // `Patient` (admin) usa `undefined` para campos ausentes; o
+                      // workspace usa `null`. Mapeamos null -> undefined sem alterar os dados.
+                      email: patient.email ?? undefined,
+                      phone: patient.phone ?? undefined,
+                      birth_date: patient.birth_date ?? undefined,
+                      gender: patient.gender ?? undefined,
+                      occupation: patient.occupation ?? undefined,
+                      city: patient.city ?? undefined,
+                      created_at: patient.created_at ?? undefined,
+                    }}
                     workspaceId={workspaceId ?? undefined}
                     workspaceName={workspaceName ?? undefined}
                     workspacePatient={patient}
