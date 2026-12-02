@@ -2,7 +2,17 @@ import { useState } from "react";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import AdminFormWrapper from "@/components/admin/AdminFormWrapper";
-import { useContent } from "@/contexts/ContentContext";
+import { useContent, type SiteContent } from "@/contexts/ContentContext";
+
+/**
+ * O contrato atual de `hero` não expõe mais `title`/`subtitle`, mas o conteúdo
+ * salvo no banco (JSONB) pode carregar esses campos legados. Mantemos o
+ * formulário opcional para não quebrar a edição de conteúdo já persistido.
+ */
+type HeroForm = SiteContent["hero"] & {
+  title?: string;
+  subtitle?: string;
+};
 
 function HighlightPreview({ text, h1, h2 }: { text: string; h1: string; h2: string }) {
   const words = [h1.trim(), h2.trim()].filter(Boolean);
@@ -23,7 +33,7 @@ function HighlightPreview({ text, h1, h2 }: { text: string; h1: string; h2: stri
 
 const AdminHero = () => {
   const { content, updateContent } = useContent();
-  const [form, setForm] = useState(content.hero);
+  const [form, setForm] = useState<HeroForm>(content.hero);
 
   const set = (key: keyof typeof form, value: string) => {
     setForm((p) => ({ ...p, [key]: value }));

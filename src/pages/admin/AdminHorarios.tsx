@@ -15,17 +15,25 @@ const AdminHorarios = () => {
     setForm((p) => ({ ...p, title: value }));
   };
 
-  const setDay = (index: number, field: "hours" | "open", value: string | boolean) => {
+  /**
+   * `field` e `value` formam uma união discriminada: o tipo do valor acompanha
+   * o campo editado ("hours" → texto, "open" → booleano).
+   */
+  const setDay = (
+    index: number,
+    update: { field: "hours"; value: string } | { field: "open"; value: boolean },
+  ) => {
+    const { field, value } = update;
     setForm((p) => {
       const days = [...p.days];
       if (field === "open") {
         days[index] = {
           ...days[index],
-          open: value as boolean,
+          open: value,
           hours: value ? days[index].hours || "" : "Fechado",
         };
       } else {
-        days[index] = { ...days[index], [field]: value };
+        days[index] = { ...days[index], hours: value };
       }
       return { ...p, days };
     });
@@ -59,13 +67,13 @@ const AdminHorarios = () => {
               <div className="flex items-center gap-3 w-40 shrink-0">
                 <Switch
                   checked={day.open}
-                  onCheckedChange={(v) => setDay(i, "open", v)}
+                  onCheckedChange={(v) => setDay(i, { field: "open", value: v })}
                 />
                 <span className="text-sm font-medium text-foreground">{day.day}</span>
               </div>
               <Input
                 value={day.hours}
-                onChange={(e) => setDay(i, "hours", e.target.value)}
+                onChange={(e) => setDay(i, { field: "hours", value: e.target.value })}
                 disabled={!day.open}
                 placeholder={day.open ? "8h às 12h / 14h às 18h" : "Fechado"}
                 className="text-sm flex-1"
