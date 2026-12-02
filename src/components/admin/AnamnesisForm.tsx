@@ -264,9 +264,12 @@ export function AnamnesisForm({
       if (typeof result === "string") {
         toast.error("Falha ao salvar: " + result);
       } else {
-        if (!anamnesisId) setAnamnesisId(result.id);
+        if (!anamnesisId) setAnamnesisId(result.id ?? null);
         setSavedSignature(JSON.stringify(sd));
-        setLastSavedAt(result.updated_at ?? new Date().toISOString());
+        setLastSavedAt(
+          ("updated_at" in result ? result.updated_at : undefined) ??
+            new Date().toISOString(),
+        );
         toast.success("Anamnese salva!");
         onSaved?.({ ...payload, id: result.id });
       }

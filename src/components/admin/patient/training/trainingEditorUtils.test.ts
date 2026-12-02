@@ -20,7 +20,9 @@ const exercise = (name: string, sortOrder: number): TrainingExercise => ({
 
 const plan = (overrides: Partial<TrainingPlan> = {}): TrainingPlan => ({
   id: 1,
+  workout_plan_id: 1,
   patient_id: 1,
+  workspace_id: null,
   title: "Ficha A",
   goal: "",
   frequency: "",
@@ -29,7 +31,7 @@ const plan = (overrides: Partial<TrainingPlan> = {}): TrainingPlan => ({
   valid_until: null,
   status: "draft",
   version: 1,
-  previous_version_id: null,
+  parent_version_id: null,
   published_at: null,
   created_at: "2026-11-13T00:00:00.000Z",
   updated_at: "2026-11-13T00:00:00.000Z",

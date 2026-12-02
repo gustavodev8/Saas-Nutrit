@@ -144,7 +144,7 @@ function PatientAnthropometryContent({
     protocol: SkinfoldProtocol,
     officialSource: OfficialAnthropometrySource,
     editingId?: number,
-  ): Promise<boolean> => {
+  ): Promise<boolean | undefined> => {
     setSaving(true);
     try {
       if (workspaceMode) {
