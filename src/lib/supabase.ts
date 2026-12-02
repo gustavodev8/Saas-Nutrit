@@ -491,6 +491,9 @@ export interface Patient {
   notes?: string;
   report_text?: string;
   created_at?: string;
+  /** Vinculação ao workspace (SaaS). Nulo para pacientes legados do Fillipe. */
+  workspace_id?: string | null;
+  archived_at?: string | null;
 }
 
 export interface PatientPhoto {
@@ -578,7 +581,7 @@ export interface AnamnesisStructured {
   clinical_dyslipidemia?: boolean;
   clinical_hypothyroidism?: boolean;
   clinical_pcos?: boolean;
-  clinical_mental_healthá: boolean;
+  clinical_mental_health?: boolean;
   clinical_allergies?: string;
   clinical_food_aversions?: string;
   clinical_notes?: string;
@@ -609,6 +612,7 @@ export interface Anamnesis {
   goals?: string;
   // Epic 6: triagem estruturada
   structured_data?: AnamnesisStructured;
+  created_at?: string;
   updated_at?: string;
 }
 
@@ -718,6 +722,8 @@ export interface AlternativeMeal {
   time_suggestion?: string;
   notes?:           string;
   foods?:           MealFood[];
+  /** Opções de substituição desta alternativa (coluna `meals.alternative_meals` é JSONB). */
+  substitution_items?: SubstitutionItem[];
 }
 
 export interface Meal {
@@ -755,6 +761,8 @@ export interface MealFood {
   household_measure?: string;   // ex: "colher de sopa", "unidade média"
   measure_amount?: number;      // ex: 1, 2, 0.5
   food_group?: string;          // ex: "Carboidrato", "Proteína" ? para substituições
+  /** Vinculação ao workspace (coluna `meal_foods.workspace_id`). */
+  workspace_id?: string | null;
 }
 
 // ─── Clínica ? CRUD ──────────────────────────────────────────────────────────────────?

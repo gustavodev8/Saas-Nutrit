@@ -17,7 +17,7 @@ export interface WorkspacePatient {
   occupation: string | null;
   city: string | null;
   created_at: string | null;
-  archived_at: string | null;
+  archived_at?: string | null;
 }
 
 export interface WorkspacePatientInput {
@@ -44,7 +44,7 @@ export interface WorkspacePatientPage {
   total: number;
 }
 
-type NormalizedPatientInput = Omit<WorkspacePatient, "id" | "workspace_id" | "created_at">;
+type NormalizedPatientInput = Omit<WorkspacePatient, "id" | "workspace_id" | "created_at" | "archived_at">;
 
 function normalizePatientInput(input: WorkspacePatientInput): NormalizedPatientInput {
   return {
