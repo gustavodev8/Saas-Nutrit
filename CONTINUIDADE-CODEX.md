@@ -1,75 +1,112 @@
-# Continuidade Codex — Ciclo 1 (pós 2026-12-01)
+# Handoff Codex — Ciclo 1, parte 2 (2026-12-02)
 
-## Repositório
-- GitHub: `gustavodev8/Saas-Nutrit`
-- Branch ativa: `grupo/g3-seguranca`
-- Deploy: Vercel auto-deploy via `main`
-- Supabase prod: `qwwltjaoftnsuvpgrsmm`
+## Onde estamos
 
-## Stack
-React 18 + TypeScript + Vite + Tailwind + shadcn/ui (Radix UI) + React Router v7 + Supabase
+Branch: `grupo/g3-seguranca`  
+Último commit: `13a903ef` (C-01 modais + A-07 is_admin_email)  
+Suite: `npm test -- --run` → 484 testes passando  
+tsc: `npx tsc --noEmit` → 0 erros
 
-**Regras de codificação obrigatórias (CLAUDE.md):**
-- `src/components/ui/` → NÃO editar (shadcn/ui gerado)
-- Ícones: lucide-react
-- Sem CSS inline nem .css separados — somente Tailwind
-- `tsconfig.app.json` tem `strict: false` — não confiar no tsc para pegar erros de tipo
+## ⚠️ LEIA ANTES DE COMEÇAR
 
-## Estado atual do ciclo 1
+**Todos os próximos itens são mudanças TypeScript/React no frontend.**  
+**NÃO há Docker, psql, pgTAP, migrations candidatas nem CI para fazer agora.**  
+Se você está pensando em rodar `docker`, `psql`, `supabase db push` ou qualquer
+comando de banco — PARE. Nenhuma das tarefas abaixo precisa disso.
 
-### Commits entregues (já em grupo/g3-seguranca)
-| Commit | O que fez |
-|--------|-----------|
-| `bc95f9f0` | C-03/A-09 CORS wildcard fechado; C-04 caminho paralelo admin removido; A-08 rate limit; M-17 e-mail hardcoded; M-14 .env.example |
-| `13a903ef` | **C-01** 7 modais → DialogPrimitive (role=dialog, aria-modal, focus trap, ESC); **A-07** is_admin_email() sem bypass service_role |
+---
 
-### Backlog aberto (do `.coordination/BACKLOG-CICLO-1.md`)
+## Próximas tarefas — fazer nesta ordem
 
-#### 🔴 CRÍTICOS restantes
-| # | Descrição | Arquivos | Esforço |
-|---|-----------|----------|---------|
-| C-02 | Nenhuma aba tem `aria-controls`/`role="tabpanel"` | `WorkspacePatientDetailPage.tsx:481`, `WorkspaceAgendaPage.tsx:67` | P |
+### 1. C-02 — `role="tabpanel"` / `aria-controls` nas abas
 
-#### 🟠 ALTOS restantes
-| # | Descrição | Arquivos | Esforço |
-|---|-----------|----------|---------|
-| A-05 | Erros de login/pagamento sem `role="alert"` nem `aria-live` | `AdminLogin.tsx:108`, `PatientPortalLogin.tsx:68`, `WorkspacePublicBookingPage.tsx:645` | P |
-| A-06 | `ProtectedRoute` renderiza tela em branco durante auth | `src/components/admin/ProtectedRoute.tsx:13` (fix: usar `LeafLoader` como `WorkspaceProtectedRoute.tsx`) | P |
-| A-02 | 24 migration candidates não aplicadas (RLS workspace) | `supabase/migration-candidates/` | G |
-| A-03 | Sem CI (GitHub Actions) | `.github/workflows/` inexistente | M |
-| A-04 | E2E só cobre 3 páginas públicas; login/criar paciente/agendar não cobertos | `e2e/smoke.spec.ts` | G |
+**Arquivos:**
+- `src/pages/workspace/WorkspacePatientDetailPage.tsx` (~linha 481)
+- `src/pages/workspace/WorkspaceAgendaPage.tsx` (~linha 67)
 
-#### 🟡 MÉDIOS restantes (selecionar os mais baratos)
-| # | Descrição | Arquivos |
-|---|-----------|---------|
-| M-01 | 8 links `target="_blank"` sem `rel="noopener noreferrer"` | AdminLayout, Footer, WhatsAppButton, etc. |
-| M-05 | `send-workspace-email`: wildcard CORS + `type` sem enum | `send-workspace-email/index.ts` |
-| M-06 | `broadcastAudience` lê legado sem gate de scope | `_shared/broadcastAudience.ts:142` |
-| M-08 | `onClick` em `<div>` (backdrop modal + linha de tabela) | `ExamLibraryManager.tsx:160`, `BookingRecordsTab.tsx:144` |
-| M-09 | `ThemeContext` sem `useMemo`/`useCallback` | `src/contexts/ThemeContext.tsx` |
+**O que fazer:**
+1. Dar `id="tab-{nome}"` e `aria-controls="panel-{nome}"` em cada `<button role="tab">`
+2. Envolver o conteúdo ativo de cada aba em `<div role="tabpanel" id="panel-{nome}" aria-labelledby="tab-{nome}">`
+3. O contêiner pai das abas deve ter `role="tablist"` (adicionar se faltar)
 
-## Como executar
-```bash
-npm run dev        # localhost:8080
-npm run build      # build prod (tsc + vite build)
-npm test -- --run  # suite completa sem watch (484 testes, ~2 min)
-npm run lint       # ESLint
-npx tsc --noEmit   # check de tipos
+---
+
+### 2. A-05 — `role="alert"` nos erros de formulário
+
+**Arquivos e linhas exatas:**
+- `src/pages/admin/AdminLogin.tsx` linha ~108
+- `src/pages/admin/patient-portal/PatientPortalLogin.tsx` linha ~68
+- `src/pages/workspace/WorkspacePublicBookingPage.tsx` linha ~645
+
+**O que fazer:** adicionar `role="alert"` ao elemento que exibe a mensagem de erro.
+Nenhuma mudança de lógica ou layout — só o atributo.
+
+---
+
+### 3. A-06 — `ProtectedRoute` sem tela em branco durante auth
+
+**Arquivo:** `src/components/admin/ProtectedRoute.tsx` linha ~13
+
+**Problema:** renderiza `null` enquanto verifica autenticação → flash de tela branca.
+
+**Referência de como fazer certo:** `src/components/workspace/WorkspaceProtectedRoute.tsx`
+já usa `<LeafLoader />` durante a verificação — replicar o mesmo padrão.
+
+---
+
+### 4. M-01 — `rel="noopener noreferrer"` nos links externos
+
+**Arquivos** (8 ocorrências — procurar `target="_blank"` em cada um):
+```
+src/components/admin/AdminLayout.tsx
+src/components/admin/ClientGate.tsx
+src/components/CTASection.tsx
+src/components/Footer.tsx
+src/components/PricingSection.tsx
+src/components/ResultsSection.tsx
+src/components/WhatsAppButton.tsx
+src/pages/workspace/WorkspaceBookingSettingsTab.tsx
 ```
 
-## Regras de branch/commit
-- Trabalhar em `grupo/g3-seguranca` (branch atual)
-- Push: `git push --set-upstream origin grupo/g3-seguranca` se precisar
-- Mensagem de commit em Conventional Commits (pt-BR ok no corpo)
-- Atribuição obrigatória no fim: `Co-Authored-By: Claude Sonnet 4.6 <noreply@anthropic.com>`
+**O que fazer:** garantir `rel="noopener noreferrer"` em cada `<a target="_blank">`.
 
-## Verificação antes de commitar
-1. `npx tsc --noEmit` → 0 erros
-2. `npm test -- --run` → todos os testes passando
-3. `npm run lint` → 0 erros ESLint (warnings tolerados)
+---
 
-## Itens DECIDIDOS — NÃO fazer sem pedido explícito do gestor
-- SEC-5: endurecer CSP (remove unsafe-inline) → pode quebrar Mercado Pago
-- SEC-8: rewrite de histórico git (.env exposto)
-- A-02: aplicar 24 migrations candidates → esforço grande
-- Qualquer push para `main` ou PR de merge → só o gestor faz
+### 5. M-08 — `<div onClick>` → `<button>`
+
+**Arquivos:**
+- `src/components/admin/ExamLibraryManager.tsx` linha ~160
+- `src/pages/workspace/BookingRecordsTab.tsx` linha ~144
+
+**O que fazer:** trocar `<div ... onClick={...}>` por `<button type="button" ... onClick={...}>`.
+
+---
+
+## Verificação e commit
+
+```bash
+# Antes de cada commit:
+npx tsc --noEmit   # deve ser 0 erros
+npm test -- --run  # deve passar tudo
+npm run lint       # 0 erros ESLint
+
+# Commit:
+git add <arquivos>
+git commit -m "fix(a11y): descrição concisa
+
+Co-Authored-By: Claude Sonnet 4.6 <noreply@anthropic.com>"
+
+git push
+```
+
+Trabalhar em `grupo/g3-seguranca`. Não fazer push para `main` nem abrir PR.
+
+---
+
+## NÃO fazer agora
+
+- ❌ `supabase/migration-candidates/` — esforço grande, aguardar decisão do gestor
+- ❌ SEC-5 (CSP unsafe-inline) — pode quebrar Mercado Pago
+- ❌ SEC-8 (rewrite histórico git) — aguardar decisão
+- ❌ CI/GitHub Actions — fora deste ciclo
+- ❌ Editar `src/components/ui/` — componentes shadcn gerados, não tocar
