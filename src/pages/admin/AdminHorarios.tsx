@@ -61,7 +61,9 @@ const AdminHorarios = () => {
             <div
               key={i}
               className={`flex items-center gap-4 p-4 rounded-2xl border transition-colors ${
-                day.open ? "bg-muted/40 border-border/50" : "bg-muted/20 border-border/30 opacity-70"
+                day.open
+                  ? "bg-muted/40 border-border/50"
+                  : "bg-muted/20 border-border/30 opacity-70"
               }`}
             >
               <div className="flex items-center gap-3 w-40 shrink-0">
