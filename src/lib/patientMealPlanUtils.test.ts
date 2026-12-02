@@ -17,7 +17,7 @@ describe("patientMealPlanUtils", () => {
 
     expect(
       buildMealPlanEnergyInput(
-        { birth_date: null, gender: "F" },
+        { birth_date: undefined, gender: "F" },
         { weight: 70, height: 165 },
       ),
     ).toBeUndefined();
@@ -34,6 +34,14 @@ describe("patientMealPlanUtils", () => {
         protein_g: 140,
         carbs_g: 180,
         fat_g: 50,
+        // kcal derivados dos macros: 140 g PTN x 4, 180 g CHO x 4, 50 g LIP x 9.
+        proteinKcal: 560,
+        fatKcal: 450,
+        carbsKcal: 720,
+        // Percentuais sobre o total dos macros (1730 kcal): 32% / 26% / 42%.
+        proteinPct: 32,
+        fatPct: 26,
+        carbsPct: 42,
       },
     });
 

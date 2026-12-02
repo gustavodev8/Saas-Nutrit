@@ -35,7 +35,9 @@ describe("generateMealPlanPdf", () => {
       null,
       { substitutionLayout: "columns", selectedAlternatives: { 2: [0, 1] } },
     );
-    const pages = (pdf as typeof pdf & { internal: { pages: string[][] } }).internal.pages.slice(1);
+    // A tipagem do jspdf declara `internal.pages` como `number[]`, mas em runtime
+    // cada página é um array de linhas de texto.
+    const pages = (pdf as unknown as { internal: { pages: string[][] } }).internal.pages.slice(1);
     const mealPage = pages.findIndex((page) => page.join("\n").includes("Almoço"));
     const optionPage = pages.findIndex((page) => page.join("\n").includes("Opção 2"));
     const allText = pages.flat().join("\n");

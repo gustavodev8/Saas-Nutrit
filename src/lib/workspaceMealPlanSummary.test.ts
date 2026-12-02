@@ -18,6 +18,7 @@ describe("summarizeWorkspaceMealPlan", () => {
         plan_id: 1,
         meal_name: "Almoço",
         foods: [{
+          workspace_id: "workspace-a",
           meal_id: 1,
           food_name: "Arroz",
           quantity: 100,
@@ -40,6 +41,7 @@ describe("summarizeWorkspaceMealPlan", () => {
         plan_id: 1,
         meal_name: "Lanche",
         foods: [{
+          workspace_id: "workspace-a",
           meal_id: 1,
           food_name: "Receita manual",
           quantity: 1,
@@ -62,7 +64,7 @@ describe("summarizeWorkspaceMealPlan", () => {
         workspace_id: "workspace-a",
         plan_id: 1,
         meal_name: "Almoço",
-        foods: [{ meal_id: 1, food_name: "Refeição principal", quantity: 100, unit: "g", kcal_per_100g: 100, protein_per_100g: 2, carbs_per_100g: 3, fat_per_100g: 1, calories: 500, protein: 20, carbs: 50, fat: 10 }],
+        foods: [{ workspace_id: "workspace-a", meal_id: 1, food_name: "Refeição principal", quantity: 100, unit: "g", kcal_per_100g: 100, protein_per_100g: 2, carbs_per_100g: 3, fat_per_100g: 1, calories: 500, protein: 20, carbs: 50, fat: 10 }],
         alternative_meals: [{
           meal_name: "Opção 2",
           foods: [{ meal_id: 1, food_name: "Alternativa", calories: 5000, protein: 200, carbs: 500, fat: 100 }],
@@ -86,7 +88,7 @@ describe("summarizeWorkspaceMealPlan", () => {
         workspace_id: "workspace-a",
         plan_id: 1,
         meal_name: "Jantar",
-        foods: [{ meal_id: 1, food_name: "Ovo", quantity: 100, unit: "g", kcal_per_100g: 100, protein_per_100g: 10, carbs_per_100g: 5, fat_per_100g: 5, calories: 100, protein: 10, carbs: 5, fat: 5 }],
+        foods: [{ workspace_id: "workspace-a", meal_id: 1, food_name: "Ovo", quantity: 100, unit: "g", kcal_per_100g: 100, protein_per_100g: 10, carbs_per_100g: 5, fat_per_100g: 5, calories: 100, protein: 10, carbs: 5, fat: 5 }],
       }],
     }));
     const partialTargets = summarizeWorkspaceMealPlan(basePlan({
@@ -95,7 +97,7 @@ describe("summarizeWorkspaceMealPlan", () => {
         workspace_id: "workspace-a",
         plan_id: 1,
         meal_name: "Jantar",
-        foods: [{ meal_id: 1, food_name: "Ovo", quantity: 100, unit: "g", kcal_per_100g: 100, protein_per_100g: 10, carbs_per_100g: 5, fat_per_100g: 5, calories: 100, protein: 10, carbs: 5, fat: 5 }],
+        foods: [{ workspace_id: "workspace-a", meal_id: 1, food_name: "Ovo", quantity: 100, unit: "g", kcal_per_100g: 100, protein_per_100g: 10, carbs_per_100g: 5, fat_per_100g: 5, calories: 100, protein: 10, carbs: 5, fat: 5 }],
       }],
     }));
 

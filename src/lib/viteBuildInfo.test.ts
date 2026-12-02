@@ -13,6 +13,18 @@ vi.mock("vite", () => ({ loadEnv: loadEnvMock }));
 
 const validSha = "29d711be26aeb8eae2e14dfe66cf93d8671bc91e";
 
+/**
+ * `VercelBuildEnv` exige as quatro chaves VERCEL_*, mesmo quando o build não é da
+ * Vercel — neste caso elas simplesmente ficam sem valor.
+ */
+const vercelEnv = (env: Record<string, string | undefined> = {}) => ({
+  ...env,
+  VERCEL: env.VERCEL,
+  VERCEL_ENV: env.VERCEL_ENV,
+  VERCEL_URL: env.VERCEL_URL,
+  VERCEL_GIT_COMMIT_SHA: env.VERCEL_GIT_COMMIT_SHA,
+});
+
 describe("resolveBuildInfo", () => {
   it.each([
     ["true", true],
@@ -23,14 +35,14 @@ describe("resolveBuildInfo", () => {
     expect(
       resolveBuildInfo(
         { VITE_WORKSPACE_MEASUREMENTS_ENABLED: flag },
-        {},
+        vercelEnv(),
       ).workspaceMeasurementsEnabled,
     ).toBe(expected);
   });
 
   it("uses null commitSha for a local build", () => {
     expect(
-      resolveBuildInfo({}, { GITHUB_SHA: validSha } as NodeJS.ProcessEnv),
+      resolveBuildInfo({}, vercelEnv({ GITHUB_SHA: validSha })),
     ).toEqual({
       commitSha: null,
       workspaceMeasurementsEnabled: false,
@@ -38,14 +50,14 @@ describe("resolveBuildInfo", () => {
   });
 
   it("records the system-environment access setting as a Vercel release precondition", () => {
-    expect(resolveBuildInfo({}, {}).commitSha).toBeNull();
+    expect(resolveBuildInfo({}, vercelEnv()).commitSha).toBeNull();
   });
 
   it("records a valid Vercel commit SHA", () => {
     expect(
       resolveBuildInfo(
         { VITE_WORKSPACE_MEASUREMENTS_ENABLED: "true" },
-        { VERCEL: "1", VERCEL_GIT_COMMIT_SHA: validSha },
+        vercelEnv({ VERCEL: "1", VERCEL_GIT_COMMIT_SHA: validSha }),
       ),
     ).toEqual({
       commitSha: validSha,
@@ -57,17 +69,17 @@ describe("resolveBuildInfo", () => {
     "fails closed for missing or malformed Vercel SHA: %s",
     (sha) => {
       expect(() =>
-        resolveBuildInfo({}, {
+        resolveBuildInfo({}, vercelEnv({
           VERCEL: "1",
           VERCEL_GIT_COMMIT_SHA: sha,
-        }),
+        })),
       ).toThrow("Vercel build requires a valid commit SHA.");
     },
   );
 
   it("fails closed when Vercel metadata exists without VERCEL=1", () => {
     expect(() =>
-      resolveBuildInfo({}, { VERCEL_ENV: "production" }),
+      resolveBuildInfo({}, vercelEnv({ VERCEL_ENV: "production" })),
     ).toThrow("Inconsistent Vercel build metadata.");
   });
 });
@@ -92,7 +104,7 @@ describe("createBuildInfoPlugin", () => {
       const plugin = createBuildInfoPlugin({
         mode: "test",
         envDir,
-        vercelEnv: {},
+        vercelEnv: vercelEnv(),
       });
       const hook = plugin.generateBundle;
       const handler = typeof hook === "function" ? hook : hook?.handler;
@@ -100,7 +112,7 @@ describe("createBuildInfoPlugin", () => {
 
       handler.call(
         {
-          emitFile: (asset) =>
+          emitFile: (asset: { fileName: string; source: string | Uint8Array }) =>
             emitted.push({
               fileName: asset.fileName,
               source: String(asset.source),
