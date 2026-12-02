@@ -152,12 +152,19 @@ async function printPrescription(blocks: PrescriptionBlock[], patientName: strin
     </div>
   </div>
 </div>
-<script>window.onload = () => { window.print(); }</script>
 </body>
 </html>`;
 
   const win = window.open("", "_blank");
   if (!win) { toast.error("Permita popups para gerar o receituário."); return; }
+  // SEC-5: o `<script>window.onload = ...</script>` inline foi removido —
+  // com `script-src 'unsafe-inline'` na CSP, um script inline no documento
+  // aberto por `document.write` seria bloqueado. Este listener e JS do
+  // bundle, entao nao viola a CSP.
+  win.addEventListener("load", () => {
+    win.focus();
+    win.print();
+  });
   win.document.write(html);
   win.document.close();
 }

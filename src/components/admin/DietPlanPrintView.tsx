@@ -140,8 +140,8 @@ function buildDocument(plan: MealPlan, meals: Meal[], patient: Patient | null) {
 <body>
   <div class="page">
     <div class="toolbar">
-      <button class="btn" onclick="window.close()">Fechar</button>
-      <button class="btn primary" onclick="window.print()">Imprimir / Salvar PDF</button>
+      <button class="btn" id="fd-close">Fechar</button>
+      <button class="btn primary" id="fd-print">Imprimir / Salvar PDF</button>
     </div>
 
     <div class="header">
@@ -180,6 +180,20 @@ export function DietPlanPrintView({ plan, meals, patient, onClose }: Props) {
       onClose();
       return;
     }
+    // SEC-5: os botoes da barra de ferramentas usavam `onclick="..."` inline.
+    // Em um documento `data:` o handler inline roda, mas o atributo e uma
+    // porta aberta para injecao e impede endurecer a CSP do app. O listener
+    // abaixo e JS do bundle.
+    const attach = () => {
+      popup.document
+        .getElementById("fd-close")
+        ?.addEventListener("click", () => popup.close());
+      popup.document
+        .getElementById("fd-print")
+        ?.addEventListener("click", () => popup.print());
+    };
+    if (popup.document.readyState === "complete") attach();
+    else popup.addEventListener("load", attach, { once: true });
     popup.focus();
   }, [meals, onClose, patient, plan]);
 
