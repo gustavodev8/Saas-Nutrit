@@ -87,7 +87,11 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Build
-        run: pnpm exec vite build
+        # Usa o mesmo script de producao (`tsc -b && vite build`), e nao
+        # apenas `vite build`. Assim o CI exercita exatamente o comando que
+        # a Vercel executa no deploy — inclusive o typecheck, que e o que
+        # barrou o bug de identificadores orfaos do PR #34.
+        run: pnpm run build
         env:
           # Placeholder: o bundle so precisa das variaveis presentes para
           # o `import.meta.env` ser resolvido. Nenhum segredo real entra no CI.
