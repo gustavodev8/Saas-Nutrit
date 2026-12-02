@@ -114,14 +114,19 @@ const PATIENT_FIELD_LABELS = {
   occupation: "ocupação",
 } as const;
 
-const ACTIONABLE_SEGMENTS: PatientSegmentKey[] = [
+// Lista sem anotacao explicita para que `as const` preserve a uniao
+// literal: e ela que restringe o tipo do `config` abaixo aos segmentos que
+// realmente geram um item acionavel. `inativo_60d` e `inativo_90d` sao
+// segmentos derivados, mas nao tem entrada propria no painel — o texto do
+// item usa `inactiveDays` para variar entre 30, 60 e 90.
+const ACTIONABLE_SEGMENTS = [
   "retorno_vencido",
   "sem_proximo_agendamento",
   "sem_plano_ativo",
   "exames_pendentes",
   "cadastro_incompleto",
   "inativo_30d",
-];
+] as const satisfies readonly PatientSegmentKey[];
 
 const SEGMENT_PRIORITY: Record<PatientSegmentKey, number> = {
   retorno_vencido: 10,
@@ -245,7 +250,7 @@ export function buildAdminOperationalDashboardData(
         ...config[primarySegment],
       } satisfies AdminDashboardOperationalItem;
     })
-    .filter((item): item is AdminDashboardOperationalItem => item !== null)
+    .filter((item) => item !== null)
     .sort((a, b) => {
       if (a.priority !== b.priority) return a.priority - b.priority;
       return a.patientName.localeCompare(b.patientName, "pt-BR");

@@ -210,8 +210,20 @@ export async function buildAnthropometryPayload(params: {
   return payload;
 }
 
-export const toMeasurementRecord = (payload: Record<string, unknown>) =>
-  payload as Measurement;
+/**
+ * Converte o payload montado por `buildAnthropometryPayload` no registro de
+ * medicao que o banco espera.
+ *
+ * O payload e montado campo a campo a partir do formulario, entao o tipo
+ * estatico permanece `Record<string, unknown>` durante a montagem. A
+ * conversao acontece aqui: o construtor sempre preenche `patient_id`
+ * (number) e `assessment_date` (string), e os demais campos sao todos
+ * opcionais em `Measurement`. O cast passa por `unknown` porque o
+ * compilador nao consegue provar essa garantia a partir do
+ * `Record<string, unknown>`.
+ */
+export const toMeasurementRecord = (payload: Record<string, unknown>): Measurement =>
+  payload as unknown as Measurement;
 
 export const buildLatestMeasurementSummary = (
   latest?: Measurement | null,
