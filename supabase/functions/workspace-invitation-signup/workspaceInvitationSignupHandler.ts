@@ -2,6 +2,7 @@ import {
   assertAllowedOrigin,
   buildCorsHeaders,
   enforceRateLimit,
+  resolveAllowedOrigins,
   sha256Hex,
 } from "../_shared/publicEndpoint.ts";
 import { isValidInvitationSiteUrl, normalizeEmail } from "../_shared/workspaceInvitation.ts";
@@ -28,11 +29,6 @@ function response(body: Record<string, unknown>, status: number, headers: Record
     status,
     headers: { ...headers, "Content-Type": "application/json" },
   });
-}
-
-function getCorsHeaders(siteUrl: string | null) {
-  const origin = siteUrl ? new URL(siteUrl).origin : "null";
-  return buildCorsHeaders("POST, OPTIONS", origin);
 }
 
 function isValidSiteOrigin(value: string) {
@@ -70,10 +66,13 @@ export function createWorkspaceInvitationSignupHandler({
   return async (req) => {
     const siteUrl = env("SAAS_SITE_URL")?.trim() ?? "";
     const siteUrlIsValid = isValidSiteOrigin(siteUrl);
-    const corsHeaders = getCorsHeaders(siteUrlIsValid ? siteUrl : null);
+    // SEC-C-03: `/workspace/accept` responde nos DOIS hosts Vercel (o gate
+    // filtra ROTAS, nao HOSTS) — as DUAS origens sao de primeira parte.
+    const permittedOrigins = resolveAllowedOrigins(env);
+    const corsHeaders = buildCorsHeaders(req, "POST, OPTIONS", permittedOrigins);
     if (!siteUrlIsValid) return response(GENERIC_FAILURE, 503, corsHeaders);
 
-    const originError = assertAllowedOrigin(req, corsHeaders, siteUrl);
+    const originError = assertAllowedOrigin(req, corsHeaders, permittedOrigins);
     if (originError) return originError;
     if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
     if (req.method !== "POST") return response(GENERIC_FAILURE, 405, corsHeaders);

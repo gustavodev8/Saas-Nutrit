@@ -1,12 +1,11 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { jsonResponse, requireAuthenticatedAdmin } from "../_shared/adminAuth.ts";
+import {
+  assertAllowedOrigin,
+  buildCorsHeaders,
+  handlePublicOptions,
+} from "../_shared/publicEndpoint.ts";
 import { addLegacyWorkspaceFilter } from "../_shared/workspaceGuards.ts";
-
-const corsHeaders = {
-  "Access-Control-Allow-Origin": Deno.env.get("SITE_URL") || "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
-  "Access-Control-Allow-Methods": "POST, OPTIONS",
-};
 
 const escapeHtml = (value: string) =>
   value
@@ -17,7 +16,13 @@ const escapeHtml = (value: string) =>
     .replace(/'/g, "&#039;");
 
 serve(async (req) => {
-  if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
+  const corsHeaders = buildCorsHeaders(req);
+
+  const optionsResponse = handlePublicOptions(req, corsHeaders);
+  if (optionsResponse) return optionsResponse;
+
+  const originError = assertAllowedOrigin(req, corsHeaders);
+  if (originError) return originError;
 
   try {
     const auth = await requireAuthenticatedAdmin(req, corsHeaders);

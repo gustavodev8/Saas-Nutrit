@@ -4,17 +4,15 @@ import {
   assertAllowedOrigin,
   buildCorsHeaders,
   enforceRateLimit,
+  handlePublicOptions,
   jsonResponse,
 } from "../_shared/publicEndpoint.ts";
 
-// SEC-C-03: o CORS era `*` num endpoint que CRIA assinatura (cobrança).
-// A origem correta é a do piloto SaaS (`SAAS_SITE_URL`); `SITE_URL` é o
-// site legado. Fallback para `*` só quando nenhuma das duas existir.
-const siteUrl = Deno.env.get("SAAS_SITE_URL")?.trim() || Deno.env.get("SITE_URL")?.trim() || "";
-const corsHeaders = buildCorsHeaders("POST, OPTIONS", siteUrl || undefined);
-
 serve(async (req) => {
-  if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
+  const corsHeaders = buildCorsHeaders(req);
+
+  const optionsResponse = handlePublicOptions(req, corsHeaders);
+  if (optionsResponse) return optionsResponse;
 
   try {
     const mpAccessToken = Deno.env.get("MP_ACCESS_TOKEN")?.trim();
@@ -27,7 +25,7 @@ serve(async (req) => {
     }
 
     // Rejeita requisição vinda de origem não autorizada.
-    const originError = assertAllowedOrigin(req, corsHeaders, siteUrl || undefined);
+    const originError = assertAllowedOrigin(req, corsHeaders);
     if (originError) return originError;
 
     // SEC-A-08: sem rate limit, um endpoint autenticado de cobrança pode

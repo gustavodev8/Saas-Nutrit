@@ -2,6 +2,7 @@ import {
   assertAllowedOrigin,
   buildCorsHeaders,
   enforceRateLimit,
+  resolveAllowedOrigins,
 } from "../_shared/publicEndpoint.ts";
 import {
   isUuid,
@@ -38,11 +39,6 @@ function getBearerToken(req: Request) {
   return req.headers.get("Authorization")?.match(/^Bearer\s+(\S+)$/i)?.[1] ?? null;
 }
 
-function getCorsHeaders(siteUrl: string | null) {
-  const origin = siteUrl ? new URL(siteUrl).origin : "null";
-  return buildCorsHeaders("POST, OPTIONS", origin);
-}
-
 function isValidSiteOrigin(value: string) {
   if (!isValidInvitationSiteUrl(value)) return false;
   const url = new URL(value);
@@ -59,10 +55,14 @@ export function createAccessRequestAdminHandler({
   return async (req) => {
     const siteUrl = env("SAAS_SITE_URL")?.trim() ?? "";
     const siteUrlIsValid = isValidSiteOrigin(siteUrl);
-    const corsHeaders = getCorsHeaders(siteUrlIsValid ? siteUrl : null);
+    // SEC-C-03: `/platform/invitations` e `/admin` respondem nos DOIS hosts
+    // Vercel (o gate filtra ROTAS, nao HOSTS) — as DUAS origens sao de
+    // primeira parte. Fixar apenas `SAAS_SITE_URL` devolvia 403 no host legado.
+    const permittedOrigins = resolveAllowedOrigins(env);
+    const corsHeaders = buildCorsHeaders(req, "POST, OPTIONS", permittedOrigins);
     if (!siteUrlIsValid) return response({ ok: false }, 503, corsHeaders);
 
-    const originError = assertAllowedOrigin(req, corsHeaders, siteUrl);
+    const originError = assertAllowedOrigin(req, corsHeaders, permittedOrigins);
     if (originError) return originError;
     if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
     if (req.method !== "POST") return response({ ok: false }, 405, corsHeaders);

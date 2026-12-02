@@ -12,25 +12,71 @@ import { readFile } from "node:fs/promises";
 // endpoint que cancela assinatura ou envia e-mail clinico, isso e
 // superficie de ataque desnecessaria.
 //
+// Alem disso, o bundle e servido em DOIS hosts Vercel (site legado
+// `SITE_URL` e piloto SaaS `SAAS_SITE_URL`) e o `SaaSPilotRouteGate`
+// filtra ROTAS, nao HOSTS — `/admin*` e `/workspace/*` respondem nos dois
+// hosts. Logo as DUAS origens sao de primeira parte: uma funcao que
+// fixasse uma unica origem quebraria metade do painel.
+//
 // Este teste e de CONTRATO sobre o fonte: le o arquivo da Edge Function
-// e falha se o wildcard reaparecer ou se o origin nao for derivado de
-// uma variavel de ambiente.
+// e falha se o wildcard reaparecer, se a origem nao for derivada de
+// variavel de ambiente, ou se faltar uma das duas origens.
 
-const MUTATING_FUNCTIONS = [
-  "cancel-workspace-subscription",
-  "create-workspace-subscription",
-  "send-workspace-material",
-  "send-workspace-email",
-] as const;
+/**
+ * Funcao -> arquivo que contem a logica de CORS.
+ *
+ * As funcoes de workspace implementam o CORS em um `*Handler.ts` (o
+ * `index.ts` e apenas o wrapper `serve(...)`).
+ */
+const CORS_SOURCES: Record<string, string> = {
+  "broadcast-audience-preview": "index.ts",
+  "cancel-workspace-subscription": "index.ts",
+  "check-cpf-eligible": "index.ts",
+  "check-payment-status": "index.ts",
+  "complete-booking": "index.ts",
+  "create-pix-payment": "index.ts",
+  "create-preference": "index.ts",
+  "create-workspace-booking-payment": "index.ts",
+  "create-workspace-subscription": "index.ts",
+  "patient-portal-credentials": "index.ts",
+  "process-consultation-payment": "index.ts",
+  "reschedule-booking": "index.ts",
+  "send-broadcast": "index.ts",
+  "send-material": "index.ts",
+  "send-workspace-email": "index.ts",
+  "send-workspace-material": "index.ts",
+  "workspace-access-request": "workspaceAccessRequestHandler.ts",
+  "workspace-access-request-admin": "accessRequestAdminHandler.ts",
+  "workspace-invitation": "workspaceInvitationHandler.ts",
+  "workspace-invitation-signup": "workspaceInvitationSignupHandler.ts",
+};
 
-const SITE_URL_VARS = ["SAAS_SITE_URL", "SITE_URL"];
+const SHARED_HELPER_PATH = new URL("./publicEndpoint.ts", import.meta.url);
 
-async function readFunctionSource(name: string) {
-  const url = new URL(`../${name}/index.ts`, import.meta.url);
-  return readFile(url, "utf8");
+async function readFunctionSource(functionName: string) {
+  const file = CORS_SOURCES[functionName];
+  return readFile(new URL(`../${functionName}/${file}`, import.meta.url), "utf8");
 }
 
-for (const fn of MUTATING_FUNCTIONS) {
+/**
+ * Superficie de CORS efetiva de uma funcao.
+ *
+ * Se a funcao implementa o CORS localmente, a superficie e o proprio
+ * arquivo. Se ela delega ao helper compartilhado, a superficie inclui o
+ * helper — porque e la que a origem e derivada das variaveis de ambiente.
+ */
+async function readCorsSurface(functionName: string) {
+  const source = await readFunctionSource(functionName);
+  const definesOwnCors = /function buildCorsHeaders\s*\(/.test(source);
+  if (definesOwnCors) return source;
+  if (source.includes('from "../_shared/publicEndpoint.ts"')) {
+    const shared = await readFile(SHARED_HELPER_PATH, "utf8");
+    return `${source}\n${shared}`;
+  }
+  return source;
+}
+
+for (const fn of Object.keys(CORS_SOURCES)) {
   test(`${fn}: nao usa wildcard CORS`, async () => {
     const source = await readFunctionSource(fn);
 
@@ -42,15 +88,19 @@ for (const fn of MUTATING_FUNCTIONS) {
     );
   });
 
-  test(`${fn}: deriva a origem de uma variavel de ambiente`, async () => {
-    const source = await readFunctionSource(fn);
+  test(`${fn}: deriva a origem das DUAS variaveis de ambiente`, async () => {
+    const surface = await readCorsSurface(fn);
 
-    const usesEnvOrigin = SITE_URL_VARS.some((v) =>
-      source.includes(`Deno.env.get("${v}")`),
+    assert.match(
+      surface,
+      /\bSAAS_SITE_URL\b/,
+      `${fn} precisa derivar a origem de SAAS_SITE_URL`,
     );
-    assert.ok(
-      usesEnvOrigin,
-      `${fn} precisa derivar a origem de ${SITE_URL_VARS.join(" ou ")}`,
+    assert.match(
+      surface,
+      /\bSITE_URL\b/,
+      `${fn} precisa derivar a origem de SITE_URL — o bundle responde nos ` +
+        `dois hosts (legado e piloto) e o gate filtra ROTAS, nao HOSTS`,
     );
   });
 
@@ -59,9 +109,8 @@ for (const fn of MUTATING_FUNCTIONS) {
 
     assert.match(
       source,
-      /assertAllowedOrigin|Origem n[aã]o autorizada/,
-      `${fn} precisa rejeitar requisicoes de origem nao autorizada ` +
-        `(assertAllowedOrigin ou equivalente local)`,
+      /assertAllowedOrigin\s*\(/,
+      `${fn} precisa rejeitar requisicoes de origem nao autorizada`,
     );
   });
 }

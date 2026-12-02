@@ -2,12 +2,12 @@ import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { requireAuthenticatedAdmin } from "../_shared/adminAuth.ts";
 import {
+  assertAllowedOrigin,
   buildCorsHeaders,
   handlePublicOptions,
   jsonResponse,
 } from "../_shared/publicEndpoint.ts";
 
-const corsHeaders = buildCorsHeaders();
 
 interface Payload {
   action?: string;
@@ -36,12 +36,17 @@ function validatePassword(password: string) {
 }
 
 serve(async (req) => {
+  const corsHeaders = buildCorsHeaders(req);
   const optionsResponse = handlePublicOptions(req, corsHeaders);
   if (optionsResponse) return optionsResponse;
 
   if (req.method !== "POST") {
     return jsonResponse({ error: "Metodo nao permitido." }, 405, corsHeaders);
   }
+
+  // Rejeita requisicao vinda de origem nao autorizada.
+  const originError = assertAllowedOrigin(req, corsHeaders);
+  if (originError) return originError;
 
   const admin = await requireAuthenticatedAdmin(req, corsHeaders);
   if (admin instanceof Response) return admin;

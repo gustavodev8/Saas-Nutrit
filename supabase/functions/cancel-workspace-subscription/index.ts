@@ -4,24 +4,15 @@ import {
   assertAllowedOrigin,
   buildCorsHeaders,
   enforceRateLimit,
+  handlePublicOptions,
   jsonResponse,
 } from "../_shared/publicEndpoint.ts";
 
-// SEC-C-03: o CORS era `*` num endpoint que CANCELA assinatura. Qualquer
-// site podia disparar o cancelamento a partir do navegador do titular.
-//
-// A origem correta é a do piloto SaaS (`SAAS_SITE_URL`), não a do site
-// legado (`SITE_URL`). `buildCorsHeaders` usa `SITE_URL` por padrão,
-// então passamos explicitamente o `SAAS_SITE_URL`.
-//
-// O fallback `"*"` só vale quando nenhuma das duas está configurada —
-// nesse caso o endpoint fica inacessível por browser, o que é
-// preferível a deixar o cancelamento aberto para qualquer origem.
-const siteUrl = Deno.env.get("SAAS_SITE_URL")?.trim() || Deno.env.get("SITE_URL")?.trim() || "";
-const corsHeaders = buildCorsHeaders("POST, OPTIONS", siteUrl || undefined);
-
 serve(async (req) => {
-  if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
+  const corsHeaders = buildCorsHeaders(req);
+
+  const optionsResponse = handlePublicOptions(req, corsHeaders);
+  if (optionsResponse) return optionsResponse;
 
   try {
     const supabaseUrl = Deno.env.get("SUPABASE_URL")?.trim();
@@ -33,7 +24,7 @@ serve(async (req) => {
     }
 
     // Rejeita requisição vinda de origem não autorizada.
-    const originError = assertAllowedOrigin(req, corsHeaders, siteUrl || undefined);
+    const originError = assertAllowedOrigin(req, corsHeaders);
     if (originError) return originError;
 
     // SEC-A-08: sem rate limit, um endpoint autenticado de mutação pode ser

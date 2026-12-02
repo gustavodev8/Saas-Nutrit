@@ -3,19 +3,215 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 // SEC-C-03: o CORS era `*`. `send-workspace-email` envia e-mails
 // transacionais (boas-vindas, assinatura ativa, trial expirando) e tem
-// um ramo administrativo (`admin-new-signup`) — origem restrita ao
-// piloto SaaS (`SAAS_SITE_URL`).
-const siteUrl = Deno.env.get("SAAS_SITE_URL")?.trim() || Deno.env.get("SITE_URL")?.trim() || "";
-
+// um ramo administrativo (`admin-new-signup`).
+//
+// O bundle é servido em DOIS hosts (site legado `SITE_URL` e piloto SaaS
+// `SAAS_SITE_URL`) e o `SaaSPilotRouteGate` filtra ROTAS, não HOSTS:
+// `/admin*` e `/workspace/*` respondem nos dois hosts. Logo as DUAS origens
+// são de primeira parte e `Access-Control-Allow-Origin` precisa ECOAR o
+// `Origin` da requisição — o header não aceita lista.
+//
+// Implementado localmente (sem `_shared`): esta função é implantada por
+// deploy direto e não pode depender do diretório `_shared`.
 function normalizeOrigin(value: string) {
-  return value.replace(/\/+$/, "").toLowerCase();
+  return value.trim().replace(/\/+$/, "").toLowerCase();
 }
 
-const corsHeaders = {
-  "Access-Control-Allow-Origin": siteUrl || "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
-  "Access-Control-Allow-Methods": "POST, OPTIONS",
-};
+function allowedOrigins(): string[] {
+  const origins: string[] = [];
+
+  for (const name of ["SITE_URL", "SAAS_SITE_URL"]) {
+    const raw = Deno.env.get(name)?.trim();
+    if (!raw) continue;
+    const normalized = normalizeOrigin(raw);
+    if (!/^https?:\/\//i.test(normalized)) continue;
+    if (!origins.includes(normalized)) origins.push(normalized);
+  }
+
+  return origins;
+}
+
+function buildCorsHeaders(req: Request): Record<string, string> {
+  const allowed = allowedOrigins();
+  const requestOrigin = req.headers.get("origin")?.trim();
+  const allowOrigin =
+    requestOrigin && allowed.includes(normalizeOrigin(requestOrigin))
+      ? requestOrigin
+      : (allowed[0] ?? "");
+
+  const headers: Record<string, string> = {
+    "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+    "Access-Control-Allow-Methods": "POST, OPTIONS",
+    "Vary": "Origin",
+  };
+
+  if (allowOrigin) {
+    headers["Access-Control-Allow-Origin"] = allowOrigin;
+  }
+
+  return headers;
+}
+
+function assertAllowedOrigin(
+  req: Request,
+  corsHeaders: Record<string, string>,
+): Response | null {
+  const allowed = allowedOrigins();
+  if (allowed.length === 0) return null;
+
+  const origin = req.headers.get("origin")?.trim();
+  const referer = req.headers.get("referer")?.trim();
+  const deny = () =>
+    new Response(JSON.stringify({ error: "Origem nao autorizada." }), {
+      status: 403,
+      headers: { ...corsHeaders, "Content-Type": "application/json" },
+    });
+
+  if (origin && !allowed.includes(normalizeOrigin(origin))) {
+    return deny();
+  }
+
+  if (referer) {
+    const refererOrigin = normalizeOrigin(referer);
+    const refererAllowed = allowed.some(
+      (candidate) =>
+        refererOrigin === candidate || refererOrigin.startsWith(`${candidate}/`),
+    );
+
+    if (!refererAllowed) {
+      return deny();
+    }
+  }
+
+  return null;
+}
+
+/**
+ * E-mails autorizados como administradores da plataforma.
+ *
+ * Ordem: (1) secrets `ADMIN_EMAILS`/`ADMIN_EMAIL`/`SAAS_PLATFORM_ADMIN_EMAILS`,
+ * (2) fallback para a tabela `public.admin_emails` (fonte de verdade
+ * auditável, a mesma do `_shared/adminAuth.ts`).
+ *
+ * `VITE_ADMIN_EMAIL` NÃO entra aqui: variáveis `VITE_*` são embutidas no
+ * bundle do cliente pelo Vite (públicas por design) e usá-las como
+ * autorização criava um caminho paralelo ao banco.
+ */
+function adminEmailsFromEnv(): string[] {
+  const raw = [
+    Deno.env.get("ADMIN_EMAILS"),
+    Deno.env.get("ADMIN_EMAIL"),
+    Deno.env.get("SAAS_PLATFORM_ADMIN_EMAILS"),
+  ]
+    .filter((value): value is string => Boolean(value))
+    .join(",");
+
+  return raw
+    .split(",")
+    .map((email) => email.trim().toLowerCase())
+    .filter(Boolean);
+}
+
+async function isPlatformAdmin(
+  supabaseUrl: string,
+  serviceKey: string,
+  email: string,
+): Promise<boolean> {
+  const normalized = email.trim().toLowerCase();
+  if (!normalized) return false;
+
+  if (adminEmailsFromEnv().includes(normalized)) return true;
+
+  const lookupUrl = new URL(`${supabaseUrl}/rest/v1/admin_emails`);
+  lookupUrl.searchParams.set("select", "email");
+  lookupUrl.searchParams.set("email", `eq.${normalized}`);
+  lookupUrl.searchParams.set("limit", "1");
+
+  const lookupRes = await fetch(lookupUrl.toString(), {
+    headers: { apikey: serviceKey, Authorization: `Bearer ${serviceKey}` },
+  });
+
+  if (!lookupRes.ok) return false;
+
+  const rows = await lookupRes.json().catch(() => []) as Array<{ email?: string }>;
+  return rows.some((row) => row.email?.trim().toLowerCase() === normalized);
+}
+
+/**
+ * Workspace cujo `owner` ativo é o usuário autenticado.
+ *
+ * Usado no tipo `admin-new-signup`: nome e e-mail do workspace vêm do
+ * BANCO, nunca do corpo da requisição — assim o corpo não pode ser usado
+ * para forjar um cadastro e inundar a caixa do administrador.
+ */
+async function resolveOwnerWorkspace(
+  supabaseUrl: string,
+  serviceKey: string,
+  userId: string,
+): Promise<{ id: string; name: string } | null> {
+  const memberUrl = new URL(`${supabaseUrl}/rest/v1/workspace_members`);
+  memberUrl.searchParams.set("select", "workspace_id");
+  memberUrl.searchParams.set("user_id", `eq.${userId}`);
+  memberUrl.searchParams.set("role", "eq.owner");
+  memberUrl.searchParams.set("status", "eq.active");
+  memberUrl.searchParams.set("limit", "1");
+
+  const memberRes = await fetch(memberUrl.toString(), {
+    headers: { apikey: serviceKey, Authorization: `Bearer ${serviceKey}` },
+  });
+
+  if (!memberRes.ok) return null;
+
+  const members = await memberRes.json().catch(() => []) as Array<{ workspace_id?: string }>;
+  const workspaceId = members[0]?.workspace_id?.trim();
+  if (!workspaceId) return null;
+
+  const wsUrl = new URL(`${supabaseUrl}/rest/v1/workspaces`);
+  wsUrl.searchParams.set("select", "id,name");
+  wsUrl.searchParams.set("id", `eq.${workspaceId}`);
+  wsUrl.searchParams.set("limit", "1");
+
+  const wsRes = await fetch(wsUrl.toString(), {
+    headers: { apikey: serviceKey, Authorization: `Bearer ${serviceKey}` },
+  });
+
+  if (!wsRes.ok) return null;
+
+  const workspaces = await wsRes.json().catch(() => []) as Array<{ id?: string; name?: string }>;
+  const name = workspaces[0]?.name?.trim();
+  if (!name) return null;
+
+  return { id: workspaces[0]?.id?.trim() ?? workspaceId, name };
+}
+
+/**
+ * Destinatário da notificação `admin-new-signup`.
+ *
+ * NUNCA usa `RESEND_FROM_EMAIL` como fallback: esse é o remetente
+ * (`noreply@…`), e notificar um endereço noreply significa que a
+ * notificação chega e ninguém lê. Se não houver administrador
+ * configurado, a função devolve 503 em vez de fingir sucesso.
+ */
+async function resolveNotifyRecipient(
+  supabaseUrl: string,
+  serviceKey: string,
+): Promise<string> {
+  const fromEnv = adminEmailsFromEnv()[0];
+  if (fromEnv) return fromEnv;
+
+  const lookupUrl = new URL(`${supabaseUrl}/rest/v1/admin_emails`);
+  lookupUrl.searchParams.set("select", "email");
+  lookupUrl.searchParams.set("limit", "1");
+
+  const lookupRes = await fetch(lookupUrl.toString(), {
+    headers: { apikey: serviceKey, Authorization: `Bearer ${serviceKey}` },
+  });
+
+  if (!lookupRes.ok) return "";
+
+  const rows = await lookupRes.json().catch(() => []) as Array<{ email?: string }>;
+  return rows[0]?.email?.trim().toLowerCase() ?? "";
+}
 
 function escapeHtml(str: string): string {
   return String(str)
@@ -142,6 +338,13 @@ function trialExpiringEmail(workspaceName: string, daysLeft: number): string {
 }
 
 serve(async (req) => {
+  const corsHeaders = buildCorsHeaders(req);
+  const json = (payload: Record<string, unknown>, status: number) =>
+    new Response(JSON.stringify(payload), {
+      status,
+      headers: { ...corsHeaders, "Content-Type": "application/json" },
+    });
+
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
 
   try {
@@ -151,36 +354,56 @@ serve(async (req) => {
     const fromEmail = Deno.env.get("RESEND_FROM_EMAIL")?.trim() || "Nutrit <noreply@nutrit.app>";
 
     if (!supabaseUrl || !supabaseServiceKey || !resendApiKey) {
-      return new Response(
-        JSON.stringify({ error: "Configuração incompleta (RESEND_API_KEY, SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY)." }),
-        { status: 503, headers: { ...corsHeaders, "Content-Type": "application/json" } },
+      return json(
+        { error: "Configuração incompleta (RESEND_API_KEY, SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY)." },
+        503,
       );
     }
 
     // Rejeita requisição vinda de origem não autorizada.
-    if (siteUrl) {
-      const allowed = normalizeOrigin(siteUrl);
-      const origin = req.headers.get("origin")?.trim();
-      const referer = req.headers.get("referer")?.trim();
-      const unauthorized =
-        (origin && normalizeOrigin(origin) !== allowed) ||
-        (referer &&
-          !normalizeOrigin(referer).startsWith(`${allowed}/`) &&
-          normalizeOrigin(referer) !== allowed);
+    const originError = assertAllowedOrigin(req, corsHeaders);
+    if (originError) return originError;
 
-      if (unauthorized) {
-        return new Response(
-          JSON.stringify({ error: "Origem nao autorizada." }),
-          { status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" } },
-        );
-      }
+    // ── Corpo: o `type` vem do cliente, então é validado contra a enum ──
+    // SEC-M-05: o `type` é controlado pelo corpo da requisição. Sem
+    // validação explícita, um tipo desconhecido cairia no fim da função
+    // e o gate de autorização (que depende do tipo) rodaria antes de
+    // qualquer decisão — o que permitiria alcançar ramos administrativos
+    // com uma requisição sem `type` válido.
+    const body = await req.json().catch(() => null) as {
+      type?: string;
+      email?: string;
+      workspace_name?: string;
+      days_left?: number;
+    } | null;
+
+    const ALLOWED_TYPES = [
+      "welcome",
+      "subscription-active",
+      "trial-expiring-batch",
+      "admin-new-signup",
+    ] as const;
+    type EmailType = (typeof ALLOWED_TYPES)[number];
+
+    const rawType = body?.type?.trim();
+    if (!rawType || !(ALLOWED_TYPES as readonly string[]).includes(rawType)) {
+      return json({ error: "Tipo inválido." }, 400);
     }
+    const emailType = rawType as EmailType;
 
     const authHeader = req.headers.get("authorization")?.trim() ?? "";
     const token = authHeader.replace(/^Bearer\s+/i, "").trim();
-    const isServiceCall = token && supabaseServiceKey && token === supabaseServiceKey;
+    const isServiceCall = Boolean(token && supabaseServiceKey && token === supabaseServiceKey);
+
+    // Identidade do chamador (usuário autenticado) ou null em chamada interna.
+    let callerUserId = "";
+    let callerEmail = "";
 
     if (!isServiceCall) {
+      if (!token) {
+        return json({ error: "Sessão obrigatória." }, 401);
+      }
+
       const userRes = await fetch(`${supabaseUrl}/auth/v1/user`, {
         headers: {
           apikey: supabaseServiceKey,
@@ -188,44 +411,42 @@ serve(async (req) => {
         },
       });
       if (!userRes.ok) {
-        return new Response(
-          JSON.stringify({ error: "Sessão administrativa obrigatória." }),
-          { status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" } },
-        );
+        return json({ error: "Sessão inválida. Faça login novamente." }, 401);
       }
-      const user = (await userRes.json().catch(() => null)) as { email?: string } | null;
-      const userEmail = user?.email?.trim().toLowerCase();
-      if (!userEmail) {
-        return new Response(
-          JSON.stringify({ error: "Sessão inválida." }),
-          { status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" } },
-        );
+      const user = (await userRes.json().catch(() => null)) as
+        { id?: string; email?: string } | null;
+      callerUserId = user?.id?.trim() ?? "";
+      callerEmail = user?.email?.trim().toLowerCase() ?? "";
+      if (!callerUserId || !callerEmail) {
+        return json({ error: "Sessão inválida." }, 401);
       }
+    }
+
+    // ── Autorização POR TIPO ──
+    //
+    // 1. `admin-new-signup` é disparado pelo próprio usuário recém-criado
+    //    (`WorkspaceAuthContext.tryAutoCreateWorkspace`) com o JWT DELE.
+    //    Exigir administrador aqui tornava a notificação IMPOSSÍVEL — o
+    //    fluxo está dead em produção desde que o gate de admin existe.
+    //    Autorizar qualquer usuário autenticado seria brecha de spam, então
+    //    o payload é DERIVADO DO BANCO (workspace do próprio owner) e o
+    //    envio usa chave de idempotência (dedupe no Resend).
+    // 2. Os demais tipos enviam e-mail para endereços escolhidos pelo
+    //    chamador (`body.email`) ou para uma lista inteira de trials:
+    //    ficam restritos a administrador de plataforma ou a chamada interna
+    //    com `service_role` (cron do pg_cron, webhook de pagamento).
+    if (!isServiceCall && emailType !== "admin-new-signup") {
       // SEC-C-04: `VITE_ADMIN_EMAIL` removido de propósito.
       // Variáveis `VITE_*` são embutidas no bundle do cliente pelo Vite
       // (públicas por design); usar uma delas como fonte de autorização
       // criava um caminho paralelo a `public.admin_emails` — a fonte de
-      // verdade auditável. `ADMIN_EMAILS`/`ADMIN_EMAIL` são secrets de
-      // Edge Function e continuam válidos.
-      const allowedRaw =
-        Deno.env.get("ADMIN_EMAILS") ??
-        Deno.env.get("ADMIN_EMAIL") ??
-        "";
-      const allowedEmails = allowedRaw.split(",").map((e) => e.trim().toLowerCase()).filter(Boolean);
-      if (!allowedEmails.includes(userEmail)) {
-        return new Response(
-          JSON.stringify({ error: "Acesso administrativo negado." }),
-          { status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" } },
-        );
+      // verdade auditável. `ADMIN_EMAILS`/`ADMIN_EMAIL`/
+      // `SAAS_PLATFORM_ADMIN_EMAILS` são secrets de Edge Function e
+      // continuam válidos.
+      if (!(await isPlatformAdmin(supabaseUrl, supabaseServiceKey, callerEmail))) {
+        return json({ error: "Acesso administrativo negado." }, 403);
       }
     }
-
-    const body = await req.json() as {
-      type: "welcome" | "subscription-active" | "trial-expiring-batch" | "admin-new-signup";
-      email?: string;
-      workspace_name?: string;
-      days_left?: number;
-    };
 
     async function sendEmail(to: string, subject: string, html: string, idempotencyKey?: string) {
       const headers: Record<string, string> = {
@@ -242,54 +463,44 @@ serve(async (req) => {
     }
 
     // ── Welcome email (triggered after workspace trial starts) ──
-    if (body.type === "welcome") {
-      if (!body.email || !body.workspace_name) {
-        return new Response(
-          JSON.stringify({ error: "email e workspace_name são obrigatórios." }),
-          { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } },
-        );
+    if (emailType === "welcome") {
+      const targetEmail = body?.email?.trim() ?? "";
+      const targetWorkspace = body?.workspace_name?.trim() ?? "";
+      if (!targetEmail || !targetWorkspace) {
+        return json({ error: "email e workspace_name são obrigatórios." }, 400);
       }
       const ok = await sendEmail(
-        body.email,
+        targetEmail,
         "Seu workspace Nutrit está pronto!",
-        welcomeEmail(body.workspace_name),
-        `welcome:${body.email}`,
+        welcomeEmail(targetWorkspace),
+        `welcome:${targetEmail}`,
       );
-      return new Response(JSON.stringify({ ok }), {
-        status: ok ? 200 : 502,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
+      return json({ ok }, ok ? 200 : 502);
     }
 
     // ── Subscription active email (triggered by payment-webhook on authorized) ──
-    if (body.type === "subscription-active") {
-      if (!body.email || !body.workspace_name) {
-        return new Response(
-          JSON.stringify({ error: "email e workspace_name são obrigatórios." }),
-          { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } },
-        );
+    if (emailType === "subscription-active") {
+      const targetEmail = body?.email?.trim() ?? "";
+      const targetWorkspace = body?.workspace_name?.trim() ?? "";
+      if (!targetEmail || !targetWorkspace) {
+        return json({ error: "email e workspace_name são obrigatórios." }, 400);
       }
       const ok = await sendEmail(
-        body.email,
+        targetEmail,
         "Assinatura Nutrit confirmada!",
-        subscriptionActiveEmail(body.workspace_name),
-        `sub-active:${body.email}`,
+        subscriptionActiveEmail(targetWorkspace),
+        `sub-active:${targetEmail}`,
       );
-      return new Response(JSON.stringify({ ok }), {
-        status: ok ? 200 : 502,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
+      return json({ ok }, ok ? 200 : 502);
     }
 
     // ── Trial expiring batch (called daily by pg_cron) ──
-    if (body.type === "trial-expiring-batch") {
+    if (emailType === "trial-expiring-batch") {
       const serviceClient = createClient(supabaseUrl, supabaseServiceKey);
       const { data: expiring, error } = await serviceClient.rpc("get_expiring_trials", { days_ahead: 3 });
       if (error) {
         console.error("send-workspace-email: get_expiring_trials error", error);
-        return new Response(JSON.stringify({ error: error.message }), {
-          status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" },
-        });
+        return json({ error: error.message }, 500);
       }
 
       const results: { email: string; ok: boolean }[] = [];
@@ -306,65 +517,82 @@ serve(async (req) => {
         results.push({ email: row.owner_email, ok });
       }
 
-      return new Response(JSON.stringify({ sent: results.length, results }), {
-        status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
+      return json({ sent: results.length, results }, 200);
     }
 
     // ── Admin new-signup notification ──
-    if (body.type === "admin-new-signup") {
-      if (!body.email || !body.workspace_name) {
-        return new Response(
-          JSON.stringify({ error: "email e workspace_name são obrigatórios." }),
-          { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } },
+    if (emailType === "admin-new-signup") {
+      // O payload NÃO vem do corpo: vem do workspace do próprio owner
+      // no banco. Um usuário autenticado que não é owner de nenhum
+      // workspace ativo não consegue notificar nada — o corpo da requisição
+      // não consegue forjar um "novo cadastro".
+      let signupEmail = callerEmail;
+      let signupName = "";
+
+      if (!isServiceCall) {
+        const ownerWorkspace = await resolveOwnerWorkspace(
+          supabaseUrl,
+          supabaseServiceKey,
+          callerUserId,
         );
+        if (!ownerWorkspace) {
+          return json({ error: "Nenhum workspace ativo para esta sessão." }, 403);
+        }
+        signupName = ownerWorkspace.name;
+      } else {
+        // Chamada interna (service_role): o corpo é confiável.
+        const bodyEmail = body?.email?.trim() ?? "";
+        const bodyName = body?.workspace_name?.trim() ?? "";
+        if (!bodyEmail || !bodyName) {
+          return json({ error: "email e workspace_name são obrigatórios." }, 400);
+        }
+        signupEmail = bodyEmail;
+        signupName = bodyName;
       }
-      const signupEmail = escapeHtml(body.email);
-      const signupName = escapeHtml(body.workspace_name);
+
+      const escapedEmail = escapeHtml(signupEmail);
+      const escapedName = escapeHtml(signupName);
       const html = brandEmail({
         title: "Novo cadastro no Nutrit",
-        preheader: `Novo workspace: ${body.workspace_name} (${body.email})`,
+        preheader: `Novo workspace: ${signupName} (${signupEmail})`,
         body: `
           <h1 style="margin:0 0 8px;font-size:22px;font-weight:700;color:#141e1a;">Novo cadastro 🎉</h1>
           <p style="margin:0 0 20px;font-size:14px;color:#6b7280;">Um novo nutricionista acabou de criar um workspace no Nutrit.</p>
           <div style="background:#f7faf8;border-radius:8px;padding:20px 24px;margin-bottom:24px;border:1px solid #dde6df;">
             <p style="margin:0 0 6px;font-size:13px;color:#9aada5;text-transform:uppercase;letter-spacing:0.5px;font-weight:600;">Detalhes</p>
-            <p style="margin:0 0 4px;font-size:14px;color:#1a2f26;"><strong>Clínica:</strong> ${signupName}</p>
-            <p style="margin:0;font-size:14px;color:#1a2f26;"><strong>E-mail:</strong> ${signupEmail}</p>
+            <p style="margin:0 0 4px;font-size:14px;color:#1a2f26;"><strong>Clínica:</strong> ${escapedName}</p>
+            <p style="margin:0;font-size:14px;color:#1a2f26;"><strong>E-mail:</strong> ${escapedEmail}</p>
           </div>
           <p style="margin:0;font-size:13px;color:#9aada5;">Acesse o painel admin para acompanhar este workspace.</p>
         `,
       });
       // SEC-M-17: o destinatário estava hardcoded no código de produção.
-      // Agora vem de `ADMIN_EMAILS` (o primeiro da lista), com fallback
-      // para `RESEND_FROM_EMAIL` — nenhum e-mail pessoal no fonte.
-      const notifyEmail = (Deno.env.get("ADMIN_EMAILS") ?? Deno.env.get("ADMIN_EMAIL") ?? "")
-        .split(",")
-        .map((e) => e.trim())
-        .filter(Boolean)[0]
-        ?? (Deno.env.get("RESEND_FROM_EMAIL")?.match(/<([^>]+)>/)?.[1]?.trim() ?? "");
+      // Agora vem de `ADMIN_EMAILS`/`ADMIN_EMAIL`/`SAAS_PLATFORM_ADMIN_EMAILS`
+      // (o primeiro da lista), com fallback para `public.admin_emails`.
+      // NUNCA de `RESEND_FROM_EMAIL`: esse é o remetente (`noreply@…`) e
+      // notificar um endereço noreply significa que a notificação chega e
+      // ninguém lê.
+      const notifyEmail = await resolveNotifyRecipient(supabaseUrl, supabaseServiceKey);
 
       if (!notifyEmail) {
-        return new Response(
-          JSON.stringify({ error: "Destinatário de notificação não configurado." }),
-          { status: 503, headers: { ...corsHeaders, "Content-Type": "application/json" } },
-        );
+        return json({ error: "Destinatário de notificação não configurado." }, 503);
       }
 
-      const ok = await sendEmail(notifyEmail, `Novo cadastro: ${body.workspace_name}`, html);
-      return new Response(JSON.stringify({ ok }), {
-        status: ok ? 200 : 502,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
+      // Chave de idempotência: o Resend deduplica envios com a mesma
+      // chave por 24h — uma chamada repetida pelo mesmo signup não gera
+      // e-mail duplicado na caixa do administrador.
+      const ok = await sendEmail(
+        notifyEmail,
+        `Novo cadastro: ${signupName}`,
+        html,
+        `admin-new-signup:${signupEmail}`,
+      );
+      return json({ ok }, ok ? 200 : 502);
     }
 
-    return new Response(JSON.stringify({ error: "Tipo inválido." }), {
-      status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
-    });
+    return json({ error: "Tipo inválido." }, 400);
   } catch (err) {
     console.error("send-workspace-email: unexpected error", err);
-    return new Response(JSON.stringify({ error: "Erro interno." }), {
-      status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" },
-    });
+    return json({ error: "Erro interno." }, 500);
   }
 });

@@ -9,7 +9,6 @@ import {
   jsonResponse,
 } from "../_shared/publicEndpoint.ts";
 
-const corsHeaders = buildCorsHeaders();
 
 function normalizeEmail(value: unknown) {
   if (typeof value !== "string") return "";
@@ -17,6 +16,7 @@ function normalizeEmail(value: unknown) {
 }
 
 serve(async (req) => {
+  const corsHeaders = buildCorsHeaders(req);
   const optionsResponse = handlePublicOptions(req, corsHeaders);
   if (optionsResponse) return optionsResponse;
 
