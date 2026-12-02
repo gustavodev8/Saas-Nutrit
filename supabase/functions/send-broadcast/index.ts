@@ -1,18 +1,23 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { jsonResponse, requireAuthenticatedAdmin } from "../_shared/adminAuth.ts";
+import {
+  assertAllowedOrigin,
+  buildCorsHeaders,
+  handlePublicOptions,
+} from "../_shared/publicEndpoint.ts";
 import { resolveBroadcastAudience } from "../_shared/broadcastAudience.ts";
-
-const corsHeaders = {
-  "Access-Control-Allow-Origin": Deno.env.get("SITE_URL") || "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
-  "Access-Control-Allow-Methods": "POST, OPTIONS",
-};
 
 const FROM_EMAIL = Deno.env.get("RESEND_FROM_EMAIL") || "noreply@nutrivida.com.br";
 const BRAND_NAME = "Fillipe David Nutricionista";
 
 serve(async (req) => {
-  if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
+  const corsHeaders = buildCorsHeaders(req);
+
+  const optionsResponse = handlePublicOptions(req, corsHeaders);
+  if (optionsResponse) return optionsResponse;
+
+  const originError = assertAllowedOrigin(req, corsHeaders);
+  if (originError) return originError;
   if (req.method !== "POST") return jsonResponse({ error: "Metodo nao permitido." }, 405, corsHeaders);
 
   const auth = await requireAuthenticatedAdmin(req, corsHeaders);

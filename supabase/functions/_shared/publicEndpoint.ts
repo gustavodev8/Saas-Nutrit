@@ -1,12 +1,130 @@
+/**
+ * SEC-C-03 — CORS multi-origem.
+ *
+ * O bundle e servido em DOIS hosts Vercel: o site legado (`SITE_URL`) e o
+ * piloto SaaS (`SAAS_SITE_URL`). O `SaaSPilotRouteGate` filtra ROTAS, nao
+ * HOSTS — `/admin*` e `/workspace/*` respondem nos dois hosts. Portanto as
+ * DUAS origens sao de primeira parte para TODAS as Edge Functions, e uma
+ * funcao que fixasse uma unica origem quebraria metade do painel.
+ *
+ * `Access-Control-Allow-Origin` nao aceita lista: precisa ecoar o `Origin`
+ * da requisicao. `Vary: Origin` e obrigatorio para que caches/CDNs nao
+ * entreguem a resposta de uma origem para outra.
+ *
+ * Requisicoes server-to-server (webhook do Mercado Pago, chamadas
+ * edge->edge com service_role) NAO trazem `Origin` — elas sao permitidas e
+ * recebem o primeiro origin configurado, que e irrelevante para elas.
+ */
+
+/**
+ * Variaveis de ambiente que definem as origens de primeira parte.
+ *
+ * `SAAS_SITE_URL` vem primeiro: e o endereco oficial da plataforma e, por
+ * isso, o `Access-Control-Allow-Origin` de fallback (usado quando a
+ * requisicao vem de origem nao autorizada) e sempre ele.
+ */
+export const ORIGIN_ENV_VARS = ["SAAS_SITE_URL", "SITE_URL"] as const;
+
+/**
+ * Le uma variavel de ambiente sem quebrar fora do runtime Deno.
+ *
+ * Os testes de contrato rodam em Node (`node:test`), onde `Deno` nao
+ * existe — um acesso direto a `Deno.env.get` lancaria `ReferenceError` e
+ * derrubaria a suite inteira.
+ */
+function readEnv(name: string): string | undefined {
+  const deno = (globalThis as {
+    Deno?: { env?: { get?: (key: string) => string | undefined } };
+  }).Deno;
+  const get = deno?.env?.get;
+  if (typeof get !== "function") return undefined;
+  return get.call(deno?.env, name);
+}
+
+/**
+ * Converte um valor em ORIGEM (esquema + host + porta), sem caminho.
+ *
+ * `new URL(...).origin` normaliza o host para minusculo e remove a porta
+ * padrao — e a mesma forma que o browser envia no header `Origin`.
+ * Retorna null quando o valor nao e uma URL http(s) valida.
+ */
+export function toOrigin(value: string): string | null {
+  try {
+    const url = new URL(value.trim());
+    if (url.protocol !== "http:" && url.protocol !== "https:") return null;
+    return url.origin.toLowerCase();
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Lista de origens de primeira parte lida de um acessor de ambiente.
+ *
+ * Aceita um acessor injetado porque os handlers de workspace recebem `env`
+ * por injecao de dependencia (para poderem ser testados em Node, onde
+ * `Deno.env` nao existe).
+ */
+export function resolveAllowedOrigins(
+  env: (name: string) => string | undefined = readEnv,
+): string[] {
+  const origins: string[] = [];
+
+  for (const name of ORIGIN_ENV_VARS) {
+    const origin = toOrigin(env(name) ?? "");
+    if (origin && !origins.includes(origin)) origins.push(origin);
+  }
+
+  return origins;
+}
+
+/**
+ * Lista de origens de primeira parte (SAAS_SITE_URL + SITE_URL), acrescida
+ * das origens extras informadas pelo chamador. Duplicatas sao removidas;
+ * valores invalidos ou sem esquema sao ignorados.
+ */
+export function allowedOrigins(extraOrigins: string[] = []): string[] {
+  const origins = resolveAllowedOrigins();
+
+  for (const raw of extraOrigins) {
+    const origin = toOrigin(raw);
+    if (origin && !origins.includes(origin)) origins.push(origin);
+  }
+
+  return origins;
+}
+
+/**
+ * Headers CORS para uma requisicao especifica.
+ *
+ * `Access-Control-Allow-Origin` ecoa o `Origin` da requisicao quando ele e
+ * de primeira parte; caso contrario devolve a primeira origem configurada
+ * (que NAO casa com o `Origin` pedido, bloqueando a leitura no browser).
+ */
 export function buildCorsHeaders(
+  req: Request,
   allowedMethods = "POST, OPTIONS",
-  configuredSiteUrl = Deno.env.get("SITE_URL"),
+  extraAllowedOrigins: string[] = [],
 ) {
-  return {
-    "Access-Control-Allow-Origin": configuredSiteUrl || "*",
+  const allowed = allowedOrigins(extraAllowedOrigins);
+  const requestOrigin = req.headers.get("origin")?.trim();
+  const requestOriginKey = requestOrigin ? toOrigin(requestOrigin) : null;
+  const allowOrigin =
+    requestOriginKey && allowed.includes(requestOriginKey)
+      ? requestOrigin
+      : (allowed[0] ?? "");
+
+  const headers: Record<string, string> = {
     "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
     "Access-Control-Allow-Methods": allowedMethods,
+    "Vary": "Origin",
   };
+
+  if (allowOrigin) {
+    headers["Access-Control-Allow-Origin"] = allowOrigin;
+  }
+
+  return headers;
 }
 
 export function jsonResponse(
@@ -40,27 +158,36 @@ export function assertMethod(
   return null;
 }
 
-function normalizeOrigin(value: string) {
-  return value.replace(/\/+$/, "").toLowerCase();
-}
-
+/**
+ * Rejeita requisicoes de origem nao autorizada.
+ *
+ * - `Origin` presente e fora da allowlist -> 403.
+ * - `Referer` presente e fora da allowlist -> 403.
+ * - Sem `Origin` e sem `Referer` -> permitido (server-to-server).
+ */
 export function assertAllowedOrigin(
   req: Request,
   corsHeaders: Record<string, string>,
-  configuredSiteUrl = Deno.env.get("SITE_URL")?.trim(),
+  extraAllowedOrigins: string[] = [],
 ) {
-  if (!configuredSiteUrl) return null;
+  const allowed = allowedOrigins(extraAllowedOrigins);
+  if (allowed.length === 0) return null;
 
-  const allowedOrigin = normalizeOrigin(configuredSiteUrl);
   const origin = req.headers.get("origin")?.trim();
   const referer = req.headers.get("referer")?.trim();
 
-  if (origin && normalizeOrigin(origin) !== allowedOrigin) {
-    return jsonResponse({ error: "Origem nao autorizada." }, 403, corsHeaders);
+  if (origin) {
+    const originKey = toOrigin(origin);
+    if (!originKey || !allowed.includes(originKey)) {
+      return jsonResponse({ error: "Origem nao autorizada." }, 403, corsHeaders);
+    }
   }
 
-  if (referer && !normalizeOrigin(referer).startsWith(`${allowedOrigin}/`) && normalizeOrigin(referer) !== allowedOrigin) {
-    return jsonResponse({ error: "Origem nao autorizada." }, 403, corsHeaders);
+  if (referer) {
+    const refererKey = toOrigin(referer);
+    if (!refererKey || !allowed.includes(refererKey)) {
+      return jsonResponse({ error: "Origem nao autorizada." }, 403, corsHeaders);
+    }
   }
 
   return null;
@@ -123,7 +250,7 @@ interface RateLimitInput {
 }
 
 export async function getRateLimitIdentityHash(endpoint: string, identityKey: string) {
-  const hmacSecret = Deno.env.get("SAAS_RATE_LIMIT_HMAC_SECRET")?.trim();
+  const hmacSecret = readEnv("SAAS_RATE_LIMIT_HMAC_SECRET")?.trim();
   if (!hmacSecret) throw new Error("SAAS_RATE_LIMIT_HMAC_SECRET is required");
 
   return hmacSha256Hex(hmacSecret, `${endpoint}|${identityKey.trim().toLowerCase()}`);
@@ -141,8 +268,8 @@ export async function enforceRateLimit({
   const unavailableResponse = () =>
     jsonResponse({ error: "Servico temporariamente indisponivel." }, 503, corsHeaders);
 
-  const supabaseUrl = Deno.env.get("SUPABASE_URL")?.trim();
-  const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")?.trim();
+  const supabaseUrl = readEnv("SUPABASE_URL")?.trim();
+  const serviceKey = readEnv("SUPABASE_SERVICE_ROLE_KEY")?.trim();
 
   if (!supabaseUrl || !serviceKey) return unavailableResponse();
 

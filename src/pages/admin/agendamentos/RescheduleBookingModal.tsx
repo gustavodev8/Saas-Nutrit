@@ -4,7 +4,12 @@ import { Button } from "@/components/ui/button";
 import type { Booking } from "@/lib/supabase";
 
 const formatDate = (date: string) =>
-  new Date(date + "T12:00:00").toLocaleDateString("pt-BR", { weekday: "short", day: "2-digit", month: "short", year: "numeric" });
+  new Date(date + "T12:00:00").toLocaleDateString("pt-BR", {
+    weekday: "short",
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+  });
 
 interface RescheduleBookingModalProps {
   booking: Booking | null;
@@ -49,16 +54,25 @@ export const RescheduleBookingModal = ({
             <CalendarClock className="h-4 w-4 text-primary" />
             <h2 className="font-semibold text-sm">Realocar consulta</h2>
           </div>
-          <button onClick={onClose} className="w-7 h-7 rounded hover:bg-muted flex items-center justify-center text-muted-foreground transition-colors">
+          <button
+            onClick={onClose}
+            className="w-7 h-7 rounded hover:bg-muted flex items-center justify-center text-muted-foreground transition-colors"
+          >
             <X className="h-4 w-4" />
           </button>
         </div>
 
         <div className="px-6 py-3 bg-muted/20 border-b border-border">
           <p className="text-sm font-medium text-foreground">{booking.client_name}</p>
-          <p className="text-xs text-muted-foreground mt-0.5">{booking.plan_name} · {booking.client_email}</p>
+          <p className="text-xs text-muted-foreground mt-0.5">
+            {booking.plan_name} · {booking.client_email}
+          </p>
           <p className="text-xs text-muted-foreground mt-1">
-            Atual: <span className="font-medium text-foreground">{formatDate(booking.appointment_date)} às {(booking.appointment_time || "").substring(0, 5)}</span>
+            Atual:{" "}
+            <span className="font-medium text-foreground">
+              {formatDate(booking.appointment_date)} às{" "}
+              {(booking.appointment_time || "").substring(0, 5)}
+            </span>
           </p>
         </div>
 
@@ -70,7 +84,7 @@ export const RescheduleBookingModal = ({
                 type="date"
                 value={newDate}
                 min={new Date().toISOString().split("T")[0]}
-                onChange={event => setNewDate(event.target.value)}
+                onChange={(event) => setNewDate(event.target.value)}
                 className="w-full px-3 py-2 rounded-md border border-border bg-background text-sm focus:outline-none focus:ring-1 focus:ring-primary/40"
               />
             </div>
@@ -79,7 +93,7 @@ export const RescheduleBookingModal = ({
               <input
                 type="time"
                 value={newTime}
-                onChange={event => setNewTime(event.target.value)}
+                onChange={(event) => setNewTime(event.target.value)}
                 className="w-full px-3 py-2 rounded-md border border-border bg-background text-sm focus:outline-none focus:ring-1 focus:ring-primary/40"
               />
             </div>
@@ -91,7 +105,7 @@ export const RescheduleBookingModal = ({
             </label>
             <textarea
               value={message}
-              onChange={event => setMessage(event.target.value)}
+              onChange={(event) => setMessage(event.target.value)}
               rows={3}
               placeholder="Ex: Precisamos reagendar devido a um imprevisto..."
               className="w-full px-3 py-2 rounded-md border border-border bg-background text-sm resize-none focus:outline-none focus:ring-1 focus:ring-primary/40 placeholder:text-muted-foreground/40"
@@ -104,11 +118,24 @@ export const RescheduleBookingModal = ({
         </div>
 
         <div className="flex gap-2 px-6 pb-5">
-          <Button variant="outline" className="flex-1 rounded-md" onClick={onClose} disabled={rescheduling}>
+          <Button
+            variant="outline"
+            className="flex-1 rounded-md"
+            onClick={onClose}
+            disabled={rescheduling}
+          >
             Cancelar
           </Button>
-          <Button className="flex-1 rounded-md gap-2" onClick={onSubmit} disabled={rescheduling || !newDate || !newTime}>
-            {rescheduling ? <Loader2 className="h-4 w-4 animate-spin" /> : <CalendarClock className="h-4 w-4" />}
+          <Button
+            className="flex-1 rounded-md gap-2"
+            onClick={onSubmit}
+            disabled={rescheduling || !newDate || !newTime}
+          >
+            {rescheduling ? (
+              <Loader2 className="h-4 w-4 animate-spin" />
+            ) : (
+              <CalendarClock className="h-4 w-4" />
+            )}
             Confirmar
           </Button>
         </div>

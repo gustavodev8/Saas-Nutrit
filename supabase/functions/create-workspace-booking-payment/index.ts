@@ -1,5 +1,6 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import {
+  assertAllowedOrigin,
   assertMethod,
   buildCorsHeaders,
   enforceRateLimit,
@@ -12,7 +13,6 @@ import {
   getWorkspaceBookingRateLimits,
 } from "./rateLimits.ts";
 
-const corsHeaders = buildCorsHeaders();
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 const TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$/;
@@ -64,16 +64,21 @@ function validDate(value: string): boolean {
   return !Number.isNaN(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value;
 }
 
-function responseJson(data: Record<string, unknown>, status = 200) {
-  return jsonResponse(data, status, corsHeaders);
-}
-
 serve(async (req) => {
+  const corsHeaders = buildCorsHeaders(req);
+  function responseJson(data: Record<string, unknown>, status = 200) {
+    return jsonResponse(data, status, corsHeaders);
+  }
+
   const optionsResponse = handlePublicOptions(req, corsHeaders);
   if (optionsResponse) return optionsResponse;
 
   const methodError = assertMethod(req, "POST", corsHeaders);
   if (methodError) return methodError;
+
+  // Rejeita requisicao vinda de origem nao autorizada.
+  const originError = assertAllowedOrigin(req, corsHeaders);
+  if (originError) return originError;
 
   try {
     const supabaseUrl = Deno.env.get("SUPABASE_URL")?.trim();

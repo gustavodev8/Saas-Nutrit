@@ -5,38 +5,82 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 
 // SEC-C-03: o CORS era `*` num endpoint que ENVIA e-mail com material
-// clínico. A origem correta é a do piloto SaaS (`SAAS_SITE_URL`).
-// Implementado localmente (sem `_shared`) por causa da restrição
-// autossuficiente acima — mesma regra de `assertAllowedOrigin`.
-const siteUrl = Deno.env.get("SAAS_SITE_URL")?.trim() || Deno.env.get("SITE_URL")?.trim() || "";
-
+// clínico. Implementado localmente (sem `_shared`) por causa da restrição
+// autossuficiente acima.
+//
+// O bundle é servido em DOIS hosts (site legado `SITE_URL` e piloto SaaS
+// `SAAS_SITE_URL`) e o `SaaSPilotRouteGate` filtra ROTAS, não HOSTS:
+// `/admin*` e `/workspace/*` respondem nos dois hosts. Logo as DUAS origens
+// são de primeira parte e `Access-Control-Allow-Origin` precisa ECOAR o
+// `Origin` da requisição — o header não aceita lista.
 function normalizeOrigin(value: string) {
-  return value.replace(/\/+$/, "").toLowerCase();
+  return value.trim().replace(/\/+$/, "").toLowerCase();
 }
 
-const corsHeaders = {
-  "Access-Control-Allow-Origin": siteUrl || "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
-  "Access-Control-Allow-Methods": "POST, OPTIONS",
-};
+function allowedOrigins(): string[] {
+  const origins: string[] = [];
 
-function assertAllowedOrigin(req: Request): Response | null {
-  if (!siteUrl) return null;
-
-  const allowed = normalizeOrigin(siteUrl);
-  const origin = req.headers.get("origin")?.trim();
-  const referer = req.headers.get("referer")?.trim();
-
-  if (origin && normalizeOrigin(origin) !== allowed) {
-    return json({ error: "Origem nao autorizada." }, 403);
+  for (const name of ["SITE_URL", "SAAS_SITE_URL"]) {
+    const raw = Deno.env.get(name)?.trim();
+    if (!raw) continue;
+    const normalized = normalizeOrigin(raw);
+    if (!/^https?:\/\//i.test(normalized)) continue;
+    if (!origins.includes(normalized)) origins.push(normalized);
   }
 
-  if (
-    referer &&
-    !normalizeOrigin(referer).startsWith(`${allowed}/`) &&
-    normalizeOrigin(referer) !== allowed
-  ) {
-    return json({ error: "Origem nao autorizada." }, 403);
+  return origins;
+}
+
+function buildCorsHeaders(req: Request): Record<string, string> {
+  const allowed = allowedOrigins();
+  const requestOrigin = req.headers.get("origin")?.trim();
+  const allowOrigin =
+    requestOrigin && allowed.includes(normalizeOrigin(requestOrigin))
+      ? requestOrigin
+      : (allowed[0] ?? "");
+
+  const headers: Record<string, string> = {
+    "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+    "Access-Control-Allow-Methods": "POST, OPTIONS",
+    "Vary": "Origin",
+  };
+
+  if (allowOrigin) {
+    headers["Access-Control-Allow-Origin"] = allowOrigin;
+  }
+
+  return headers;
+}
+
+function assertAllowedOrigin(
+  req: Request,
+  corsHeaders: Record<string, string>,
+): Response | null {
+  const allowed = allowedOrigins();
+  if (allowed.length === 0) return null;
+
+  const origin = req.headers.get("origin")?.trim();
+  const referer = req.headers.get("referer")?.trim();
+  const deny = () =>
+    new Response(JSON.stringify({ error: "Origem nao autorizada." }), {
+      status: 403,
+      headers: { ...corsHeaders, "Content-Type": "application/json" },
+    });
+
+  if (origin && !allowed.includes(normalizeOrigin(origin))) {
+    return deny();
+  }
+
+  if (referer) {
+    const refererOrigin = normalizeOrigin(referer);
+    const refererAllowed = allowed.some(
+      (candidate) =>
+        refererOrigin === candidate || refererOrigin.startsWith(`${candidate}/`),
+    );
+
+    if (!refererAllowed) {
+      return deny();
+    }
   }
 
   return null;
@@ -56,13 +100,6 @@ interface Payload {
   attachments?: Attachment[];
 }
 
-function json(body: Record<string, unknown>, status: number) {
-  return new Response(JSON.stringify(body), {
-    status,
-    headers: { ...corsHeaders, "Content-Type": "application/json" },
-  });
-}
-
 function escapeHtml(value: string) {
   return value
     .replace(/&/g, "&amp;").replace(/</g, "&lt;")
@@ -76,6 +113,13 @@ function isEmail(value: string) {
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 serve(async (req) => {
+  const corsHeaders = buildCorsHeaders(req);
+  const json = (body: Record<string, unknown>, status: number) =>
+    new Response(JSON.stringify(body), {
+      status,
+      headers: { ...corsHeaders, "Content-Type": "application/json" },
+    });
+
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
   if (req.method !== "POST") return json({ error: "Método não permitido." }, 405);
 
@@ -92,7 +136,7 @@ serve(async (req) => {
     }
 
     // Rejeita requisição vinda de origem não autorizada.
-    const originError = assertAllowedOrigin(req);
+    const originError = assertAllowedOrigin(req, corsHeaders);
     if (originError) return originError;
 
     // ── Autenticação: precisa de um JWT de usuário (não anon/service) ──

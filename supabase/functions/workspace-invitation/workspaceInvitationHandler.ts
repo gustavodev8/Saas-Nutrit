@@ -17,6 +17,14 @@ const CORS_HEADERS = {
   "Access-Control-Allow-Methods": "POST, OPTIONS",
 };
 
+/**
+ * Variaveis que definem as origens de primeira parte. `SAAS_SITE_URL` vem
+ * primeiro: e o endereco oficial da plataforma e, por isso, o
+ * `Access-Control-Allow-Origin` de fallback (usado quando a requisicao vem
+ * de origem nao autorizada).
+ */
+const ORIGIN_ENV_VARS = ["SAAS_SITE_URL", "SITE_URL"] as const;
+
 interface InvitationPayload {
   email?: unknown;
   workspaceName?: unknown;
@@ -79,36 +87,67 @@ function isInvitationPayload(value: unknown): value is InvitationPayload {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
-function buildCorsHeaders(siteUrl: string | null): Record<string, string> {
-  if (!siteUrl) return { ...CORS_HEADERS };
-
+/**
+ * Converte um valor em ORIGEM (esquema + host + porta), sem caminho.
+ * Retorna null quando o valor nao e uma URL http(s) valida.
+ */
+function toOrigin(value: string): string | null {
   try {
-    return {
-      ...CORS_HEADERS,
-      "Access-Control-Allow-Origin": new URL(siteUrl).origin,
-    };
+    const url = new URL(value.trim());
+    if (url.protocol !== "http:" && url.protocol !== "https:") return null;
+    return url.origin.toLowerCase();
   } catch {
-    return { ...CORS_HEADERS };
+    return null;
   }
+}
+
+/**
+ * Origens de primeira parte (host legado + piloto SaaS).
+ */
+function resolveAllowedOrigins(env: (name: string) => string | undefined): string[] {
+  const origins: string[] = [];
+
+  for (const name of ORIGIN_ENV_VARS) {
+    const origin = toOrigin(env(name) ?? "");
+    if (origin && !origins.includes(origin)) origins.push(origin);
+  }
+
+  return origins;
+}
+
+/**
+ * `Access-Control-Allow-Origin` ecoa o `Origin` da requisicao quando ele e
+ * de primeira parte; caso contrario devolve a primeira origem configurada
+ * (que NAO casa com o `Origin` pedido, bloqueando a leitura no browser).
+ */
+function buildCorsHeaders(req: Request, allowed: string[]): Record<string, string> {
+  const requestOrigin = req.headers.get("origin")?.trim();
+  const requestOriginKey = requestOrigin ? toOrigin(requestOrigin) : null;
+  const allowOrigin =
+    requestOriginKey && allowed.includes(requestOriginKey)
+      ? requestOrigin
+      : (allowed[0] ?? "");
+
+  return {
+    ...CORS_HEADERS,
+    ...(allowOrigin ? { "Access-Control-Allow-Origin": allowOrigin } : {}),
+    "Vary": "Origin",
+  };
 }
 
 function assertAllowedOrigin(
   req: Request,
   corsHeaders: Record<string, string>,
-  siteUrl: string,
+  allowed: string[],
 ): Response | null {
-  const allowedOrigin = new URL(siteUrl).origin.toLowerCase();
   const origin = req.headers.get("origin")?.trim();
   const referer = req.headers.get("referer")?.trim();
 
   for (const source of [origin, referer]) {
     if (!source) continue;
 
-    try {
-      if (new URL(source).origin.toLowerCase() !== allowedOrigin) {
-        return jsonResponse({ ok: false, code: "origin_not_allowed" }, 403, corsHeaders);
-      }
-    } catch {
+    const sourceOrigin = toOrigin(source);
+    if (!sourceOrigin || !allowed.includes(sourceOrigin)) {
       return jsonResponse({ ok: false, code: "origin_not_allowed" }, 403, corsHeaders);
     }
   }
@@ -135,14 +174,19 @@ export function createWorkspaceInvitationHandler({
   return async (req: Request): Promise<Response> => {
     const siteUrl = env("SAAS_SITE_URL")?.trim();
     const siteUrlIsValid = Boolean(siteUrl) && isValidInvitationSiteUrl(siteUrl);
-    const corsHeaders = buildCorsHeaders(siteUrlIsValid ? siteUrl : null);
+    // SEC-C-03: `/platform/invitations` e `/workspace/accept` respondem nos DOIS
+    // hosts Vercel (o gate filtra ROTAS, nao HOSTS) — as DUAS origens sao de
+    // primeira parte. `SAAS_SITE_URL` segue OBRIGATORIO: e dela que sai a
+    // URL do convite enviada por e-mail.
+    const permittedOrigins = resolveAllowedOrigins(env);
+    const corsHeaders = buildCorsHeaders(req, permittedOrigins);
 
     if (!siteUrlIsValid) {
       logStageFailure(logError, "configuration", 503, "invalid_config");
       return jsonResponse({ ok: false, code: "service_unavailable" }, 503, corsHeaders);
     }
 
-    const originError = assertAllowedOrigin(req, corsHeaders, siteUrl);
+    const originError = assertAllowedOrigin(req, corsHeaders, permittedOrigins);
     if (originError) return originError;
 
     if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
