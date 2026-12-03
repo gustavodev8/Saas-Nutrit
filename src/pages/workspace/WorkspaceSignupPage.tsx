@@ -73,10 +73,13 @@ export default function WorkspaceSignupPage() {
       });
 
       if (signUpError) {
-        if (signUpError.message.toLowerCase().includes("already registered")) {
+        const msg = signUpError.message.toLowerCase();
+        if (msg.includes("already registered")) {
           setError("Este e-mail já possui uma conta. Faça login.");
+        } else if (msg.includes("invitation") || msg.includes("invite")) {
+          setError("O cadastro está disponível apenas por convite. Entre em contato para obter acesso.");
         } else {
-          setError(signUpError.message);
+          setError("Não foi possível criar sua conta. Verifique os dados e tente novamente.");
         }
         return;
       }
