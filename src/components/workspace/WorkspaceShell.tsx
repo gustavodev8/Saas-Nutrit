@@ -1,7 +1,18 @@
 import { useState } from "react";
 import {
-  Apple, BookOpen, CalendarDays, ChevronLeft, ChevronRight, Home,
-  LayoutDashboard, LogOut, Menu, Moon, Settings, Sun, UsersRound,
+  Apple,
+  BookOpen,
+  CalendarDays,
+  ChevronLeft,
+  ChevronRight,
+  Home,
+  LayoutDashboard,
+  LogOut,
+  Menu,
+  Moon,
+  Settings,
+  Sun,
+  UsersRound,
 } from "lucide-react";
 import { useTheme } from "@/contexts/ThemeContext";
 import { Link, NavLink, Outlet } from "react-router-dom";
@@ -38,7 +49,7 @@ export default function WorkspaceShell() {
         onManage={async () => {
           try {
             const initPoint = await initiateWorkspaceSubscription(
-              `${window.location.origin}/workspace/configuracoes?subscribed=1`
+              `${window.location.origin}/workspace/configuracoes?subscribed=1`,
             );
             window.location.href = initPoint;
           } catch {
@@ -57,13 +68,19 @@ export default function WorkspaceShell() {
       days <= 3
         ? "bg-red-50 border-red-300 text-red-700"
         : days <= 7
-        ? "bg-amber-50 border-amber-300 text-amber-700"
-        : "bg-blue-50 border-blue-300 text-blue-700";
+          ? "bg-amber-50 border-amber-300 text-amber-700"
+          : "bg-blue-50 border-blue-300 text-blue-700";
     return (
       <div className={cn("flex items-center justify-center gap-2 border-b px-4 py-2 text-xs", cls)}>
         <span>
           {days > 0 ? (
-            <>Período gratuito: <strong>{days} {days === 1 ? "dia restante" : "dias restantes"}</strong>.</>
+            <>
+              Período gratuito:{" "}
+              <strong>
+                {days} {days === 1 ? "dia restante" : "dias restantes"}
+              </strong>
+              .
+            </>
           ) : (
             "Período gratuito encerrado."
           )}
@@ -78,40 +95,101 @@ export default function WorkspaceShell() {
     );
   })();
 
-  const initials = userEmail
-    ? userEmail.slice(0, 2).toUpperCase()
-    : "?";
+  const initials = userEmail ? userEmail.slice(0, 2).toUpperCase() : "?";
 
   return (
     <div className="flex h-screen flex-col overflow-hidden bg-muted dark:bg-background md:flex-row">
       <header className="flex h-14 shrink-0 items-center gap-3 border-b bg-background px-4 md:hidden">
         <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
           <SheetTrigger asChild>
-            <button type="button" aria-label="Abrir menu" className="flex h-10 w-10 items-center justify-center rounded-md text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+            <button
+              type="button"
+              aria-label="Abrir menu"
+              className="flex h-10 w-10 items-center justify-center rounded-md text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
               <Menu size={20} aria-hidden="true" />
             </button>
           </SheetTrigger>
-          <SheetContent side="left" className="flex w-[min(85vw,20rem)] flex-col gap-0 overflow-y-auto p-0 md:hidden">
+          <SheetContent
+            side="left"
+            className="flex w-[min(85vw,20rem)] flex-col gap-0 overflow-y-auto p-0 md:hidden"
+          >
             <div className="border-b px-5 py-5">
               <SheetTitle className="text-left text-base text-primary">Nutrit</SheetTitle>
               <p className="text-xs text-muted-foreground">Área clínica</p>
             </div>
             <nav className="flex flex-1 flex-col gap-1 px-3 py-4" aria-label="Navegação móvel">
-              <NavLink to="/workspace" end onClick={() => setMobileMenuOpen(false)} className={({ isActive }) => navCls(isActive, false)}><Home size={18} aria-hidden="true" />Início</NavLink>
-              <NavLink to="/workspace/patients" onClick={() => setMobileMenuOpen(false)} className={({ isActive }) => navCls(isActive, false)}><UsersRound size={18} aria-hidden="true" />Pacientes</NavLink>
-              <NavLink to="/workspace/agenda" onClick={() => setMobileMenuOpen(false)} className={({ isActive }) => navCls(isActive, false)}><CalendarDays size={18} aria-hidden="true" />Agenda</NavLink>
-              <NavLink to="/workspace/modelos" onClick={() => setMobileMenuOpen(false)} className={({ isActive }) => navCls(isActive, false)}><BookOpen size={18} aria-hidden="true" />Modelos</NavLink>
-              <NavLink to="/workspace/alimentos" onClick={() => setMobileMenuOpen(false)} className={({ isActive }) => navCls(isActive, false)}><Apple size={18} aria-hidden="true" />Alimentos</NavLink>
-              <NavLink to="/workspace/configuracoes" onClick={() => setMobileMenuOpen(false)} className={({ isActive }) => navCls(isActive, false)}><Settings size={18} aria-hidden="true" />Configurações</NavLink>
+              <NavLink
+                to="/workspace"
+                end
+                onClick={() => setMobileMenuOpen(false)}
+                className={({ isActive }) => navCls(isActive, false)}
+              >
+                <Home size={18} aria-hidden="true" />
+                Início
+              </NavLink>
+              <NavLink
+                to="/workspace/patients"
+                onClick={() => setMobileMenuOpen(false)}
+                className={({ isActive }) => navCls(isActive, false)}
+              >
+                <UsersRound size={18} aria-hidden="true" />
+                Pacientes
+              </NavLink>
+              <NavLink
+                to="/workspace/agenda"
+                onClick={() => setMobileMenuOpen(false)}
+                className={({ isActive }) => navCls(isActive, false)}
+              >
+                <CalendarDays size={18} aria-hidden="true" />
+                Agenda
+              </NavLink>
+              <NavLink
+                to="/workspace/modelos"
+                onClick={() => setMobileMenuOpen(false)}
+                className={({ isActive }) => navCls(isActive, false)}
+              >
+                <BookOpen size={18} aria-hidden="true" />
+                Modelos
+              </NavLink>
+              <NavLink
+                to="/workspace/alimentos"
+                onClick={() => setMobileMenuOpen(false)}
+                className={({ isActive }) => navCls(isActive, false)}
+              >
+                <Apple size={18} aria-hidden="true" />
+                Alimentos
+              </NavLink>
+              <NavLink
+                to="/workspace/configuracoes"
+                onClick={() => setMobileMenuOpen(false)}
+                className={({ isActive }) => navCls(isActive, false)}
+              >
+                <Settings size={18} aria-hidden="true" />
+                Configurações
+              </NavLink>
             </nav>
             <div className="space-y-1 border-t px-3 py-3">
               <p className="truncate px-2.5 py-2 text-xs text-muted-foreground">{userEmail}</p>
-              <button type="button" onClick={toggleTheme} className="flex min-h-10 w-full items-center gap-3 rounded-lg px-2.5 py-2 text-sm text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-                {theme === "dark" ? <Sun size={17} aria-hidden="true" /> : <Moon size={17} aria-hidden="true" />}
+              <button
+                type="button"
+                onClick={toggleTheme}
+                className="flex min-h-10 w-full items-center gap-3 rounded-lg px-2.5 py-2 text-sm text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                {theme === "dark" ? (
+                  <Sun size={17} aria-hidden="true" />
+                ) : (
+                  <Moon size={17} aria-hidden="true" />
+                )}
                 {theme === "dark" ? "Modo claro" : "Modo escuro"}
               </button>
-              <button type="button" onClick={() => void logout()} className="flex min-h-10 w-full items-center gap-3 rounded-lg px-2.5 py-2 text-sm text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-                <LogOut size={17} aria-hidden="true" />Sair
+              <button
+                type="button"
+                onClick={() => void logout()}
+                className="flex min-h-10 w-full items-center gap-3 rounded-lg px-2.5 py-2 text-sm text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                <LogOut size={17} aria-hidden="true" />
+                Sair
               </button>
             </div>
           </SheetContent>
@@ -145,40 +223,64 @@ export default function WorkspaceShell() {
 
         {/* Nav */}
         <nav className="flex flex-col gap-1 px-2 py-3 flex-1" aria-label="Navegação">
-          <NavLink to="/workspace" end title={collapsed ? "Início" : undefined}
-            className={({ isActive }) => navCls(isActive, collapsed)}>
+          <NavLink
+            to="/workspace"
+            end
+            title={collapsed ? "Início" : undefined}
+            className={({ isActive }) => navCls(isActive, collapsed)}
+          >
             <Home size={17} className="shrink-0" aria-hidden="true" />
             {!collapsed && <span>Início</span>}
           </NavLink>
-          <NavLink to="/workspace/patients" title={collapsed ? "Pacientes" : undefined}
-            className={({ isActive }) => navCls(isActive, collapsed)}>
+          <NavLink
+            to="/workspace/patients"
+            title={collapsed ? "Pacientes" : undefined}
+            className={({ isActive }) => navCls(isActive, collapsed)}
+          >
             <UsersRound size={17} className="shrink-0" aria-hidden="true" />
             {!collapsed && <span>Pacientes</span>}
           </NavLink>
-          <NavLink to="/workspace/agenda" title={collapsed ? "Agenda" : undefined}
-            className={({ isActive }) => navCls(isActive, collapsed)}>
+          <NavLink
+            to="/workspace/agenda"
+            title={collapsed ? "Agenda" : undefined}
+            className={({ isActive }) => navCls(isActive, collapsed)}
+          >
             <CalendarDays size={17} className="shrink-0" aria-hidden="true" />
             {!collapsed && <span>Agenda</span>}
           </NavLink>
-          <NavLink to="/workspace/modelos" title={collapsed ? "Modelos" : undefined}
-            className={({ isActive }) => navCls(isActive, collapsed)}>
+          <NavLink
+            to="/workspace/modelos"
+            title={collapsed ? "Modelos" : undefined}
+            className={({ isActive }) => navCls(isActive, collapsed)}
+          >
             <BookOpen size={17} className="shrink-0" aria-hidden="true" />
             {!collapsed && <span>Modelos</span>}
           </NavLink>
-          <NavLink to="/workspace/alimentos" title={collapsed ? "Alimentos" : undefined}
-            className={({ isActive }) => navCls(isActive, collapsed)}>
+          <NavLink
+            to="/workspace/alimentos"
+            title={collapsed ? "Alimentos" : undefined}
+            className={({ isActive }) => navCls(isActive, collapsed)}
+          >
             <Apple size={17} className="shrink-0" aria-hidden="true" />
             {!collapsed && <span>Alimentos</span>}
           </NavLink>
-          <NavLink to="/workspace/configuracoes" title={collapsed ? "Configurações" : undefined}
-            className={({ isActive }) => navCls(isActive, collapsed)}>
+          <NavLink
+            to="/workspace/configuracoes"
+            title={collapsed ? "Configurações" : undefined}
+            className={({ isActive }) => navCls(isActive, collapsed)}
+          >
             <Settings size={17} className="shrink-0" aria-hidden="true" />
             {!collapsed && <span>Configurações</span>}
           </NavLink>
         </nav>
 
         {/* User + logout */}
-        <div className={cn("border-t border-border/70 px-2 py-3 space-y-1", collapsed && "flex flex-col items-center")}>
+        <div
+          className={cn(
+            "border-t border-border/70 px-2 py-3 space-y-1",
+            collapsed && "flex flex-col items-center",
+          )}
+        >
           {!collapsed && (
             <div className="flex items-center gap-2 rounded-lg px-2.5 py-2">
               <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary text-xs font-bold">
@@ -209,9 +311,11 @@ export default function WorkspaceShell() {
               collapsed && "justify-center px-0",
             )}
           >
-            {theme === "dark"
-              ? <Sun size={16} className="shrink-0" aria-hidden="true" />
-              : <Moon size={16} className="shrink-0" aria-hidden="true" />}
+            {theme === "dark" ? (
+              <Sun size={16} className="shrink-0" aria-hidden="true" />
+            ) : (
+              <Moon size={16} className="shrink-0" aria-hidden="true" />
+            )}
             {!collapsed && <span>{theme === "dark" ? "Modo claro" : "Modo escuro"}</span>}
           </button>
           <button

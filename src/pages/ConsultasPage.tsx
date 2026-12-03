@@ -1,8 +1,15 @@
 import { useEffect } from "react";
 import { Link } from "react-router-dom";
 import {
-  MessageCircle, CheckCircle2, CalendarCheck, ClipboardList, TrendingUp,
-  Check, X, QrCode, CreditCard,
+  MessageCircle,
+  CheckCircle2,
+  CalendarCheck,
+  ClipboardList,
+  TrendingUp,
+  Check,
+  X,
+  QrCode,
+  CreditCard,
 } from "lucide-react";
 import PageLayout from "@/components/PageLayout";
 import TestimonialsSection from "@/components/TestimonialsSection";
@@ -10,7 +17,11 @@ import CTASection from "@/components/CTASection";
 import { useContent } from "@/contexts/ContentContext";
 import { useScrollAnimation } from "@/hooks/useScrollAnimation";
 import type { SiteContent } from "@/contexts/ContentContext";
-import { doesDiscountApply, formatCurrency, getDiscountPercentageForTarget } from "@/lib/discountUtils";
+import {
+  doesDiscountApply,
+  formatCurrency,
+  getDiscountPercentageForTarget,
+} from "@/lib/discountUtils";
 
 // ─── Dados estáticos ──────────────────────────────────────────────────────────
 
@@ -40,15 +51,15 @@ const STEPS = [
 // Matrix de features — índice alinhado com loja.plans
 // Colunas: [Online, Presencial, 90 Dias, Semestral, Anual]
 const PLAN_FEATURES: { label: string; included: boolean[] }[] = [
-  { label: "Cardápio 100% personalizado",   included: [true,  true,  true,  true,  true]  },
-  { label: "Avaliação de bioimpedância",     included: [false, true,  true,  true,  true]  },
-  { label: "Consulta por videochamada",      included: [true,  false, true,  true,  true]  },
-  { label: "Consulta presencial 1h",         included: [false, true,  true,  true,  true]  },
-  { label: "Acesso ao grupo VIP",            included: [true,  true,  true,  true,  true]  },
-  { label: "Treino com personal trainer",    included: [false, false, true,  true,  true]  },
-  { label: "E-books gratuitos",              included: [false, false, true,  true,  true]  },
-  { label: "Suporte de psicólogo",           included: [false, false, false, true,  true]  },
-  { label: "Plataforma de cursos gratuita",  included: [false, false, false, false, true]  },
+  { label: "Cardápio 100% personalizado", included: [true, true, true, true, true] },
+  { label: "Avaliação de bioimpedância", included: [false, true, true, true, true] },
+  { label: "Consulta por videochamada", included: [true, false, true, true, true] },
+  { label: "Consulta presencial 1h", included: [false, true, true, true, true] },
+  { label: "Acesso ao grupo VIP", included: [true, true, true, true, true] },
+  { label: "Treino com personal trainer", included: [false, false, true, true, true] },
+  { label: "E-books gratuitos", included: [false, false, true, true, true] },
+  { label: "Suporte de psicólogo", included: [false, false, false, true, true] },
+  { label: "Plataforma de cursos gratuita", included: [false, false, false, false, true] },
 ];
 
 // ─── PlanCard component ───────────────────────────────────────────────────────
@@ -80,9 +91,10 @@ const PlanCard = ({ plan, planIndex, whatsappUrl, discount }: PlanCardProps) => 
   return (
     <div
       className={`relative rounded-2xl flex flex-col transition-all duration-300 hover:-translate-y-1
-        ${isDark
-          ? "bg-[#0f2318] text-white shadow-2xl shadow-primary/20"
-          : "bg-card border border-border/70 shadow-sm hover:shadow-md"
+        ${
+          isDark
+            ? "bg-[#0f2318] text-white shadow-2xl shadow-primary/20"
+            : "bg-card border border-border/70 shadow-sm hover:shadow-md"
         }`}
     >
       {/* Badge area — altura reservada para alinhar os cards entre si */}
@@ -99,13 +111,16 @@ const PlanCard = ({ plan, planIndex, whatsappUrl, discount }: PlanCardProps) => 
 
       {/* Corpo do card */}
       <div className="px-6 pb-6 flex flex-col flex-1 gap-4">
-
         {/* Nome e descrição */}
         <div>
-          <h3 className={`font-bold text-xl leading-snug ${isDark ? "text-white" : "text-foreground"}`}>
+          <h3
+            className={`font-bold text-xl leading-snug ${isDark ? "text-white" : "text-foreground"}`}
+          >
             {plan.name}
           </h3>
-          <p className={`text-sm mt-1 leading-relaxed ${isDark ? "text-white/60" : "text-muted-foreground"}`}>
+          <p
+            className={`text-sm mt-1 leading-relaxed ${isDark ? "text-white/60" : "text-muted-foreground"}`}
+          >
             {plan.desc}
           </p>
         </div>
@@ -113,21 +128,31 @@ const PlanCard = ({ plan, planIndex, whatsappUrl, discount }: PlanCardProps) => 
         {/* Preço */}
         <div>
           {!isAvulsa && (
-            <p className={`text-xs font-bold uppercase tracking-widest mb-1 ${isDark ? "text-white/40" : "text-muted-foreground/60"}`}>
+            <p
+              className={`text-xs font-bold uppercase tracking-widest mb-1 ${isDark ? "text-white/40" : "text-muted-foreground/60"}`}
+            >
               A PARTIR DE
             </p>
           )}
-          <p className={`text-4xl font-extrabold leading-none ${isDark ? "text-white" : "text-foreground"}`}>
+          <p
+            className={`text-4xl font-extrabold leading-none ${isDark ? "text-white" : "text-foreground"}`}
+          >
             {discountedPrice}
           </p>
           {hasDiscount && (
             <div className="mt-2 flex items-center gap-2 flex-wrap">
-              <span className={`text-sm line-through ${isDark ? "text-white/45" : "text-muted-foreground"}`}>
+              <span
+                className={`text-sm line-through ${isDark ? "text-white/45" : "text-muted-foreground"}`}
+              >
                 {plan.price}
               </span>
-              <span className={`rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider ${
-                isDark ? "bg-primary/20 text-primary" : "bg-destructive text-destructive-foreground"
-              }`}>
+              <span
+                className={`rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider ${
+                  isDark
+                    ? "bg-primary/20 text-primary"
+                    : "bg-destructive text-destructive-foreground"
+                }`}
+              >
                 -{discountPercentage}%
               </span>
             </div>
@@ -141,9 +166,10 @@ const PlanCard = ({ plan, planIndex, whatsappUrl, discount }: PlanCardProps) => 
         <Link
           to={`/agendar/${planIndex}`}
           className={`w-full py-3 rounded-full text-sm font-bold text-center transition-all duration-200
-            ${isDark
-              ? "bg-primary text-primary-foreground hover:bg-primary/90"
-              : "bg-foreground text-background hover:bg-foreground/90"
+            ${
+              isDark
+                ? "bg-primary text-primary-foreground hover:bg-primary/90"
+                : "bg-foreground text-background hover:bg-foreground/90"
             }`}
         >
           Contratar agora
@@ -169,19 +195,31 @@ const PlanCard = ({ plan, planIndex, whatsappUrl, discount }: PlanCardProps) => 
             return (
               <li key={label} className="flex items-center gap-2.5">
                 {ok ? (
-                  <span className={`shrink-0 w-5 h-5 rounded-full flex items-center justify-center ${isDark ? "bg-primary/20" : "bg-primary/10"}`}>
+                  <span
+                    className={`shrink-0 w-5 h-5 rounded-full flex items-center justify-center ${isDark ? "bg-primary/20" : "bg-primary/10"}`}
+                  >
                     <Check className="w-3 h-3 text-primary" strokeWidth={3} />
                   </span>
                 ) : (
-                  <span className={`shrink-0 w-5 h-5 rounded-full flex items-center justify-center ${isDark ? "bg-white/5" : "bg-muted"}`}>
-                    <X className={`w-3 h-3 ${isDark ? "text-white/25" : "text-muted-foreground/40"}`} strokeWidth={3} />
+                  <span
+                    className={`shrink-0 w-5 h-5 rounded-full flex items-center justify-center ${isDark ? "bg-white/5" : "bg-muted"}`}
+                  >
+                    <X
+                      className={`w-3 h-3 ${isDark ? "text-white/25" : "text-muted-foreground/40"}`}
+                      strokeWidth={3}
+                    />
                   </span>
                 )}
                 <span
                   className={`text-sm leading-tight
-                    ${!ok
-                      ? isDark ? "text-white/25 line-through" : "text-muted-foreground/40 line-through"
-                      : isDark ? "text-white/80" : "text-foreground/80"
+                    ${
+                      !ok
+                        ? isDark
+                          ? "text-white/25 line-through"
+                          : "text-muted-foreground/40 line-through"
+                        : isDark
+                          ? "text-white/80"
+                          : "text-foreground/80"
                     }`}
                 >
                   {label}
@@ -216,20 +254,19 @@ const ConsultasPage = () => {
   const { content, whatsappUrl } = useContent();
   const { loja } = content;
 
-  const heroAnim   = useScrollAnimation();
-  const plansAnim  = useScrollAnimation();
-  const stepsAnim  = useScrollAnimation();
+  const heroAnim = useScrollAnimation();
+  const plansAnim = useScrollAnimation();
+  const stepsAnim = useScrollAnimation();
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: "instant" });
   }, []);
 
-  const avulsas = loja.plans.slice(0, 2);   // índices 0, 1
-  const pacotes = loja.plans.slice(2);       // índices 2, 3, 4
+  const avulsas = loja.plans.slice(0, 2); // índices 0, 1
+  const pacotes = loja.plans.slice(2); // índices 2, 3, 4
 
   return (
     <PageLayout>
-
       {/* ── Hero ─────────────────────────────────────────────────────────── */}
       <section className="bg-green-light py-16 lg:py-24">
         <div
@@ -239,18 +276,29 @@ const ConsultasPage = () => {
         >
           <p className="text-sm font-bold uppercase tracking-widest text-primary mb-3">Consultas</p>
           <h1 className="font-display text-4xl md:text-5xl font-bold text-foreground leading-tight">
-            Escolha o plano certo para{" "}
-            <span className="text-primary">transformar sua saúde</span>
+            Escolha o plano certo para <span className="text-primary">transformar sua saúde</span>
           </h1>
           <p className="mt-4 text-muted-foreground text-lg max-w-xl mx-auto">
             Do acompanhamento avulso ao protocolo anual — cada plano foi desenhado para entregar
             resultados reais com método e ciência.
           </p>
           <div className="flex flex-wrap justify-center gap-4 mt-8 text-sm text-muted-foreground">
-            <span className="flex items-center gap-1.5"><CheckCircle2 className="h-4 w-4 text-primary" />Cardápio 100% personalizado</span>
-            <span className="flex items-center gap-1.5"><CheckCircle2 className="h-4 w-4 text-primary" />Avaliação física completa</span>
-            <span className="flex items-center gap-1.5"><CheckCircle2 className="h-4 w-4 text-primary" />Online ou presencial</span>
-            <span className="flex items-center gap-1.5"><CheckCircle2 className="h-4 w-4 text-primary" />Sem dietas genéricas</span>
+            <span className="flex items-center gap-1.5">
+              <CheckCircle2 className="h-4 w-4 text-primary" />
+              Cardápio 100% personalizado
+            </span>
+            <span className="flex items-center gap-1.5">
+              <CheckCircle2 className="h-4 w-4 text-primary" />
+              Avaliação física completa
+            </span>
+            <span className="flex items-center gap-1.5">
+              <CheckCircle2 className="h-4 w-4 text-primary" />
+              Online ou presencial
+            </span>
+            <span className="flex items-center gap-1.5">
+              <CheckCircle2 className="h-4 w-4 text-primary" />
+              Sem dietas genéricas
+            </span>
           </div>
         </div>
       </section>
@@ -260,7 +308,6 @@ const ConsultasPage = () => {
         <section className="py-16 lg:py-20 bg-background border-b border-border/50">
           <div className="container mx-auto px-4 max-w-5xl">
             <div className="grid lg:grid-cols-2 gap-10 lg:gap-16 items-center">
-
               {/* Video */}
               <div className="rounded-2xl overflow-hidden bg-black shadow-lg aspect-video w-full">
                 <video
@@ -273,12 +320,16 @@ const ConsultasPage = () => {
 
               {/* Text */}
               <div className="space-y-5">
-                <p className="text-xs font-bold uppercase tracking-widest text-primary">Como funciona</p>
+                <p className="text-xs font-bold uppercase tracking-widest text-primary">
+                  Como funciona
+                </p>
                 <h2 className="font-display text-2xl md:text-3xl font-bold text-foreground leading-snug">
                   Veja como é uma consulta com Fillipe David
                 </h2>
                 <p className="text-muted-foreground leading-relaxed">
-                  Assista ao vídeo e entenda o método que já transformou mais de 7.000 vidas — do diagnóstico ao protocolo personalizado, acompanhamento real e resultados duradouros.
+                  Assista ao vídeo e entenda o método que já transformou mais de 7.000 vidas — do
+                  diagnóstico ao protocolo personalizado, acompanhamento real e resultados
+                  duradouros.
                 </p>
                 <ul className="space-y-3">
                   {[
@@ -294,7 +345,6 @@ const ConsultasPage = () => {
                   ))}
                 </ul>
               </div>
-
             </div>
           </div>
         </section>
@@ -368,7 +418,9 @@ const ConsultasPage = () => {
               ${stepsAnim.isVisible ? "opacity-100 translate-y-0" : stepsAnim.hiddenClass}`}
           >
             <div className="text-center mb-12">
-              <p className="text-sm font-bold uppercase tracking-widest text-primary mb-2">Metodologia</p>
+              <p className="text-sm font-bold uppercase tracking-widest text-primary mb-2">
+                Metodologia
+              </p>
               <h2 className="font-display text-3xl md:text-4xl font-bold text-foreground">
                 Como funciona o acompanhamento
               </h2>
@@ -402,7 +454,6 @@ const ConsultasPage = () => {
 
       {/* ── CTA ─────────────────────────────────────────────────────────── */}
       <CTASection />
-
     </PageLayout>
   );
 };

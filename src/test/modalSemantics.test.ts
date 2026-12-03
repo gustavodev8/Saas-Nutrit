@@ -94,9 +94,7 @@ describe("C-01 — semantica de dialogo nos modais", () => {
         expect(source, `${modal} nao declara aria-modal`).toContain('aria-modal="true"');
       }
 
-      expect(source, `${modal} ainda tem container solto de modal`).not.toMatch(
-        /fixed inset-0/,
-      );
+      expect(source, `${modal} ainda tem container solto de modal`).not.toMatch(/fixed inset-0/);
     }
   });
 });

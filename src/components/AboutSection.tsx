@@ -60,7 +60,9 @@ const AboutSection = () => {
                 >
                   {/* Accent bar */}
                   <div className="absolute top-0 left-0 right-0 h-[3px] bg-gradient-to-r from-primary/60 via-primary/30 to-transparent rounded-t-2xl" />
-                  <p className="text-3xl font-bold text-primary tracking-tight leading-none">{value}</p>
+                  <p className="text-3xl font-bold text-primary tracking-tight leading-none">
+                    {value}
+                  </p>
                   <p className="text-xs text-muted-foreground mt-2 leading-snug">{label}</p>
                 </div>
               ))}

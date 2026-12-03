@@ -57,7 +57,9 @@ export default function WorkspaceSignupPage() {
     setLoading(true);
     try {
       // Store clinic name so the callback can create the workspace
-      try { sessionStorage.setItem(WORKSPACE_NAME_KEY, clinicName.trim()); } catch {
+      try {
+        sessionStorage.setItem(WORKSPACE_NAME_KEY, clinicName.trim());
+      } catch {
         // Signup metadata still carries the workspace name when storage is unavailable.
       }
 
@@ -105,8 +107,8 @@ export default function WorkspaceSignupPage() {
               <Mail size={23} aria-hidden="true" />
             </span>
             <p className="text-sm leading-6 text-muted-foreground dark:text-zinc-300">
-              Enviamos um link de confirmação para <strong>{email}</strong>.
-              Clique no link para ativar sua conta e acessar o workspace.
+              Enviamos um link de confirmação para <strong>{email}</strong>. Clique no link para
+              ativar sua conta e acessar o workspace.
             </p>
             <p className="mt-6 text-sm text-muted-foreground dark:text-zinc-300">
               Já confirmou?{" "}
@@ -121,7 +123,22 @@ export default function WorkspaceSignupPage() {
           </div>
         </WorkspaceAuthLayout>
       ) : (
-        <WorkspaceAuthLayout title="Criar workspace" eyebrow="30 dias grátis · R$79,90/mês" description="Crie seu workspace. O período gratuito começa após a confirmação do e-mail." footer={<>Já tem uma conta? <Link className="font-semibold text-primary underline-offset-4 hover:underline focus-visible:rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" to="/workspace/login">Entrar</Link></>}>
+        <WorkspaceAuthLayout
+          title="Criar workspace"
+          eyebrow="30 dias grátis · R$79,90/mês"
+          description="Crie seu workspace. O período gratuito começa após a confirmação do e-mail."
+          footer={
+            <>
+              Já tem uma conta?{" "}
+              <Link
+                className="font-semibold text-primary underline-offset-4 hover:underline focus-visible:rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                to="/workspace/login"
+              >
+                Entrar
+              </Link>
+            </>
+          }
+        >
           <form
             ref={formRegionRef}
             tabIndex={-1}
@@ -132,7 +149,10 @@ export default function WorkspaceSignupPage() {
             <div className="space-y-2">
               <Label htmlFor="clinic-name">Nome da clínica ou consultório</Label>
               <div className="relative">
-                <Building2 className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
+                <Building2
+                  className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
+                  aria-hidden="true"
+                />
                 <Input
                   id="clinic-name"
                   className="h-11 pl-10"
@@ -148,7 +168,10 @@ export default function WorkspaceSignupPage() {
             <div className="space-y-2">
               <Label htmlFor="signup-email">E-mail profissional</Label>
               <div className="relative">
-                <Mail className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
+                <Mail
+                  className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
+                  aria-hidden="true"
+                />
                 <Input
                   id="signup-email"
                   className="h-11 pl-10"
@@ -164,7 +187,10 @@ export default function WorkspaceSignupPage() {
             <div className="space-y-2">
               <Label htmlFor="signup-password">Senha</Label>
               <div className="relative">
-                <KeyRound className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
+                <KeyRound
+                  className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
+                  aria-hidden="true"
+                />
                 <Input
                   id="signup-password"
                   className="h-11 pl-10"
@@ -181,7 +207,10 @@ export default function WorkspaceSignupPage() {
             <div className="space-y-2">
               <Label htmlFor="signup-confirm">Confirmar senha</Label>
               <div className="relative">
-                <KeyRound className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
+                <KeyRound
+                  className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
+                  aria-hidden="true"
+                />
                 <Input
                   id="signup-confirm"
                   className="h-11 pl-10"
@@ -194,21 +223,24 @@ export default function WorkspaceSignupPage() {
               </div>
             </div>
 
-            {error && <p role="alert" className="rounded-md border border-destructive/30 bg-destructive/5 px-3 py-3 text-sm text-destructive dark:border-red-400/40 dark:bg-red-400/10 dark:text-red-200">{error}</p>}
+            {error && (
+              <p
+                role="alert"
+                className="rounded-md border border-destructive/30 bg-destructive/5 px-3 py-3 text-sm text-destructive dark:border-red-400/40 dark:bg-red-400/10 dark:text-red-200"
+              >
+                {error}
+              </p>
+            )}
 
-            <Button
-              type="submit"
-              className="h-11 w-full"
-              disabled={loading}
-            >
+            <Button type="submit" className="h-11 w-full" disabled={loading}>
               {loading && <Loader2 className="motion-safe:animate-spin" aria-hidden="true" />}
               Criar conta grátis
             </Button>
           </form>
 
           <p className="mt-5 border-t border-border/70 pt-4 text-center text-xs leading-5 text-muted-foreground dark:text-zinc-300">
-            Ao criar sua conta você concorda com os nossos termos de uso.
-            O período gratuito de 30 dias começa após a confirmação do e-mail.
+            Ao criar sua conta você concorda com os nossos termos de uso. O período gratuito de 30
+            dias começa após a confirmação do e-mail.
           </p>
         </WorkspaceAuthLayout>
       )}

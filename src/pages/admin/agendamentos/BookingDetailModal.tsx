@@ -313,8 +313,8 @@ export const BookingDetailModal = ({
                   {first.plan_name} de {patientName} saem da agenda e do painel de agendamentos.
                 </span>
                 <span className="block mt-2">
-                  Esta ação é permanente e não pode ser desfeita. Se o agendamento estiver vinculado a
-                  um prontuário, a exclusão é bloqueada e o histórico clínico é preservado.
+                  Esta ação é permanente e não pode ser desfeita. Se o agendamento estiver vinculado
+                  a um prontuário, a exclusão é bloqueada e o histórico clínico é preservado.
                 </span>
               </AlertDialogDescription>
             </AlertDialogHeader>
@@ -331,11 +331,7 @@ export const BookingDetailModal = ({
                 aria-label={`Sim, excluir o agendamento de ${patientName}`}
                 className="rounded-xl flex-1 bg-destructive hover:bg-destructive/90 text-destructive-foreground"
               >
-                {deletingGroup ? (
-                  <Loader2 className="h-4 w-4 animate-spin" />
-                ) : (
-                  "Sim, excluir"
-                )}
+                {deletingGroup ? <Loader2 className="h-4 w-4 animate-spin" /> : "Sim, excluir"}
               </AlertDialogAction>
             </AlertDialogFooter>
           </AlertDialogContent>

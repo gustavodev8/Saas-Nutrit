@@ -92,9 +92,7 @@ const TestimonialsSection = () => {
                     key={i}
                     onClick={() => setCurrent(i)}
                     className={`rounded-full transition-all duration-300 ${
-                      i === current
-                        ? "w-5 h-2 bg-primary"
-                        : "w-2 h-2 bg-border hover:bg-primary/40"
+                      i === current ? "w-5 h-2 bg-primary" : "w-2 h-2 bg-border hover:bg-primary/40"
                     }`}
                     aria-label={`Ir para depoimento ${i + 1}`}
                   />
