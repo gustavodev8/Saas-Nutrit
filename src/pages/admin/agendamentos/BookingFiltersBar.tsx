@@ -1,4 +1,5 @@
 import { Search, SlidersHorizontal, X } from "lucide-react";
+import { Label } from "@/components/ui/label";
 import type { Booking } from "@/lib/supabase";
 import { BOOKING_TABS, type FilterTab } from "./bookingStatusUtils";
 import type { BookingFiltersState } from "./useBookingFilters";
@@ -23,14 +24,19 @@ export const BookingFiltersBar = ({
           <div className="relative flex-1 max-w-xs">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground/50" />
             <input
+              id="booking-filters-search"
               value={filters.search}
               onChange={event => filters.setSearch(event.target.value)}
               placeholder="Buscar paciente, plano, email..."
+              aria-label="Buscar paciente, plano ou email"
               className="w-full pl-9 pr-3 py-2 rounded-lg border border-border bg-background text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 placeholder:text-muted-foreground/40"
             />
           </div>
           <button
+            type="button"
             onClick={() => filters.setShowFilters(previous => !previous)}
+            aria-expanded={filters.showFilters}
+            aria-controls="booking-filters-panel"
             className={`flex items-center gap-2 px-3 py-2 rounded-lg border text-sm transition-all ${
               filters.showFilters || filters.activeFilterCount > 0
                 ? "border-primary/50 bg-primary/5 text-primary"
@@ -48,14 +54,24 @@ export const BookingFiltersBar = ({
         </div>
 
         {filters.showFilters && (
-          <div className="rounded-xl border border-border bg-muted/20 p-4 space-y-4">
+          <div
+            id="booking-filters-panel"
+            className="rounded-xl border border-border bg-muted/20 p-4 space-y-4"
+          >
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <div className="space-y-1.5">
-                <label className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/50">Modalidade</label>
-                <div className="flex gap-1.5">
+                <span
+                  id="booking-filters-modality"
+                  className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/50"
+                >
+                  Modalidade
+                </span>
+                <div className="flex gap-1.5" role="group" aria-labelledby="booking-filters-modality">
                   {(["all", "online", "presencial"] as const).map(type => (
                     <button
                       key={type}
+                      type="button"
+                      aria-pressed={filters.filterType === type}
                       onClick={() => filters.setFilterType(type)}
                       className={`flex-1 px-2 py-1.5 rounded-md border text-xs font-medium transition-all ${
                         filters.filterType === type
@@ -70,8 +86,14 @@ export const BookingFiltersBar = ({
               </div>
 
               <div className="space-y-1.5">
-                <label className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/50">Data de</label>
+                <Label
+                  htmlFor="booking-filters-date-from"
+                  className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/50 leading-normal"
+                >
+                  Data de
+                </Label>
                 <input
+                  id="booking-filters-date-from"
                   type="date"
                   value={filters.filterDateFrom}
                   onChange={event => filters.setFilterDateFrom(event.target.value)}
@@ -80,8 +102,14 @@ export const BookingFiltersBar = ({
               </div>
 
               <div className="space-y-1.5">
-                <label className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/50">Data até</label>
+                <Label
+                  htmlFor="booking-filters-date-to"
+                  className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/50 leading-normal"
+                >
+                  Data até
+                </Label>
                 <input
+                  id="booking-filters-date-to"
                   type="date"
                   value={filters.filterDateTo}
                   onChange={event => filters.setFilterDateTo(event.target.value)}
@@ -91,8 +119,14 @@ export const BookingFiltersBar = ({
             </div>
 
             <div className="space-y-1.5">
-              <label className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/50">Plano</label>
+              <Label
+                htmlFor="booking-filters-plan"
+                className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/50 leading-normal"
+              >
+                Plano
+              </Label>
               <select
+                id="booking-filters-plan"
                 value={filters.filterPlan}
                 onChange={event => filters.setFilterPlan(event.target.value)}
                 className="w-full h-8 px-3 rounded-md border border-border bg-background text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary/20"
@@ -109,6 +143,7 @@ export const BookingFiltersBar = ({
             {filters.activeFilterCount > 0 && (
               <div className="flex justify-end">
                 <button
+                  type="button"
                   onClick={filters.clearAdvancedFilters}
                   className="text-xs text-muted-foreground hover:text-red-500 transition-colors flex items-center gap-1"
                 >
