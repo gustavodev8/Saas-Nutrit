@@ -12,6 +12,7 @@ import {
   CONSULTATION_STATUS_META,
   type ConsultationStatus,
 } from "@/lib/workspaceConsultations";
+import { fetchWorkspaceInfo } from "@/lib/workspaceSettings";
 import { cn } from "@/lib/utils";
 
 interface RecentPatient { id: number; name: string; created_at: string }
@@ -26,6 +27,7 @@ interface DashboardData {
     id: number; patient_id: number; patient_name: string;
     consulted_at: string; type: string; status: ConsultationStatus; duration_min: number | null;
   }>;
+  displayName: string | null;
 }
 
 async function fetchDashboardData(workspaceId: string): Promise<DashboardData> {
@@ -38,7 +40,7 @@ async function fetchDashboardData(workspaceId: string): Promise<DashboardData> {
   firstOfMonth.setHours(0, 0, 0, 0);
   const monthStart = firstOfMonth.toISOString();
 
-  const [countRes, monthRes, recentRes, measuredRes, consultMonth, recentConsult] = await Promise.all([
+  const [countRes, monthRes, recentRes, measuredRes, consultMonth, recentConsult, wsInfo] = await Promise.all([
     workspaceSupabase
       .from("patients").select("id", { count: "exact", head: true }).eq("workspace_id", workspaceId),
     workspaceSupabase
@@ -52,6 +54,7 @@ async function fetchDashboardData(workspaceId: string): Promise<DashboardData> {
       .eq("workspace_id", workspaceId).gte("assessment_date", ago30),
     fetchConsultationCountThisMonth(workspaceId).catch(() => 0),
     fetchRecentConsultations(workspaceId, 5).catch(() => []),
+    fetchWorkspaceInfo(workspaceId).catch(() => null),
   ]);
 
   const measuredPatientIds = new Set(
@@ -65,6 +68,7 @@ async function fetchDashboardData(workspaceId: string): Promise<DashboardData> {
     recentPatients:              (recentRes.data  ?? []) as RecentPatient[],
     consultationsThisMonth:      consultMonth,
     recentConsultations:         recentConsult,
+    displayName:                 wsInfo?.display_name ?? null,
   };
 }
 
@@ -125,7 +129,10 @@ export function WorkspaceDashboardPage() {
       .slice(0, 6);
   }, [data]);
 
-  const firstName = userEmail?.split("@")[0] ?? "Nutricionista";
+  const firstName =
+    data?.displayName?.trim().split(" ")[0] ||
+    userEmail?.split("@")[0] ||
+    "Nutricionista";
 
   if (loading) {
     return (

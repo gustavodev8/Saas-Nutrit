@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
-import { Loader2 } from "lucide-react";
+import { Loader2, Mail } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -36,7 +36,7 @@ export default function WorkspaceForgotPasswordPage() {
           <form className="space-y-4" onSubmit={send}>
             <div className="space-y-2">
               <Label htmlFor="recovery-email">E-mail profissional</Label>
-              <Input id="recovery-email" className="h-11" type="email" autoComplete="email" required value={email} onChange={(event) => setEmail(event.target.value)} />
+              <div className="relative"><Mail className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" /><Input id="recovery-email" className="h-11 pl-10" type="email" autoComplete="email" required value={email} onChange={(event) => setEmail(event.target.value)} /></div>
             </div>
             <Button type="submit" className="h-11 w-full" disabled={status === "sending"}>
               {status === "sending" && <Loader2 className="motion-safe:animate-spin" aria-hidden="true" />}Enviar link de recuperação
