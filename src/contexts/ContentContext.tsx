@@ -4,6 +4,7 @@ import {
   useState,
   useEffect,
   useCallback,
+  useMemo,
   type ReactNode,
 } from "react";
 import { fetchContent, saveContent, type StoredContent } from "@/lib/supabase";
@@ -595,8 +596,15 @@ export function ContentProvider({ children }: { children: ReactNode }) {
     [content.identity.whatsappNumber]
   );
 
+  // Sem memoizacao, cada render do ContentProvider criava um objeto de
+  // contexto novo e re-renderizava todos os consumidores do site.
+  const value = useMemo<ContentContextValue>(
+    () => ({ content, loading, saveStatus, updateContent, resetContent, whatsappUrl }),
+    [content, loading, saveStatus, updateContent, resetContent, whatsappUrl],
+  );
+
   return (
-    <ContentContext.Provider value={{ content, loading, saveStatus, updateContent, resetContent, whatsappUrl }}>
+    <ContentContext.Provider value={value}>
       {children}
     </ContentContext.Provider>
   );
