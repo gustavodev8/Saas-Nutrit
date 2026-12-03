@@ -247,7 +247,7 @@ function PerfilTab({ workspaceId, isOwner }: { workspaceId: string; isOwner: boo
       {error && <p className="text-sm text-destructive">{error}</p>}
       {isOwner && (
         <div className="flex items-center gap-3">
-          <Button type="submit" size="sm" className="bg-[#166b50] hover:bg-[#145e45] text-white" disabled={saving}>
+          <Button type="submit" size="sm" disabled={saving}>
             {saving ? <><Loader2 size={14} className="animate-spin" />Salvando…</> : "Salvar perfil"}
           </Button>
           {saved && <span className="flex items-center gap-1 text-sm text-green-600"><Check size={14} />Salvo</span>}
@@ -418,7 +418,7 @@ function PortalTab({ workspaceId, isOwner }: { workspaceId: string; isOwner: boo
       {error && <p className="text-sm text-destructive">{error}</p>}
       {isOwner && (
         <div className="flex items-center gap-3">
-          <Button type="submit" size="sm" className="bg-[#166b50] hover:bg-[#145e45] text-white" disabled={saving}>
+          <Button type="submit" size="sm" disabled={saving}>
             {saving ? <><Loader2 size={14} className="animate-spin" />Salvando…</> : "Salvar portal"}
           </Button>
           {saved && <span className="flex items-center gap-1 text-sm text-green-600"><Check size={14} />Salvo</span>}
@@ -497,7 +497,6 @@ function ClinicaTab({ workspaceId, isOwner }: { workspaceId: string; isOwner: bo
           <Button
             type="submit"
             size="sm"
-            className="bg-[#166b50] hover:bg-[#145e45] text-white"
             disabled={saving || name.trim() === (info?.name ?? "") || !name.trim()}
           >
             {saving ? <><Loader2 size={14} className="animate-spin" />Salvando…</> : "Salvar"}
@@ -745,7 +744,6 @@ function PlanoTab({ subscription, isOwner }: { subscription: WorkspaceSubscripti
 
       {isOwner && !isActive && (
         <Button
-          className="bg-[#166b50] hover:bg-[#145e45] text-white"
           onClick={handleSubscribe}
           disabled={loading}
         >
