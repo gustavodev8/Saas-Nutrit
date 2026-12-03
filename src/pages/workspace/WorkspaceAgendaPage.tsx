@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
-import { ArrowRight, CalendarCheck, CalendarDays, Users } from "lucide-react";
+import { Link, useSearchParams } from "react-router-dom";
+import { ArrowDown, ArrowUp, ArrowRight, CalendarCheck, CalendarDays, Users } from "lucide-react";
 import { LeafLoader } from "@/components/workspace/LeafLoader";
 import { WorkspaceReservationsPanel } from "@/components/workspace/WorkspaceReservationsPanel";
 import { useWorkspaceAuth } from "@/contexts/WorkspaceAuthContext";
@@ -36,12 +36,22 @@ export default function WorkspaceAgendaPage() {
   const { membership } = useWorkspaceAuth();
   const workspaceId = membership?.workspaceId ?? null;
 
-  const [view, setView] = useState<AgendaView>("reservas");
+  const [searchParams, setSearchParams] = useSearchParams();
+  const viewParam = searchParams.get("tab");
+  const [view, setView] = useState<AgendaView>(
+    viewParam === "consultas" ? "consultas" : "reservas",
+  );
+
+  const handleSetView = (v: AgendaView) => {
+    setView(v);
+    setSearchParams({ tab: v }, { replace: true });
+  };
 
   const [rows, setRows] = useState<Row[]>([]);
   const [loading, setLoading] = useState(true);
   const [migPending, setMigPending] = useState(false);
   const [filter, setFilter] = useState<ConsultationStatus | "todas">("todas");
+  const [sortAsc, setSortAsc] = useState(false);
 
   useEffect(() => {
     if (!workspaceId) return;
@@ -53,7 +63,12 @@ export default function WorkspaceAgendaPage() {
       .finally(() => setLoading(false));
   }, [workspaceId]);
 
-  const filtered = filter === "todas" ? rows : rows.filter((r) => r.status === filter);
+  const filtered = (filter === "todas" ? rows : rows.filter((r) => r.status === filter))
+    .slice()
+    .sort((a, b) => {
+      const diff = a.consulted_at.localeCompare(b.consulted_at);
+      return sortAsc ? diff : -diff;
+    });
 
   return (
     <div className="mx-auto w-full max-w-7xl space-y-6 px-4 py-6 sm:px-6 lg:px-8">
@@ -92,7 +107,7 @@ export default function WorkspaceAgendaPage() {
             id={`agenda-tab-${key}`}
             aria-controls="agenda-tabpanel"
             aria-selected={view === key}
-            onClick={() => setView(key)}
+            onClick={() => handleSetView(key)}
             className={cn(
               "inline-flex min-h-9 items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
               view === key
@@ -158,6 +173,20 @@ export default function WorkspaceAgendaPage() {
                     )}
                   </button>
                 ))}
+                <button
+                  type="button"
+                  onClick={() => setSortAsc((v) => !v)}
+                  aria-label="Ordenar por data"
+                  title={sortAsc ? "Ordem crescente" : "Ordem decrescente"}
+                  className="ml-auto min-h-9 rounded-md border border-border bg-card px-3 py-2 text-xs font-semibold text-muted-foreground transition-colors hover:border-primary/40 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring flex items-center gap-1"
+                >
+                  {sortAsc ? (
+                    <ArrowUp size={13} aria-hidden="true" />
+                  ) : (
+                    <ArrowDown size={13} aria-hidden="true" />
+                  )}
+                  Data
+                </button>
               </div>
             )}
 

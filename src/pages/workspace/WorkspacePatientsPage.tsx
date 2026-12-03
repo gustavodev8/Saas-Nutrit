@@ -591,9 +591,19 @@ export default function WorkspacePatientsPage() {
               )}
             </div>
             <div className="p-5 space-y-3">
+              <p className="text-xs text-muted-foreground">
+                Campos marcados com{" "}
+                <span aria-hidden="true" className="text-destructive">
+                  *
+                </span>{" "}
+                são obrigatórios
+              </p>
               <div className="space-y-1.5">
                 <Label htmlFor="patient-name" className="text-xs">
-                  Nome *
+                  Nome{" "}
+                  <span aria-hidden="true" className="text-destructive ml-0.5">
+                    *
+                  </span>
                 </Label>
                 <Input
                   id="patient-name"
