@@ -53,6 +53,15 @@ function maskCpf(value: string): string {
 
 const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL as string;
 
+/** Intervalo entre as consultas de status do Pix. */
+export const PIX_POLL_INTERVAL_MS = 3000;
+/**
+ * Limite de tentativas do polling de status do Pix (~2 minutos).
+ * Sem este limite, um checkout abandonado manteria a Edge Function
+ * `check-payment-status` sendo consultada indefinidamente.
+ */
+export const PIX_POLL_MAX_ATTEMPTS = 40;
+
 // ── Screenshots Carousel ─────────────────────────────────────────────────────
 
 interface Screenshot { imageUrl: string; caption?: string }
@@ -199,6 +208,7 @@ const ProdutoPage = () => {
   const [errorMsg, setErrorMsg] = useState("");
   const [pixData, setPixData] = useState<PixData | null>(null);
   const [copied, setCopied] = useState(false);
+  const [paymentUnconfirmed, setPaymentUnconfirmed] = useState(false);
   const pollingRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   useEffect(() => {
@@ -239,7 +249,17 @@ const ProdutoPage = () => {
   };
 
   const startPolling = (paymentId: number, pollToken?: string) => {
+    let attempts = 0;
     pollingRef.current = setInterval(async () => {
+      attempts += 1;
+      // Limite de tentativas: ao estourar, o polling para (o webhook ainda
+      // pode aprovar o pagamento depois — a tela só orienta o usuário).
+      if (attempts > PIX_POLL_MAX_ATTEMPTS) {
+        clearInterval(pollingRef.current!);
+        pollingRef.current = null;
+        setPaymentUnconfirmed(true);
+        return;
+      }
       try {
         const res = await fetch(`${SUPABASE_URL}/functions/v1/check-payment-status`, {
           method: "POST",
@@ -264,7 +284,7 @@ const ProdutoPage = () => {
           setStage("approved");
         }
       } catch (_) { /* keep polling */ }
-    }, 3000);
+    }, PIX_POLL_INTERVAL_MS);
   };
 
   const handleCheckout = async (e: React.FormEvent) => {
@@ -329,6 +349,7 @@ const ProdutoPage = () => {
         context: { paymentId: data.payment_id, email, product: produto.name, amount: finalAmount },
       });
       setStage("pix");
+      setPaymentUnconfirmed(false);
       startPolling(data.payment_id, data.poll_token);
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : "Erro inesperado.";
@@ -355,6 +376,7 @@ const ProdutoPage = () => {
   const handleCancel = () => {
     if (pollingRef.current) clearInterval(pollingRef.current);
     setPixData(null);
+    setPaymentUnconfirmed(false);
     setStage("idle");
   };
 
@@ -431,14 +453,37 @@ const ProdutoPage = () => {
                     </div>
                   </div>
 
-                  {/* Waiting indicator */}
-                  <div className="flex items-center justify-center gap-2 py-3 bg-primary/5 rounded-2xl">
-                    <span className="relative flex h-2.5 w-2.5">
-                      <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75" />
-                      <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-primary" />
-                    </span>
-                    <span className="text-sm text-primary font-medium">Aguardando pagamento...</span>
-                  </div>
+                  {/* Waiting indicator / timeout de confirmação */}
+                  {paymentUnconfirmed ? (
+                    <div className="space-y-2 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-center">
+                      <p className="text-sm font-semibold text-amber-800">
+                        Ainda não confirmamos o pagamento.
+                      </p>
+                      <p className="text-xs leading-relaxed text-amber-700">
+                        Se você já pagou, a confirmação pode aparecer em alguns minutos.
+                      </p>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        className="w-full rounded-xl"
+                        onClick={() => {
+                          setPaymentUnconfirmed(false);
+                          if (pixData) startPolling(pixData.payment_id, pixData.poll_token);
+                        }}
+                      >
+                        Verificar novamente
+                      </Button>
+                    </div>
+                  ) : (
+                    <div className="flex items-center justify-center gap-2 py-3 bg-primary/5 rounded-2xl">
+                      <span className="relative flex h-2.5 w-2.5">
+                        <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75" />
+                        <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-primary" />
+                      </span>
+                      <span className="text-sm text-primary font-medium">Aguardando pagamento...</span>
+                    </div>
+                  )}
 
                   <p className="text-xs text-muted-foreground text-center">
                     O e-book será enviado para <strong>{email}</strong> automaticamente após a confirmação.
