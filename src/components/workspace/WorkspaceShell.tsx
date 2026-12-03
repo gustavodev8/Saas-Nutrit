@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   Apple,
   BookOpen,
@@ -20,11 +20,19 @@ import { cn } from "@/lib/utils";
 import { useWorkspaceAuth } from "@/contexts/WorkspaceAuthContext";
 import { WorkspacePaywall } from "@/components/workspace/WorkspacePaywall";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
+import { Badge } from "@/components/ui/badge";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 import {
   initiateWorkspaceSubscription,
   isSubscriptionAccessible,
   trialDaysLeft,
 } from "@/lib/workspaceSubscription";
+import { workspaceSupabase } from "@/lib/workspaceSupabase";
 
 const navCls = (isActive: boolean, collapsed: boolean) =>
   cn(
@@ -40,6 +48,21 @@ export default function WorkspaceShell() {
   const { theme, toggle: toggleTheme } = useTheme();
   const [collapsed, setCollapsed] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [pendingCount, setPendingCount] = useState(0);
+
+  useEffect(() => {
+    if (!membership?.workspaceId) return;
+    let cancelled = false;
+    workspaceSupabase
+      .from("bookings")
+      .select("id", { count: "exact", head: true })
+      .eq("workspace_id", membership.workspaceId)
+      .in("status", ["pending_payment", "paid"])
+      .then(({ count }) => {
+        if (!cancelled) setPendingCount(count ?? 0);
+      });
+    return () => { cancelled = true; };
+  }, [membership?.workspaceId]);
 
   if (subscription && !isSubscriptionAccessible(subscription.status)) {
     return (
@@ -97,8 +120,31 @@ export default function WorkspaceShell() {
 
   const initials = userEmail ? userEmail.slice(0, 2).toUpperCase() : "?";
 
+  type NavItem = {
+    to: string;
+    end?: boolean;
+    label: string;
+    Icon: React.ElementType;
+    badge?: number;
+  };
+
+  const navItems: NavItem[] = [
+    { to: "/workspace", end: true, label: "Início", Icon: Home },
+    { to: "/workspace/patients", label: "Pacientes", Icon: UsersRound },
+    {
+      to: "/workspace/agenda",
+      label: "Agenda",
+      Icon: CalendarDays,
+      badge: pendingCount > 0 ? pendingCount : undefined,
+    },
+    { to: "/workspace/modelos", label: "Modelos", Icon: BookOpen },
+    { to: "/workspace/alimentos", label: "Alimentos", Icon: Apple },
+    { to: "/workspace/configuracoes", label: "Configurações", Icon: Settings },
+  ];
+
   return (
     <div className="flex h-screen flex-col overflow-hidden bg-muted dark:bg-background md:flex-row">
+      {/* ── Mobile header ── */}
       <header className="flex h-14 shrink-0 items-center gap-3 border-b bg-background px-4 md:hidden">
         <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
           <SheetTrigger asChild>
@@ -119,55 +165,23 @@ export default function WorkspaceShell() {
               <p className="text-xs text-muted-foreground">Área clínica</p>
             </div>
             <nav className="flex flex-1 flex-col gap-1 px-3 py-4" aria-label="Navegação móvel">
-              <NavLink
-                to="/workspace"
-                end
-                onClick={() => setMobileMenuOpen(false)}
-                className={({ isActive }) => navCls(isActive, false)}
-              >
-                <Home size={18} aria-hidden="true" />
-                Início
-              </NavLink>
-              <NavLink
-                to="/workspace/patients"
-                onClick={() => setMobileMenuOpen(false)}
-                className={({ isActive }) => navCls(isActive, false)}
-              >
-                <UsersRound size={18} aria-hidden="true" />
-                Pacientes
-              </NavLink>
-              <NavLink
-                to="/workspace/agenda"
-                onClick={() => setMobileMenuOpen(false)}
-                className={({ isActive }) => navCls(isActive, false)}
-              >
-                <CalendarDays size={18} aria-hidden="true" />
-                Agenda
-              </NavLink>
-              <NavLink
-                to="/workspace/modelos"
-                onClick={() => setMobileMenuOpen(false)}
-                className={({ isActive }) => navCls(isActive, false)}
-              >
-                <BookOpen size={18} aria-hidden="true" />
-                Modelos
-              </NavLink>
-              <NavLink
-                to="/workspace/alimentos"
-                onClick={() => setMobileMenuOpen(false)}
-                className={({ isActive }) => navCls(isActive, false)}
-              >
-                <Apple size={18} aria-hidden="true" />
-                Alimentos
-              </NavLink>
-              <NavLink
-                to="/workspace/configuracoes"
-                onClick={() => setMobileMenuOpen(false)}
-                className={({ isActive }) => navCls(isActive, false)}
-              >
-                <Settings size={18} aria-hidden="true" />
-                Configurações
-              </NavLink>
+              {navItems.map(({ to, end, label, Icon, badge }) => (
+                <NavLink
+                  key={to}
+                  to={to}
+                  end={end}
+                  onClick={() => setMobileMenuOpen(false)}
+                  className={({ isActive }) => navCls(isActive, false)}
+                >
+                  <Icon size={18} aria-hidden="true" />
+                  {label}
+                  {badge ? (
+                    <Badge variant="destructive" className="ml-auto text-xs">
+                      {badge}
+                    </Badge>
+                  ) : null}
+                </NavLink>
+              ))}
             </nav>
             <div className="space-y-1 border-t px-3 py-3">
               <p className="truncate px-2.5 py-2 text-xs text-muted-foreground">{userEmail}</p>
@@ -194,156 +208,150 @@ export default function WorkspaceShell() {
             </div>
           </SheetContent>
         </Sheet>
-        <span className="text-sm font-semibold text-primary">Nutrit</span>
+        {/* Fix C: logo mobile clicável */}
+        <Link to="/workspace" className="text-sm font-semibold text-primary">
+          Nutrit
+        </Link>
       </header>
+
       {/* ── Sidebar ── */}
-      <aside
-        className={cn(
-          "relative hidden flex-col border-r border-border/80 bg-background transition-all duration-200 shrink-0 h-full overflow-y-auto overflow-x-hidden md:flex",
-          collapsed ? "w-[60px]" : "w-[220px]",
-        )}
-      >
-        {/* Logo */}
-        <div
+      <TooltipProvider delayDuration={200}>
+        <aside
           className={cn(
-            "flex items-center gap-2.5 border-b border-border/70 px-3 py-4",
-            collapsed && "justify-center px-0",
+            "relative hidden flex-col border-r border-border/80 bg-background transition-all duration-200 shrink-0 h-full overflow-y-auto overflow-x-hidden md:flex",
+            collapsed ? "w-[60px]" : "w-[220px]",
           )}
         >
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-primary/10 text-primary">
-            <LayoutDashboard size={17} />
-          </span>
-          {!collapsed && (
-            <div className="leading-tight">
-              <p className="text-sm font-bold text-primary">Nutrit</p>
-              <p className="text-[10px] text-muted-foreground">Área clínica</p>
-            </div>
-          )}
-        </div>
-
-        {/* Nav */}
-        <nav className="flex flex-col gap-1 px-2 py-3 flex-1" aria-label="Navegação">
-          <NavLink
-            to="/workspace"
-            end
-            title={collapsed ? "Início" : undefined}
-            className={({ isActive }) => navCls(isActive, collapsed)}
+          {/* Logo */}
+          <div
+            className={cn(
+              "flex items-center gap-2.5 border-b border-border/70 px-3 py-4",
+              collapsed && "justify-center px-0",
+            )}
           >
-            <Home size={17} className="shrink-0" aria-hidden="true" />
-            {!collapsed && <span>Início</span>}
-          </NavLink>
-          <NavLink
-            to="/workspace/patients"
-            title={collapsed ? "Pacientes" : undefined}
-            className={({ isActive }) => navCls(isActive, collapsed)}
-          >
-            <UsersRound size={17} className="shrink-0" aria-hidden="true" />
-            {!collapsed && <span>Pacientes</span>}
-          </NavLink>
-          <NavLink
-            to="/workspace/agenda"
-            title={collapsed ? "Agenda" : undefined}
-            className={({ isActive }) => navCls(isActive, collapsed)}
-          >
-            <CalendarDays size={17} className="shrink-0" aria-hidden="true" />
-            {!collapsed && <span>Agenda</span>}
-          </NavLink>
-          <NavLink
-            to="/workspace/modelos"
-            title={collapsed ? "Modelos" : undefined}
-            className={({ isActive }) => navCls(isActive, collapsed)}
-          >
-            <BookOpen size={17} className="shrink-0" aria-hidden="true" />
-            {!collapsed && <span>Modelos</span>}
-          </NavLink>
-          <NavLink
-            to="/workspace/alimentos"
-            title={collapsed ? "Alimentos" : undefined}
-            className={({ isActive }) => navCls(isActive, collapsed)}
-          >
-            <Apple size={17} className="shrink-0" aria-hidden="true" />
-            {!collapsed && <span>Alimentos</span>}
-          </NavLink>
-          <NavLink
-            to="/workspace/configuracoes"
-            title={collapsed ? "Configurações" : undefined}
-            className={({ isActive }) => navCls(isActive, collapsed)}
-          >
-            <Settings size={17} className="shrink-0" aria-hidden="true" />
-            {!collapsed && <span>Configurações</span>}
-          </NavLink>
-        </nav>
-
-        {/* User + logout */}
-        <div
-          className={cn(
-            "border-t border-border/70 px-2 py-3 space-y-1",
-            collapsed && "flex flex-col items-center",
-          )}
-        >
-          {!collapsed && (
-            <div className="flex items-center gap-2 rounded-lg px-2.5 py-2">
-              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary text-xs font-bold">
-                {initials}
-              </span>
-              <div className="min-w-0 leading-tight">
-                <p className="truncate text-xs font-medium text-foreground">{userEmail}</p>
-                <p className="text-[10px] text-muted-foreground">
-                  {membership?.role === "owner" ? "Owner" : "Nutricionista"}
-                </p>
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-primary/10 text-primary">
+              <LayoutDashboard size={17} />
+            </span>
+            {!collapsed && (
+              <div className="leading-tight">
+                <p className="text-sm font-bold text-primary">Nutrit</p>
+                <p className="text-[10px] text-muted-foreground">Área clínica</p>
               </div>
-            </div>
-          )}
-          {collapsed && (
-            <div
-              className="flex h-8 w-8 items-center justify-center rounded-full bg-primary/10 text-primary text-xs font-bold"
-              title={userEmail ?? ""}
-            >
-              {initials}
-            </div>
-          )}
-          <button
-            type="button"
-            onClick={toggleTheme}
-            title={theme === "dark" ? "Modo claro" : "Modo escuro"}
-            className={cn(
-              "flex min-h-10 w-full items-center gap-3 rounded-lg px-2.5 py-2 text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-              collapsed && "justify-center px-0",
             )}
-          >
-            {theme === "dark" ? (
-              <Sun size={16} className="shrink-0" aria-hidden="true" />
-            ) : (
-              <Moon size={16} className="shrink-0" aria-hidden="true" />
-            )}
-            {!collapsed && <span>{theme === "dark" ? "Modo claro" : "Modo escuro"}</span>}
-          </button>
-          <button
-            type="button"
-            onClick={() => void logout()}
-            title={collapsed ? "Sair" : undefined}
-            className={cn(
-              "flex min-h-10 w-full items-center gap-3 rounded-lg px-2.5 py-2 text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-              collapsed && "justify-center px-0",
-            )}
-          >
-            <LogOut size={16} className="shrink-0" aria-hidden="true" />
-            {!collapsed && <span>Sair</span>}
-          </button>
-        </div>
+          </div>
 
-        {/* Collapse toggle — área de toque de 44x44px; o círculo visual de 28px fica dentro do alvo. */}
-        <button
-          type="button"
-          onClick={() => setCollapsed((v) => !v)}
-          aria-label={collapsed ? "Expandir menu" : "Recolher menu"}
-          className="group absolute -right-5 top-[44px] z-10 flex h-11 w-11 items-center justify-center rounded-full focus-visible:outline-none"
-        >
-          <span className="flex h-7 w-7 items-center justify-center rounded-full border border-border/80 bg-background text-muted-foreground shadow-sm transition-colors group-hover:text-foreground group-focus-visible:outline-none group-focus-visible:ring-2 group-focus-visible:ring-ring">
-            {collapsed ? <ChevronRight size={13} /> : <ChevronLeft size={13} />}
-          </span>
-        </button>
-      </aside>
+          {/* Nav */}
+          <nav className="flex flex-col gap-1 px-2 py-3 flex-1" aria-label="Navegação">
+            {navItems.map(({ to, end, label, Icon, badge }) => {
+              const link = (
+                <NavLink
+                  key={to}
+                  to={to}
+                  end={end}
+                  title={collapsed ? label : undefined}
+                  className={({ isActive }) => navCls(isActive, collapsed)}
+                >
+                  <Icon size={17} className="shrink-0" aria-hidden="true" />
+                  {!collapsed && <span>{label}</span>}
+                  {!collapsed && badge ? (
+                    <Badge variant="destructive" className="ml-auto text-xs">
+                      {badge}
+                    </Badge>
+                  ) : null}
+                </NavLink>
+              );
+
+              if (collapsed) {
+                return (
+                  <Tooltip key={to}>
+                    <TooltipTrigger asChild>{link}</TooltipTrigger>
+                    <TooltipContent side="right">
+                      {label}
+                      {badge ? ` (${badge})` : ""}
+                    </TooltipContent>
+                  </Tooltip>
+                );
+              }
+              return link;
+            })}
+          </nav>
+
+          {/* User + logout */}
+          <div
+            className={cn(
+              "border-t border-border/70 px-2 py-3 space-y-1",
+              collapsed && "flex flex-col items-center",
+            )}
+          >
+            {!collapsed && (
+              <div className="flex items-center gap-2 rounded-lg px-2.5 py-2">
+                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary text-xs font-bold">
+                  {initials}
+                </span>
+                <div className="min-w-0 leading-tight">
+                  <p className="truncate text-xs font-medium text-foreground">{userEmail}</p>
+                  <p className="text-[10px] text-muted-foreground">
+                    {membership?.role === "owner" ? "Owner" : "Nutricionista"}
+                  </p>
+                </div>
+              </div>
+            )}
+            {collapsed && (
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <div
+                    className="flex h-8 w-8 items-center justify-center rounded-full bg-primary/10 text-primary text-xs font-bold"
+                    title={userEmail ?? ""}
+                  >
+                    {initials}
+                  </div>
+                </TooltipTrigger>
+                <TooltipContent side="right">{userEmail}</TooltipContent>
+              </Tooltip>
+            )}
+            <button
+              type="button"
+              onClick={toggleTheme}
+              title={theme === "dark" ? "Modo claro" : "Modo escuro"}
+              className={cn(
+                "flex min-h-10 w-full items-center gap-3 rounded-lg px-2.5 py-2 text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                collapsed && "justify-center px-0",
+              )}
+            >
+              {theme === "dark" ? (
+                <Sun size={16} className="shrink-0" aria-hidden="true" />
+              ) : (
+                <Moon size={16} className="shrink-0" aria-hidden="true" />
+              )}
+              {!collapsed && <span>{theme === "dark" ? "Modo claro" : "Modo escuro"}</span>}
+            </button>
+            <button
+              type="button"
+              onClick={() => void logout()}
+              title={collapsed ? "Sair" : undefined}
+              className={cn(
+                "flex min-h-10 w-full items-center gap-3 rounded-lg px-2.5 py-2 text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                collapsed && "justify-center px-0",
+              )}
+            >
+              <LogOut size={16} className="shrink-0" aria-hidden="true" />
+              {!collapsed && <span>Sair</span>}
+            </button>
+          </div>
+
+          {/* Collapse toggle */}
+          <button
+            type="button"
+            onClick={() => setCollapsed((v) => !v)}
+            aria-label={collapsed ? "Expandir menu" : "Recolher menu"}
+            className="group absolute -right-5 top-[44px] z-10 flex h-11 w-11 items-center justify-center rounded-full focus-visible:outline-none"
+          >
+            <span className="flex h-7 w-7 items-center justify-center rounded-full border border-border/80 bg-background text-muted-foreground shadow-sm transition-colors group-hover:text-foreground group-focus-visible:outline-none group-focus-visible:ring-2 group-focus-visible:ring-ring">
+              {collapsed ? <ChevronRight size={13} /> : <ChevronLeft size={13} />}
+            </span>
+          </button>
+        </aside>
+      </TooltipProvider>
 
       {/* ── Main content ── */}
       <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-y-auto overflow-x-hidden md:h-screen">

@@ -1,7 +1,27 @@
 import { useEffect, useState, type FormEvent } from "react";
-import { CalendarDays, ChevronDown, ChevronUp, Clock, Edit2, Loader2, Lock, Plus, Trash2 } from "lucide-react";
+import {
+  CalendarDays,
+  ChevronDown,
+  ChevronUp,
+  Clock,
+  Edit2,
+  Loader2,
+  Lock,
+  Plus,
+  Trash2,
+} from "lucide-react";
 import { LeafLoader } from "@/components/workspace/LeafLoader";
 import { toast } from "sonner";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { cn } from "@/lib/utils";
 import {
   fetchPatientConsultations,
@@ -25,21 +45,33 @@ interface Props {
 const today = () => new Date().toISOString().slice(0, 10);
 
 function emptyForm(): WorkspaceConsultationInput {
-  return { consulted_at: today(), type: "retorno", status: "realizada", duration_min: null, notes: "", private_notes: "" };
+  return {
+    consulted_at: today(),
+    type: "retorno",
+    status: "realizada",
+    duration_min: null,
+    notes: "",
+    private_notes: "",
+  };
 }
 
 const fmtDate = (d: string) =>
-  new Date(d + "T12:00:00").toLocaleDateString("pt-BR", { day: "2-digit", month: "short", year: "numeric" });
+  new Date(d + "T12:00:00").toLocaleDateString("pt-BR", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+  });
 
 export function WorkspaceConsultasTab({ workspaceId, patient }: Props) {
-  const [items, setItems]           = useState<WorkspaceConsultation[]>([]);
-  const [loading, setLoading]       = useState(true);
+  const [items, setItems] = useState<WorkspaceConsultation[]>([]);
+  const [loading, setLoading] = useState(true);
   const [migPending, setMigPending] = useState(false);
-  const [showForm, setShowForm]     = useState(false);
-  const [editId, setEditId]         = useState<number | null>(null);
-  const [form, setForm]             = useState<WorkspaceConsultationInput>(emptyForm());
-  const [saving, setSaving]         = useState(false);
+  const [showForm, setShowForm] = useState(false);
+  const [editId, setEditId] = useState<number | null>(null);
+  const [form, setForm] = useState<WorkspaceConsultationInput>(emptyForm());
+  const [saving, setSaving] = useState(false);
   const [expandedId, setExpandedId] = useState<number | null>(null);
+  const [deleteConfirmId, setDeleteConfirmId] = useState<number | null>(null);
 
   useEffect(() => {
     fetchPatientConsultations(workspaceId, patient.id)
@@ -59,11 +91,11 @@ export function WorkspaceConsultasTab({ workspaceId, patient }: Props) {
   function openEdit(c: WorkspaceConsultation) {
     setEditId(c.id);
     setForm({
-      consulted_at:  c.consulted_at,
-      type:          c.type,
-      status:        c.status,
-      duration_min:  c.duration_min,
-      notes:         c.notes ?? "",
+      consulted_at: c.consulted_at,
+      type: c.type,
+      status: c.status,
+      duration_min: c.duration_min,
+      notes: c.notes ?? "",
       private_notes: c.private_notes ?? "",
     });
     setShowForm(true);
@@ -96,7 +128,6 @@ export function WorkspaceConsultasTab({ workspaceId, patient }: Props) {
   }
 
   async function handleDelete(id: number) {
-    if (!confirm("Remover esta consulta?")) return;
     try {
       await deleteConsultation(workspaceId, id);
       setItems((prev) => prev.filter((c) => c.id !== id));
@@ -108,7 +139,9 @@ export function WorkspaceConsultasTab({ workspaceId, patient }: Props) {
 
   if (loading) {
     return (
-      <div className="flex justify-center py-16"><LeafLoader label="Carregando consultas…" /></div>
+      <div className="flex justify-center py-16">
+        <LeafLoader label="Carregando consultas…" />
+      </div>
     );
   }
 
@@ -116,7 +149,13 @@ export function WorkspaceConsultasTab({ workspaceId, patient }: Props) {
     return (
       <div className="rounded-lg border border-amber-200 bg-amber-50 p-5 text-sm text-amber-800 space-y-2">
         <p className="font-semibold">Migration pendente</p>
-        <p>Execute o SQL <code className="bg-amber-100 px-1 rounded">20261121060000_workspace_consultations_and_recalls.sql</code> no Supabase para habilitar consultas.</p>
+        <p>
+          Execute o SQL{" "}
+          <code className="bg-amber-100 px-1 rounded">
+            20261121060000_workspace_consultations_and_recalls.sql
+          </code>{" "}
+          no Supabase para habilitar consultas.
+        </p>
       </div>
     );
   }
@@ -128,7 +167,9 @@ export function WorkspaceConsultasTab({ workspaceId, patient }: Props) {
         <div>
           <h2 className="font-semibold text-foreground">Consultas</h2>
           <p className="text-xs text-muted-foreground">
-            {items.length === 0 ? "Nenhuma consulta registrada" : `${items.length} consulta${items.length !== 1 ? "s" : ""}`}
+            {items.length === 0
+              ? "Nenhuma consulta registrada"
+              : `${items.length} consulta${items.length !== 1 ? "s" : ""}`}
           </p>
         </div>
         <button
@@ -166,11 +207,17 @@ export function WorkspaceConsultasTab({ workspaceId, patient }: Props) {
               <select
                 className="mt-1 w-full rounded-md border border-border bg-background px-3 py-2 text-sm"
                 value={form.type}
-                onChange={(e) => setForm((f) => ({ ...f, type: e.target.value as ConsultationType }))}
+                onChange={(e) =>
+                  setForm((f) => ({ ...f, type: e.target.value as ConsultationType }))
+                }
               >
-                {(Object.entries(CONSULTATION_TYPE_LABELS) as [ConsultationType, string][]).map(([k, v]) => (
-                  <option key={k} value={k}>{v}</option>
-                ))}
+                {(Object.entries(CONSULTATION_TYPE_LABELS) as [ConsultationType, string][]).map(
+                  ([k, v]) => (
+                    <option key={k} value={k}>
+                      {v}
+                    </option>
+                  ),
+                )}
               </select>
             </div>
             <div>
@@ -178,10 +225,19 @@ export function WorkspaceConsultasTab({ workspaceId, patient }: Props) {
               <select
                 className="mt-1 w-full rounded-md border border-border bg-background px-3 py-2 text-sm"
                 value={form.status}
-                onChange={(e) => setForm((f) => ({ ...f, status: e.target.value as ConsultationStatus }))}
+                onChange={(e) =>
+                  setForm((f) => ({ ...f, status: e.target.value as ConsultationStatus }))
+                }
               >
-                {(Object.entries(CONSULTATION_STATUS_META) as [ConsultationStatus, { label: string }][]).map(([k, v]) => (
-                  <option key={k} value={k}>{v.label}</option>
+                {(
+                  Object.entries(CONSULTATION_STATUS_META) as [
+                    ConsultationStatus,
+                    { label: string },
+                  ][]
+                ).map(([k, v]) => (
+                  <option key={k} value={k}>
+                    {v.label}
+                  </option>
                 ))}
               </select>
             </div>
@@ -194,7 +250,12 @@ export function WorkspaceConsultasTab({ workspaceId, patient }: Props) {
                 placeholder="ex: 50"
                 className="mt-1 w-full rounded-md border border-border bg-background px-3 py-2 text-sm"
                 value={form.duration_min ?? ""}
-                onChange={(e) => setForm((f) => ({ ...f, duration_min: e.target.value ? Number(e.target.value) : null }))}
+                onChange={(e) =>
+                  setForm((f) => ({
+                    ...f,
+                    duration_min: e.target.value ? Number(e.target.value) : null,
+                  }))
+                }
               />
             </div>
           </div>
@@ -212,7 +273,8 @@ export function WorkspaceConsultasTab({ workspaceId, patient }: Props) {
 
           <div>
             <label className="text-xs font-medium text-muted-foreground flex items-center gap-1">
-              <Lock size={11} /> Notas privadas <span className="font-normal">(não visível ao paciente)</span>
+              <Lock size={11} /> Notas privadas{" "}
+              <span className="font-normal">(não visível ao paciente)</span>
             </label>
             <textarea
               rows={2}
@@ -224,7 +286,11 @@ export function WorkspaceConsultasTab({ workspaceId, patient }: Props) {
           </div>
 
           <div className="flex gap-2 justify-end">
-            <button type="button" onClick={cancelForm} className="rounded-lg border border-border px-4 py-2 text-sm text-muted-foreground hover:bg-muted transition-colors">
+            <button
+              type="button"
+              onClick={cancelForm}
+              className="rounded-lg border border-border px-4 py-2 text-sm text-muted-foreground hover:bg-muted transition-colors"
+            >
               Cancelar
             </button>
             <button
@@ -258,9 +324,9 @@ export function WorkspaceConsultasTab({ workspaceId, patient }: Props) {
       {items.length > 0 && (
         <div className="rounded-xl border border-border overflow-hidden divide-y divide-border">
           {items.map((c) => {
-            const meta      = CONSULTATION_STATUS_META[c.status];
+            const meta = CONSULTATION_STATUS_META[c.status];
             const typeLabel = CONSULTATION_TYPE_LABELS[c.type];
-            const expanded  = expandedId === c.id;
+            const expanded = expandedId === c.id;
 
             return (
               <div key={c.id} className="bg-card">
@@ -268,7 +334,10 @@ export function WorkspaceConsultasTab({ workspaceId, patient }: Props) {
                   {/* Date */}
                   <div className="shrink-0 w-20 text-center">
                     <p className="text-xs font-semibold text-foreground leading-tight">
-                      {new Date(c.consulted_at + "T12:00:00").toLocaleDateString("pt-BR", { day: "2-digit", month: "short" })}
+                      {new Date(c.consulted_at + "T12:00:00").toLocaleDateString("pt-BR", {
+                        day: "2-digit",
+                        month: "short",
+                      })}
                     </p>
                     <p className="text-[10px] text-muted-foreground">
                       {new Date(c.consulted_at + "T12:00:00").getFullYear()}
@@ -278,7 +347,9 @@ export function WorkspaceConsultasTab({ workspaceId, patient }: Props) {
                   {/* Info */}
                   <div className="flex-1 min-w-0">
                     <div className="flex flex-wrap items-center gap-1.5 mb-0.5">
-                      <span className={cn("rounded px-1.5 py-0.5 text-[10px] font-semibold", meta.cls)}>
+                      <span
+                        className={cn("rounded px-1.5 py-0.5 text-[10px] font-semibold", meta.cls)}
+                      >
                         {meta.label}
                       </span>
                       <span className="text-xs text-muted-foreground">{typeLabel}</span>
@@ -288,9 +359,7 @@ export function WorkspaceConsultasTab({ workspaceId, patient }: Props) {
                         </span>
                       )}
                     </div>
-                    {c.notes && (
-                      <p className="text-xs text-muted-foreground truncate">{c.notes}</p>
-                    )}
+                    {c.notes && <p className="text-xs text-muted-foreground truncate">{c.notes}</p>}
                   </div>
 
                   {/* Actions */}
@@ -315,7 +384,7 @@ export function WorkspaceConsultasTab({ workspaceId, patient }: Props) {
                     </button>
                     <button
                       type="button"
-                      onClick={() => handleDelete(c.id)}
+                      onClick={() => setDeleteConfirmId(c.id)}
                       className="p-1.5 rounded text-muted-foreground hover:text-red-600 hover:bg-red-50 transition-colors"
                       aria-label="Remover"
                     >
@@ -329,8 +398,12 @@ export function WorkspaceConsultasTab({ workspaceId, patient }: Props) {
                   <div className="px-4 pb-4 space-y-2 border-t border-border/50 pt-3">
                     {c.notes && (
                       <div>
-                        <p className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground mb-1">Notas</p>
-                        <p className="text-sm text-foreground whitespace-pre-wrap leading-relaxed">{c.notes}</p>
+                        <p className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground mb-1">
+                          Notas
+                        </p>
+                        <p className="text-sm text-foreground whitespace-pre-wrap leading-relaxed">
+                          {c.notes}
+                        </p>
                       </div>
                     )}
                     {c.private_notes && (
@@ -338,7 +411,9 @@ export function WorkspaceConsultasTab({ workspaceId, patient }: Props) {
                         <p className="text-[10px] font-semibold uppercase tracking-widest text-amber-700 mb-1 flex items-center gap-1">
                           <Lock size={9} /> Notas privadas
                         </p>
-                        <p className="text-sm text-amber-900 whitespace-pre-wrap leading-relaxed">{c.private_notes}</p>
+                        <p className="text-sm text-amber-900 whitespace-pre-wrap leading-relaxed">
+                          {c.private_notes}
+                        </p>
                       </div>
                     )}
                   </div>
@@ -355,6 +430,34 @@ export function WorkspaceConsultasTab({ workspaceId, patient }: Props) {
           Última consulta: {fmtDate(items[0].consulted_at)}
         </p>
       )}
+
+      <AlertDialog
+        open={deleteConfirmId !== null}
+        onOpenChange={(open) => {
+          if (!open) setDeleteConfirmId(null);
+        }}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Remover consulta?</AlertDialogTitle>
+            <AlertDialogDescription>Esta ação não pode ser desfeita.</AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancelar</AlertDialogCancel>
+            <AlertDialogAction
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+              onClick={() => {
+                if (deleteConfirmId !== null) {
+                  void handleDelete(deleteConfirmId);
+                  setDeleteConfirmId(null);
+                }
+              }}
+            >
+              Remover
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }
