@@ -7,7 +7,7 @@ const AboutSection = () => {
   const { about } = content;
 
   return (
-    <section id="sobre" className="py-20 lg:py-28 bg-card">
+    <section id="sobre" className="py-20 lg:py-28 bg-card overflow-hidden">
       <div
         ref={ref}
         className={`container mx-auto px-4 transition-[opacity,transform] duration-700 ease-smooth ${
@@ -15,7 +15,7 @@ const AboutSection = () => {
         }`}
       >
         <div className="grid lg:grid-cols-2 gap-8 lg:gap-16 items-center">
-          <div className="relative overflow-hidden">
+          <div className="relative">
             <div className="aspect-[3/4] lg:aspect-[4/5] rounded-2xl lg:rounded-3xl bg-muted overflow-hidden flex items-center justify-center">
               {about.photoUrl ? (
                 <img
