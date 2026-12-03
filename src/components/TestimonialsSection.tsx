@@ -69,14 +69,14 @@ const TestimonialsSection = () => {
               <>
                 <button
                   onClick={prev}
-                  className="absolute left-[-20px] top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-card border border-border shadow-sm flex items-center justify-center hover:bg-muted transition-colors"
+                  className="absolute left-1 md:left-[-20px] top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-card border border-border shadow-sm flex items-center justify-center hover:bg-muted transition-colors"
                   aria-label="Anterior"
                 >
                   <ChevronLeft className="h-5 w-5 text-foreground" />
                 </button>
                 <button
                   onClick={next}
-                  className="absolute right-[-20px] top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-card border border-border shadow-sm flex items-center justify-center hover:bg-muted transition-colors"
+                  className="absolute right-1 md:right-[-20px] top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-card border border-border shadow-sm flex items-center justify-center hover:bg-muted transition-colors"
                   aria-label="Próximo"
                 >
                   <ChevronRight className="h-5 w-5 text-foreground" />

@@ -15,7 +15,7 @@ const AboutSection = () => {
         }`}
       >
         <div className="grid lg:grid-cols-2 gap-8 lg:gap-16 items-center">
-          <div className="relative">
+          <div className="relative overflow-hidden">
             <div className="aspect-[3/4] lg:aspect-[4/5] rounded-2xl lg:rounded-3xl bg-muted overflow-hidden flex items-center justify-center">
               {about.photoUrl ? (
                 <img

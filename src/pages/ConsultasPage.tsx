@@ -199,11 +199,14 @@ const PlanCard = ({ plan, planIndex, whatsappUrl, discount }: PlanCardProps) => 
 
 const Separator = ({ label }: { label: string }) => (
   <div className="flex items-center gap-4 max-w-5xl mx-auto">
-    <hr className="flex-1 border-border/50" />
-    <span className="text-xs font-bold uppercase tracking-widest text-muted-foreground px-2 whitespace-nowrap">
+    <hr className="flex-1 min-w-0 border-border/50" />
+    {/* Rotulos longos ("Pacotes com acompanhamento continuo") nao cabem em
+        telas de 360px se mantidos em uma unica linha: allow-wrap abaixo de
+        `sm` para nao gerar rolagem horizontal. */}
+    <span className="text-xs font-bold uppercase tracking-widest text-muted-foreground px-2 text-center whitespace-normal sm:whitespace-nowrap">
       {label}
     </span>
-    <hr className="flex-1 border-border/50" />
+    <hr className="flex-1 min-w-0 border-border/50" />
   </div>
 );
 
