@@ -5,7 +5,7 @@
  * Contém: FoodRow, MealSection, helpers de cálculo e constantes de UI.
  */
 
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useMemo, useRef } from "react";
 import { Plus, Trash2, MessageSquare, ArrowLeftRight, Sparkles, X, NotebookPen, ChevronUp, ChevronDown, ChevronLeft, ChevronRight, LayoutList } from "lucide-react";
 import { FoodSearchInput } from "@/components/admin/FoodSearchInput";
 import { SmartSubstituteModal } from "@/components/admin/SmartSubstituteModal";
@@ -444,7 +444,11 @@ export function MealSection({
       : { label: "Sem meta",         className: "border-border/40 bg-muted/20 text-muted-foreground" };
 
   // ── Smart suggestions (calculadas sobre os alimentos da refeição principal) ──
-  const mainFoods = meal.foods ?? [];
+  // Memoizado: sem isto, `meal.foods ?? []` cria um array novo a cada render
+  // quando a refeição ainda não tem alimentos, e o efeito abaixo (que tem
+  // `mainFoods` como dependência) re-dispara a cada render —Disparando um
+  // laço de buscas das regras de substituição.
+  const mainFoods = useMemo(() => meal.foods ?? [], [meal.foods]);
 
   useEffect(() => {
     if (!showSubs || loaded.current) return;

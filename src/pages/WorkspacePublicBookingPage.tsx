@@ -24,6 +24,15 @@ import { buildMonthGrid, canGoNextMonth, canGoPrevMonth, findNextAvailableDate }
 type Step = "service" | "datetime" | "info" | "payment" | "success";
 type PaymentMethod = "pix" | "credit_card";
 
+/** Intervalo entre as consultas de status do pagamento. */
+export const BOOKING_POLL_INTERVAL_MS = 4000;
+/**
+ * Limite de tentativas do polling de status (~2,5 minutos).
+ * Sem este limite, um checkout abandonado manteria a Edge Function de status
+ * sendo consultada indefinidamente.
+ */
+export const BOOKING_POLL_MAX_ATTEMPTS = 40;
+
 // Minimal types for the MP Checkout Bricks controller (SDK loaded via CDN)
 interface MpCardData {
   token: string;
@@ -99,6 +108,8 @@ export default function WorkspacePublicBookingPage() {
   // Payment state
   const [qrCode, setQrCode] = useState<string>("");
   const [qrBase64, setQrBase64] = useState<string>("");
+  const [pollUnconfirmed, setPollUnconfirmed] = useState(false);
+  const [pollTarget, setPollTarget] = useState<{ bookingId: string; paymentId: string } | null>(null);
   const pollRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   useEffect(() => {
@@ -291,7 +302,19 @@ export default function WorkspacePublicBookingPage() {
 
   function startPolling(nextBookingId: string, pid: string) {
     if (pollRef.current) clearInterval(pollRef.current);
+    setPollTarget({ bookingId: nextBookingId, paymentId: pid });
+    setPollUnconfirmed(false);
+    let attempts = 0;
     pollRef.current = setInterval(async () => {
+      attempts += 1;
+      // Limite de tentativas: ao estourar, o polling para (o webhook ainda
+      // pode aprovar o pagamento depois — a tela só orienta o usuário).
+      if (attempts > BOOKING_POLL_MAX_ATTEMPTS) {
+        clearInterval(pollRef.current!);
+        pollRef.current = null;
+        setPollUnconfirmed(true);
+        return;
+      }
       try {
         const status = await fetchPublicBookingPaymentStatus(nextBookingId, pid);
         if (status === "paid") {
@@ -299,7 +322,7 @@ export default function WorkspacePublicBookingPage() {
           setStep("success");
         }
       } catch { /* ignore */ }
-    }, 4000);
+    }, BOOKING_POLL_INTERVAL_MS);
   }
 
   useEffect(() => () => { if (pollRef.current) clearInterval(pollRef.current); }, []);
@@ -712,10 +735,33 @@ export default function WorkspacePublicBookingPage() {
                   </div>
                 </div>
 
-                <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                  <Loader2 size={12} className="animate-spin" />
-                  Aguardando confirmação do pagamento...
-                </div>
+                {pollUnconfirmed ? (
+                  <div className="w-full space-y-2 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-center">
+                    <p className="text-sm font-semibold text-amber-800">
+                      Ainda não confirmamos o pagamento.
+                    </p>
+                    <p className="text-xs leading-relaxed text-amber-700">
+                      Se você já pagou, a confirmação pode aparecer em alguns minutos.
+                    </p>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      className="w-full rounded-xl"
+                      onClick={() => {
+                        setPollUnconfirmed(false);
+                        if (pollTarget) startPolling(pollTarget.bookingId, pollTarget.paymentId);
+                      }}
+                    >
+                      Verificar novamente
+                    </Button>
+                  </div>
+                ) : (
+                  <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                    <Loader2 size={12} className="animate-spin" />
+                    Aguardando confirmação do pagamento...
+                  </div>
+                )}
               </div>
             ) : (
               <div className="rounded-2xl border border-border bg-white p-6 flex flex-col items-center gap-4">

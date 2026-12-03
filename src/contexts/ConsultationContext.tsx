@@ -12,7 +12,7 @@
  *  4. Se precisar de refetch completo (ex: mudança de dados externos) → invalidate().
  */
 
-import { createContext, useContext, useEffect, useReducer, useCallback, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useReducer, useCallback, useMemo, type ReactNode } from "react";
 import {
   fetchPatient,
   fetchMeasurements,
@@ -148,13 +148,18 @@ export function ConsultationProvider({ patientId, children }: ProviderProps) {
   const setMeasurement = useCallback((m: Measurement) => dispatch({ type: "SET_MEASUREMENT", measurement: m }), []);
   const setAnamnesis   = useCallback((a: Anamnesis)   => dispatch({ type: "SET_ANAMNESIS",   anamnesis:   a }), []);
 
-  const value: ConsultationContextValue = {
-    ...state,
-    ageYears:     calcAge(state.patient?.birth_date ?? undefined),
-    invalidate,
-    setMeasurement,
-    setAnamnesis,
-  };
+  // Sem memoizacao, cada render do ConsultationProvider criava um objeto de
+  // contexto novo e re-renderizava todos os consumidores da consulta.
+  const value = useMemo<ConsultationContextValue>(
+    () => ({
+      ...state,
+      ageYears:     calcAge(state.patient?.birth_date ?? undefined),
+      invalidate,
+      setMeasurement,
+      setAnamnesis,
+    }),
+    [state, invalidate, setMeasurement, setAnamnesis],
+  );
 
   return (
     <ConsultationContext.Provider value={value}>

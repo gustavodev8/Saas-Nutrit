@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import {
+  AlertTriangle,
   ChevronDown,
   Globe,
   LinkIcon,
@@ -11,6 +12,16 @@ import {
   X,
 } from "lucide-react";
 import { AccessibleModal } from "@/components/AccessibleModal";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import type { Booking } from "@/lib/supabase";
 import { PaymentPill, StatusPill } from "./bookingPills";
 import { getBookingGroupStatus, getPaymentGroupStatus } from "./bookingStatusUtils";
@@ -77,10 +88,24 @@ export const BookingDetailModal = ({
 }: BookingDetailModalProps) => {
   if (!groupId || !first) return null;
 
+  const patientName = first.client_name?.trim() || "paciente sem nome";
+  const sessionCount = sessions.length;
+  const deleteDialogOpen = confirmDeleteGroup === groupId;
+
   const closeModal = () => {
     onClose();
     onCancelDelete();
     setMoreOpen(false);
+  };
+
+  /**
+   * UX-10 — o pedido de exclusao abre o `AlertDialog` (dialogo de
+   * confirmacao do Radix). O menu "Mais acoes" fecha junto para nao
+   * deixar um painel flutuante por tras do overlay de confirmacao.
+   */
+  const requestDelete = () => {
+    setMoreOpen(false);
+    onRequestDelete();
   };
 
   const tabs: { id: BookingDetailTab; label: string; count: number; mobileOnly: boolean }[] = [
@@ -98,6 +123,7 @@ export const BookingDetailModal = ({
       title="Detalhes da consulta"
       variant="sheet"
       className="md:max-w-4xl"
+      hideCloseButton
     >
       <div
         className="w-full md:max-w-4xl bg-background rounded-t-2xl md:rounded-2xl shadow-2xl flex flex-col overflow-hidden"
@@ -177,52 +203,40 @@ export const BookingDetailModal = ({
               <Send className="h-3.5 w-3.5 shrink-0" />
               <span className="hidden sm:inline">Enviar material</span>
             </button>
-            {moreOpen && confirmDeleteGroup === groupId ? (
-              <div className="flex items-center gap-1.5 px-2 py-1 rounded-lg border border-red-200 bg-red-50 dark:bg-red-950/30 dark:border-red-900">
-                <span className="text-xs text-red-600 dark:text-red-400 font-medium hidden sm:inline">
-                  Excluir?
-                </span>
-                <button
-                  onClick={onConfirmDelete}
-                  disabled={deletingGroup}
-                  className="text-xs font-semibold text-red-600 hover:text-red-700 dark:text-red-400 px-1.5 py-0.5 rounded transition-colors disabled:opacity-40"
+            <div className="relative">
+              <button
+                type="button"
+                onClick={() => setMoreOpen((previous) => !previous)}
+                aria-expanded={moreOpen}
+                aria-haspopup="menu"
+                className="w-8 h-8 rounded-lg flex items-center justify-center text-muted-foreground hover:bg-muted transition-colors"
+                title="Mais ações"
+              >
+                <ChevronDown
+                  className={`h-4 w-4 transition-transform ${moreOpen ? "rotate-180" : ""}`}
+                />
+              </button>
+              {moreOpen && (
+                <div
+                  role="menu"
+                  className="absolute right-0 top-9 z-10 w-52 rounded-xl border border-border bg-background shadow-xl p-1"
                 >
-                  {deletingGroup ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : "Sim"}
-                </button>
-                <span className="text-red-300 text-xs">|</span>
-                <button
-                  onClick={onCancelDelete}
-                  className="text-xs text-muted-foreground hover:text-foreground px-1 py-0.5 rounded transition-colors"
-                >
-                  Não
-                </button>
-              </div>
-            ) : (
-              <div className="relative">
-                <button
-                  onClick={() => setMoreOpen((previous) => !previous)}
-                  className="w-8 h-8 rounded-lg flex items-center justify-center text-muted-foreground hover:bg-muted transition-colors"
-                  title="Mais ações"
-                >
-                  <ChevronDown
-                    className={`h-4 w-4 transition-transform ${moreOpen ? "rotate-180" : ""}`}
-                  />
-                </button>
-                {moreOpen && (
-                  <div className="absolute right-0 top-9 z-10 w-52 rounded-xl border border-border bg-background shadow-xl p-1">
-                    <button
-                      onClick={onRequestDelete}
-                      className="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-medium text-red-600 hover:bg-red-50 dark:hover:bg-red-950/30 transition-colors"
-                    >
-                      <Trash2 className="h-3.5 w-3.5" />
-                      Excluir agendamento
-                    </button>
-                  </div>
-                )}
-              </div>
-            )}
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={requestDelete}
+                    className="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-medium text-red-600 hover:bg-red-50 dark:hover:bg-red-950/30 transition-colors"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                    Excluir agendamento
+                  </button>
+                </div>
+              )}
+            </div>
             <button
+              type="button"
               onClick={closeModal}
+              aria-label="Fechar"
               className="w-8 h-8 rounded-lg flex items-center justify-center text-muted-foreground hover:bg-muted transition-colors"
             >
               <X className="h-4 w-4" />
@@ -265,6 +279,63 @@ export const BookingDetailModal = ({
             )}
           </div>
         </div>
+
+        {/*
+          UX-10 — Confirmacao de exclusao com contexto.
+
+          O `AlertDialog` do Radix e modal, nao date para sair do lugar:
+          bloqueia o restante da tela, prende o foco, fecha com ESC e
+          devolve o foco ao voltar. `AlertDialogCancel` vem primeiro no DOM
+          (e, portanto, recebe o foco inicial), entao cancelar e o caminho
+          obvio e sem risco. O `AlertDialogAction` so fecha o dialogo se a
+          exclusao for confirmada — por isso o `preventDefault`, que mantem
+          o dialogo aberto (com o spinner) enquanto a gravacao acontece.
+        */}
+        <AlertDialog
+          open={deleteDialogOpen}
+          onOpenChange={(open) => {
+            if (!open) onCancelDelete();
+          }}
+        >
+          <AlertDialogContent className="max-w-md rounded-2xl">
+            <AlertDialogHeader>
+              <AlertDialogTitle className="text-lg">
+                <span className="flex items-center gap-3">
+                  <span className="w-10 h-10 rounded-full bg-destructive/10 flex items-center justify-center shrink-0">
+                    <AlertTriangle className="h-5 w-5 text-destructive" />
+                  </span>
+                  Excluir o agendamento de {patientName}?
+                </span>
+              </AlertDialogTitle>
+              <AlertDialogDescription className="text-sm text-muted-foreground leading-relaxed">
+                <span className="block">
+                  Todas as {sessionCount} {sessionCount === 1 ? "sessão" : "sessões"} do plano{" "}
+                  {first.plan_name} de {patientName} saem da agenda e do painel de agendamentos.
+                </span>
+                <span className="block mt-2">
+                  Esta ação é permanente e não pode ser desfeita. Se o agendamento estiver vinculado
+                  a um prontuário, a exclusão é bloqueada e o histórico clínico é preservado.
+                </span>
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter className="gap-2 sm:gap-2">
+              <AlertDialogCancel className="rounded-xl flex-1" onClick={onCancelDelete}>
+                Cancelar
+              </AlertDialogCancel>
+              <AlertDialogAction
+                onClick={(event) => {
+                  event.preventDefault();
+                  onConfirmDelete();
+                }}
+                disabled={deletingGroup}
+                aria-label={`Sim, excluir o agendamento de ${patientName}`}
+                className="rounded-xl flex-1 bg-destructive hover:bg-destructive/90 text-destructive-foreground"
+              >
+                {deletingGroup ? <Loader2 className="h-4 w-4 animate-spin" /> : "Sim, excluir"}
+              </AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
       </div>
     </AccessibleModal>
   );

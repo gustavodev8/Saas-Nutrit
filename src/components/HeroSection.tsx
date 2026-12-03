@@ -236,7 +236,7 @@ const HeroSection = () => {
 
                 {/* Seta esquerda */}
                 {items.length > 1 && (
-                  <button onClick={prev}
+                  <button onClick={prev} aria-label="Anterior"
                     className="absolute left-3 top-1/2 -translate-y-1/2 z-20 w-8 h-8 rounded-full bg-card/80 backdrop-blur-sm border border-border/50 flex items-center justify-center text-foreground shadow-md hover:bg-card transition-colors">
                     <ChevronLeft size={16} />
                   </button>
@@ -244,7 +244,7 @@ const HeroSection = () => {
 
                 {/* Seta direita */}
                 {items.length > 1 && (
-                  <button onClick={next}
+                  <button onClick={next} aria-label="Próximo"
                     className="absolute right-3 top-1/2 -translate-y-1/2 z-20 w-8 h-8 rounded-full bg-card/80 backdrop-blur-sm border border-border/50 flex items-center justify-center text-foreground shadow-md hover:bg-card transition-colors">
                     <ChevronRight size={16} />
                   </button>
@@ -257,6 +257,8 @@ const HeroSection = () => {
                 <div className="flex justify-center gap-1.5 mt-8">
                   {items.map((_, i) => (
                     <button key={i} onClick={() => setCurrent(i)}
+                      aria-label={`Ir para o resultado ${i + 1}`}
+                      aria-current={i === current ? "true" : undefined}
                       className={`rounded-full transition-all duration-300 ${
                         i === current ? "w-6 h-2 bg-primary" : "w-2 h-2 bg-border hover:bg-primary/40"
                       }`}

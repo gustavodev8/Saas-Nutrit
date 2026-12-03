@@ -148,14 +148,17 @@ export const NewBookingModal = ({
     setModalCalMonth(d.getMonth());
   };
 
-  const typeButtons = (label: string) => (
+  const typeButtons = (label: string, groupId: string) => (
     <div className="space-y-1.5">
-      <Label className="text-xs">{label}</Label>
-      <div className="flex gap-2 h-9">
+      <span id={groupId} className="text-xs font-medium leading-none">
+        {label}
+      </span>
+      <div className="flex gap-2 h-9" role="group" aria-labelledby={groupId}>
         {(["online", "presencial"] as const).map((t) => (
           <button
             key={t}
             type="button"
+            aria-pressed={newType === t}
             onClick={() => setNewType(t)}
             className={`flex-1 flex items-center justify-center gap-1.5 rounded-lg border text-xs font-medium transition-all ${
               newType === t
@@ -223,6 +226,7 @@ export const NewBookingModal = ({
       title="Nova consulta"
       variant="sheet"
       className="md:max-w-5xl"
+      hideCloseButton
     >
       <div
         className="w-full md:max-w-5xl bg-background rounded-t-2xl md:rounded-2xl shadow-2xl flex flex-col overflow-hidden"
@@ -246,7 +250,9 @@ export const NewBookingModal = ({
             </div>
           </div>
           <button
+            type="button"
             onClick={onClose}
+            aria-label="Fechar"
             className="w-7 h-7 rounded-full hover:bg-muted flex items-center justify-center text-muted-foreground"
           >
             <X className="h-4 w-4" />
@@ -274,9 +280,11 @@ export const NewBookingModal = ({
                   <div className="relative">
                     <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground/50" />
                     <Input
+                      id="new-booking-patient-search"
                       value={patientSearch}
                       onChange={(e) => setPatientSearch(e.target.value)}
                       placeholder="Digite nome, email, telefone ou CPF..."
+                      aria-label="Buscar paciente por nome, email, telefone ou CPF"
                       className="pl-8 h-9 text-sm"
                     />
                   </div>
@@ -320,10 +328,13 @@ export const NewBookingModal = ({
               ) : (
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div className="space-y-1.5 sm:col-span-2">
-                    <Label className="text-xs">Nome completo *</Label>
+                    <Label htmlFor="new-booking-name" className="text-xs">
+                      Nome completo *
+                    </Label>
                     <div className="relative">
                       <User className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground/50" />
                       <Input
+                        id="new-booking-name"
                         value={newName}
                         onChange={(e) => setNewName(e.target.value)}
                         placeholder="Nome do paciente"
@@ -356,10 +367,13 @@ export const NewBookingModal = ({
                     )}
                   </div>
                   <div className="space-y-1.5">
-                    <Label className="text-xs">Email</Label>
+                    <Label htmlFor="new-booking-email" className="text-xs">
+                      Email
+                    </Label>
                     <div className="relative">
                       <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground/50" />
                       <Input
+                        id="new-booking-email"
                         type="email"
                         value={newEmail}
                         onChange={(e) => setNewEmail(e.target.value)}
@@ -369,10 +383,13 @@ export const NewBookingModal = ({
                     </div>
                   </div>
                   <div className="space-y-1.5">
-                    <Label className="text-xs">Telefone</Label>
+                    <Label htmlFor="new-booking-phone" className="text-xs">
+                      Telefone
+                    </Label>
                     <div className="relative">
                       <Phone className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground/50" />
                       <Input
+                        id="new-booking-phone"
                         value={newPhone}
                         onChange={(e) => setNewPhone(e.target.value)}
                         placeholder="(00) 00000-0000"
@@ -391,8 +408,11 @@ export const NewBookingModal = ({
                   className={`grid gap-3 ${isAutoType || !newPlan ? "grid-cols-1 sm:grid-cols-2" : "grid-cols-1"}`}
                 >
                   <div className="space-y-1.5">
-                    <Label className="text-xs">Plano *</Label>
+                    <Label htmlFor="new-booking-plan" className="text-xs">
+                      Plano *
+                    </Label>
                     <select
+                      id="new-booking-plan"
                       value={newPlan}
                       onChange={(e) => {
                         const p = e.target.value;
@@ -435,8 +455,11 @@ export const NewBookingModal = ({
 
                   {newPlan === "__custom__" && (
                     <div className="space-y-1.5">
-                      <Label className="text-xs">Nome do plano</Label>
+                      <Label htmlFor="new-booking-custom-plan" className="text-xs">
+                        Nome do plano
+                      </Label>
                       <Input
+                        id="new-booking-custom-plan"
                         value={newCustomPlan}
                         onChange={(e) => setNewCustomPlan(e.target.value)}
                         placeholder="Ex: Protocolo Personalizado"
@@ -445,7 +468,8 @@ export const NewBookingModal = ({
                     </div>
                   )}
 
-                  {isProtocol && typeButtons("Modelo da primeira consulta *")}
+                  {isProtocol &&
+                    typeButtons("Modelo da primeira consulta *", "new-booking-consultation-model")}
                 </div>
               </div>
 
@@ -455,8 +479,11 @@ export const NewBookingModal = ({
                     Agenda
                   </p>
                   <div className="flex items-center gap-2">
-                    <Label className="text-xs text-muted-foreground">Limite de retornos:</Label>
+                    <Label htmlFor="new-booking-sessions" className="text-xs text-muted-foreground">
+                      Limite de retornos:
+                    </Label>
                     <input
+                      id="new-booking-sessions"
                       type="number"
                       min={1}
                       max={20}
@@ -470,8 +497,11 @@ export const NewBookingModal = ({
                 {newType === "presencial" && (
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 rounded-xl border border-border bg-muted/20 p-3">
                     <div className="space-y-1.5">
-                      <Label className="text-xs">Cidade do atendimento *</Label>
+                      <Label htmlFor="new-booking-city" className="text-xs">
+                        Cidade do atendimento *
+                      </Label>
                       <select
+                        id="new-booking-city"
                         value={manualCity}
                         onChange={(e) => setManualCity(e.target.value)}
                         className="w-full h-9 rounded-lg border border-input bg-background px-3 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
@@ -501,6 +531,7 @@ export const NewBookingModal = ({
                         <button
                           type="button"
                           onClick={() => changeMonth(-1)}
+                          aria-label="Mês anterior"
                           className="w-7 h-7 rounded-lg hover:bg-muted flex items-center justify-center text-muted-foreground"
                         >
                           <ChevronLeft className="h-3.5 w-3.5" />
@@ -514,6 +545,7 @@ export const NewBookingModal = ({
                         <button
                           type="button"
                           onClick={() => changeMonth(1)}
+                          aria-label="Próximo mês"
                           className="w-7 h-7 rounded-lg hover:bg-muted flex items-center justify-center text-muted-foreground"
                         >
                           <ChevronRight className="h-3.5 w-3.5" />
@@ -529,7 +561,13 @@ export const NewBookingModal = ({
                           </div>
                         ))}
                       </div>
-                      <div className="grid grid-cols-7 gap-0.5">{calendarCells}</div>
+                      <div
+                        className="grid grid-cols-7 gap-0.5"
+                        role="group"
+                        aria-label="Dias do mês"
+                      >
+                        {calendarCells}
+                      </div>
                       <p className="text-[10px] text-muted-foreground/50 mt-2 flex items-center gap-1">
                         <span className="w-1.5 h-1.5 rounded-full bg-primary/60 inline-block" />{" "}
                         horários disponíveis
@@ -561,7 +599,11 @@ export const NewBookingModal = ({
                               Sem horários para esta data
                             </p>
                           ) : (
-                            <div className="grid grid-cols-2 gap-1.5">
+                            <div
+                              className="grid grid-cols-2 gap-1.5"
+                              role="group"
+                              aria-label="Horários disponíveis"
+                            >
                               {timesForSelectedDate.map((t) => {
                                 const busy = modalSlotsBusy.includes(t);
                                 const selected = manualTime === t;
@@ -602,10 +644,17 @@ export const NewBookingModal = ({
               </div>
 
               <div className="pt-1 border-t border-border/50 space-y-2">
-                <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+                <p
+                  id="new-booking-payment-heading"
+                  className="text-xs font-semibold text-muted-foreground uppercase tracking-wider"
+                >
                   Pagamento
                 </p>
-                <div className="grid grid-cols-3 gap-2">
+                <div
+                  className="grid grid-cols-3 gap-2"
+                  role="group"
+                  aria-labelledby="new-booking-payment-heading"
+                >
                   {(
                     [
                       { value: "pending", label: "Pendente" },
@@ -616,6 +665,7 @@ export const NewBookingModal = ({
                     <button
                       key={option.value}
                       type="button"
+                      aria-pressed={newPaymentStatus === option.value}
                       onClick={() => setNewPaymentStatus(option.value)}
                       className={`h-9 rounded-lg border text-xs font-medium transition-all ${
                         newPaymentStatus === option.value
@@ -633,8 +683,11 @@ export const NewBookingModal = ({
               </div>
 
               <div className="pt-1 border-t border-border/50 space-y-1.5">
-                <Label className="text-xs">Observações (opcional)</Label>
+                <Label htmlFor="new-booking-notes" className="text-xs">
+                  Observações (opcional)
+                </Label>
                 <textarea
+                  id="new-booking-notes"
                   value={newNotes}
                   onChange={(e) => setNewNotes(e.target.value)}
                   placeholder="Objetivo, condições, anotações iniciais…"

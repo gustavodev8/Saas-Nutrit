@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { supabase } from "@/lib/supabase";
 
 const adminEmail = (import.meta.env.VITE_ADMIN_EMAIL as string | undefined)?.trim().toLowerCase() || null;
@@ -126,8 +126,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return true;
   }, [userEmail]);
 
+  // Sem memoizacao, cada render do AuthProvider criava um objeto de contexto
+  // novo e re-renderizava todos os consumidores de autenticação.
+  const value = useMemo<AuthContextValue>(
+    () => ({ isAuthenticated, authReady, userEmail, login, logout, changePassword }),
+    [isAuthenticated, authReady, userEmail, login, logout, changePassword],
+  );
+
   return (
-    <AuthContext.Provider value={{ isAuthenticated, authReady, userEmail, login, logout, changePassword }}>
+    <AuthContext.Provider value={value}>
       {children}
     </AuthContext.Provider>
   );

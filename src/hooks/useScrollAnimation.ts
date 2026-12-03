@@ -3,9 +3,9 @@ import { useEffect, useRef, useState } from "react";
 /**
  * Scroll-linked reveal animation.
  *
- * Reads the element's real position on every scroll tick so transitions
- * always fire while the element is still on screen — both entering and leaving,
- * in either scroll direction.
+ * Reads the element's real position on every scroll frame (throttled by
+ * requestAnimationFrame) so transitions always fire while the element is still
+ * on screen — both entering and leaving, in either scroll direction.
  *
  * Active zone: viewport minus 10% inset on top and bottom.
  * When any part of the element is inside this zone → visible.
@@ -45,8 +45,27 @@ export function useScrollAnimation() {
     // Run once immediately so elements already in view on mount are shown
     update();
 
-    window.addEventListener("scroll", update, { passive: true });
-    return () => window.removeEventListener("scroll", update);
+    // Throttle por requestAnimationFrame: no máximo uma leitura de layout
+    // por frame, independente de quantos eventos de scroll chegaram. Sem
+    // isto, cada instância do hook no scroll faria uma leitura de layout por
+    // evento, forcando reflows desnecessários.
+    let frame: number | null = null;
+    const schedule = () => {
+      if (frame !== null) return;
+      frame = window.requestAnimationFrame(() => {
+        frame = null;
+        update();
+      });
+    };
+
+    window.addEventListener("scroll", schedule, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", schedule);
+      if (frame !== null) {
+        window.cancelAnimationFrame(frame);
+        frame = null;
+      }
+    };
   }, []);
 
   const hiddenClass =
