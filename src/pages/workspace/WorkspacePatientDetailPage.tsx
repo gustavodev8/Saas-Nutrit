@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
 import {
   Activity, ArrowLeft, BookOpen, CalendarDays, ClipboardList, Copy, Dumbbell,
   FileDown, FileText, FlaskConical, LayoutDashboard, Loader2, Mail, MapPin, Pencil, Phone, Pill, Save, Trash2, User, UserRound, Users, Utensils,
@@ -16,16 +16,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { PatientAnthropometryTab } from "@/components/admin/patient/PatientAnthropometryTab";
-import { WorkspaceAnamnesisForm } from "@/components/workspace/WorkspaceAnamnesisForm";
-import { WorkspaceConsultasTab } from "@/components/workspace/WorkspaceConsultasTab";
-import { WorkspaceExamesTab } from "@/components/workspace/WorkspaceExamesTab";
-import { WorkspaceMeasurementCharts } from "@/components/workspace/WorkspaceMeasurementCharts";
-import { WorkspacePrescriptionTab } from "@/components/workspace/WorkspacePrescriptionTab";
-import { WorkspaceRecordatorioTab } from "@/components/workspace/WorkspaceRecordatorioTab";
-import { WorkspaceReportsTab } from "@/components/workspace/WorkspaceReportsTab";
 import { LeafLoader } from "@/components/workspace/LeafLoader";
-import { WorkspaceTrainingTab } from "@/components/workspace/WorkspaceTrainingTab";
 import { WorkspaceUseTemplateDialog } from "@/components/workspace/WorkspaceUseTemplateDialog";
 import { useWorkspaceAuth } from "@/contexts/WorkspaceAuthContext";
 import { isWorkspaceExamsEnabled } from "@/lib/workspaceExams";
@@ -61,6 +52,30 @@ interface TabDef {
 }
 
 // --- Constants ---------------------------------------------------------------
+
+// As abas do prontuário são módulos pesados (gráficos, formulários, geradores de
+// PDF). Importados estaticamente, entravam todos no mesmo chunk da página e eram
+// baixados junto com ela. Com `lazy`, cada aba vira um chunk próprio, baixado
+// somente quando a aba é aberta. Todos exportam por nome, então o `default` do
+// chunk precisa ser mapeado explicitamente.
+const PatientAnthropometryTab = lazy(() =>
+  import("@/components/admin/patient/PatientAnthropometryTab").then((m) => ({ default: m.PatientAnthropometryTab })));
+const WorkspaceAnamnesisForm = lazy(() =>
+  import("@/components/workspace/WorkspaceAnamnesisForm").then((m) => ({ default: m.WorkspaceAnamnesisForm })));
+const WorkspaceConsultasTab = lazy(() =>
+  import("@/components/workspace/WorkspaceConsultasTab").then((m) => ({ default: m.WorkspaceConsultasTab })));
+const WorkspaceExamesTab = lazy(() =>
+  import("@/components/workspace/WorkspaceExamesTab").then((m) => ({ default: m.WorkspaceExamesTab })));
+const WorkspaceMeasurementCharts = lazy(() =>
+  import("@/components/workspace/WorkspaceMeasurementCharts").then((m) => ({ default: m.WorkspaceMeasurementCharts })));
+const WorkspacePrescriptionTab = lazy(() =>
+  import("@/components/workspace/WorkspacePrescriptionTab").then((m) => ({ default: m.WorkspacePrescriptionTab })));
+const WorkspaceRecordatorioTab = lazy(() =>
+  import("@/components/workspace/WorkspaceRecordatorioTab").then((m) => ({ default: m.WorkspaceRecordatorioTab })));
+const WorkspaceReportsTab = lazy(() =>
+  import("@/components/workspace/WorkspaceReportsTab").then((m) => ({ default: m.WorkspaceReportsTab })));
+const WorkspaceTrainingTab = lazy(() =>
+  import("@/components/workspace/WorkspaceTrainingTab").then((m) => ({ default: m.WorkspaceTrainingTab })));
 
 const BASE_TABS: TabDef[] = [
   { key: "central",      label: "Central",      icon: <LayoutDashboard size={15} aria-hidden="true" /> },
@@ -503,6 +518,16 @@ export default function WorkspacePatientDetailPage() {
               className="pt-6 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
             >
 
+              {/* Abas carregadas sob demanda: o Suspense cobre todo o corpo das
+                  abas para que a troca de aba mostre o LeafLoader enquanto o
+                  chunk da aba é baixado. */}
+              <Suspense
+                fallback={
+                  <div className="rounded-md border bg-background p-8">
+                    <LeafLoader label="Carregando aba do prontuário..." />
+                  </div>
+                }
+              >
               {/* ── Central ── */}
               {activeTab === "central" && (
                 <div className="space-y-6">
@@ -891,6 +916,7 @@ export default function WorkspacePatientDetailPage() {
                   professional={{ name: professionalName, registration: professionalCrn, signatureUrl: professionalSignatureUrl }}
                 />
               )}
+              </Suspense>
 
               <AlertDialog
                 open={mealPlanToDelete !== null}

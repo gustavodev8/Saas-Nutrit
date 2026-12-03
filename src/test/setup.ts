@@ -1,5 +1,13 @@
 import "@testing-library/jest-dom";
+import { configure } from "@testing-library/react";
 import { vi } from "vitest";
+
+// `findBy*`/`waitFor` do Testing Library esperam no maximo 1 s pelo padrao.
+// A pagina de prontuario carrega as abas sob demanda (PERF-8), entao abrir
+// uma aba e esperar pelo conteudo dela passa a depender do carregamento do
+// chunk — o que pode passar de 1 s na primeira transformacao do modulo.
+// Sem esta folga, o teste falha por tempo, nao por comportamento.
+configure({ asyncUtilTimeout: 10_000 });
 
 // A suite de testes nao pode depender de um `.env` local: em CI nao existe
 // arquivo de ambiente, e `src/lib/supabase.ts` / `src/lib/workspaceSupabase.ts`
