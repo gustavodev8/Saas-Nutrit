@@ -101,7 +101,7 @@ export function WorkspaceDashboardPage() {
     if (!workspaceId) return;
     fetchDashboardData(workspaceId)
       .then(setData)
-      .catch(() => setData({ patientCount: 0, patientsThisMonth: 0, patientsWithRecentMeasurement: 0, recentPatients: [], consultationsThisMonth: 0, recentConsultations: [] }))
+      .catch(() => setData({ patientCount: 0, patientsThisMonth: 0, patientsWithRecentMeasurement: 0, recentPatients: [], consultationsThisMonth: 0, recentConsultations: [], displayName: null }))
       .finally(() => setLoading(false));
   }, [workspaceId]);
 
