@@ -125,6 +125,8 @@ export default function PatientPortalTraining() {
   }, [patient?.id, loadData]);
 
   const selectedPlan = plans.find((plan) => plan.id === selectedVersionId) ?? null;
+  const selectedPlanId = selectedPlan?.id ?? null;
+  const selectedSessionsCount = selectedPlan?.sessions.length ?? 0;
   const focusedSession = selectedPlan?.sessions.find((session) => session.id === focusedSessionId)
     ?? selectedPlan?.sessions[0]
     ?? null;
@@ -132,6 +134,20 @@ export default function PatientPortalTraining() {
     ? selectedPlan?.sessions.findIndex((session) => session.id === focusedSession.id) ?? -1
     : -1;
   const activeSession = selectedPlan?.sessions.find((session) => session.id === activeSessionId) ?? null;
+
+  // Lista de sessões com rolagem horizontal: o fade da direita só aparece quando há conteúdo fora da tela.
+  const sessionsScrollRef = useRef<HTMLDivElement>(null);
+  const [sessionsFadeRight, setSessionsFadeRight] = useState(false);
+  const updateSessionsFade = useCallback(() => {
+    const el = sessionsScrollRef.current;
+    if (!el) return;
+    setSessionsFadeRight(el.scrollLeft + el.clientWidth < el.scrollWidth - 4);
+  }, []);
+  useEffect(() => {
+    updateSessionsFade();
+    window.addEventListener("resize", updateSessionsFade);
+    return () => window.removeEventListener("resize", updateSessionsFade);
+  }, [updateSessionsFade, selectedPlanId, selectedSessionsCount]);
 
   if (!settings.navigation.training) {
     return (
@@ -403,33 +419,46 @@ export default function PatientPortalTraining() {
             </div>
 
             {selectedPlan.sessions.length > 0 ? (
-              <div className="-mx-4 overflow-x-auto px-4 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:mx-0 sm:px-0">
-                <nav aria-label="Navegar entre sessões" className="flex w-max min-w-full snap-x snap-mandatory gap-2 sm:w-auto sm:min-w-0">
-                  {selectedPlan.sessions.map((session, index) => {
-                    const isFocused = focusedSession?.id === session.id;
-                    return (
-                      <button
-                        key={session.id}
-                        type="button"
-                        aria-current={isFocused ? "step" : undefined}
-                        onClick={() => switchToSession(session.id)}
-                        className={`flex min-h-11 min-w-32 max-w-56 snap-start items-center gap-2 rounded-lg border px-3 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 sm:min-w-36 ${
-                          isFocused
-                            ? "border-primary bg-primary/10 text-primary"
-                            : "border-border/60 bg-card text-muted-foreground hover:border-primary/25 hover:bg-primary/[0.025]"
-                        }`}
-                      >
-                        <span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-xs font-bold ${isFocused ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground"}`}>
-                          {String.fromCharCode(65 + index)}
-                        </span>
-                        <span className="min-w-0">
-                          <span className="block truncate text-xs font-semibold">{session.title}</span>
-                          <span className="mt-0.5 block text-[10px] opacity-75">{session.exercises.length} {session.exercises.length === 1 ? "exercício" : "exercícios"}</span>
-                        </span>
-                      </button>
-                    );
-                  })}
-                </nav>
+              <div className="relative -mx-4 sm:mx-0">
+                <div
+                  ref={sessionsScrollRef}
+                  onScroll={updateSessionsFade}
+                  role="group"
+                  aria-label="Sessões da ficha — deslize para o lado para ver todas as sessões"
+                  className="overflow-x-auto px-4 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:px-0"
+                >
+                  <nav aria-label="Navegar entre sessões" className="flex w-max min-w-full snap-x snap-mandatory gap-2 sm:w-auto sm:min-w-0">
+                    {selectedPlan.sessions.map((session, index) => {
+                      const isFocused = focusedSession?.id === session.id;
+                      return (
+                        <button
+                          key={session.id}
+                          type="button"
+                          aria-current={isFocused ? "true" : undefined}
+                          onClick={() => switchToSession(session.id)}
+                          className={`flex min-h-11 min-w-32 max-w-56 snap-start items-center gap-2 rounded-lg border px-3 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 sm:min-w-36 ${
+                            isFocused
+                              ? "border-primary bg-primary/10 text-primary"
+                              : "border-border/60 bg-card text-muted-foreground hover:border-primary/25 hover:bg-primary/[0.025]"
+                          }`}
+                        >
+                          <span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-xs font-bold ${isFocused ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground"}`}>
+                            {String.fromCharCode(65 + index)}
+                          </span>
+                          <span className="min-w-0">
+                            <span className="block truncate text-xs font-semibold">{session.title}</span>
+                            <span className="mt-0.5 block text-[10px] opacity-75">{session.exercises.length} {session.exercises.length === 1 ? "exercício" : "exercícios"}</span>
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </nav>
+                </div>
+                {/* Fade na borda direita: avisa que há mais sessões à direita quando a lista realmente rola. */}
+                <div
+                  aria-hidden="true"
+                  className={`pointer-events-none absolute inset-y-0 right-0 z-10 w-10 bg-gradient-to-l from-card to-transparent transition-opacity duration-200 ${sessionsFadeRight ? "opacity-100" : "opacity-0"}`}
+                />
               </div>
             ) : null}
 

@@ -637,7 +637,7 @@ export default function AdminPacientes() {
                 <button
                   onClick={(e) => patient.id !== undefined && handleDelete(e, patient.id)}
                   disabled={deletingId === patient.id}
-                  className="flex h-8 w-8 items-center justify-center rounded-lg text-[#9aa69f] opacity-0 transition-all hover:bg-red-50 hover:text-red-600 group-hover:opacity-100 focus:opacity-100 focus-visible:opacity-100 disabled:opacity-40"
+                  className="flex h-8 w-8 items-center justify-center rounded-lg text-[#9aa69f] opacity-0 transition-all hover:bg-red-50 hover:text-red-600 group-hover:opacity-100 focus:opacity-100 focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500/70 disabled:opacity-40"
                   aria-label="Excluir"
                 >
                   {deletingId === patient.id

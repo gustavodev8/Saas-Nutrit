@@ -228,14 +228,16 @@ export default function WorkspaceShell() {
           </button>
         </div>
 
-        {/* Collapse toggle */}
+        {/* Collapse toggle — área de toque de 44x44px; o círculo visual de 28px fica dentro do alvo. */}
         <button
           type="button"
           onClick={() => setCollapsed((v) => !v)}
           aria-label={collapsed ? "Expandir menu" : "Recolher menu"}
-          className="absolute -right-3 top-[52px] z-10 flex h-7 w-7 items-center justify-center rounded-full border border-border/80 bg-background text-muted-foreground shadow-sm transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="group absolute -right-5 top-[44px] z-10 flex h-11 w-11 items-center justify-center rounded-full focus-visible:outline-none"
         >
-          {collapsed ? <ChevronRight size={13} /> : <ChevronLeft size={13} />}
+          <span className="flex h-7 w-7 items-center justify-center rounded-full border border-border/80 bg-background text-muted-foreground shadow-sm transition-colors group-hover:text-foreground group-focus-visible:outline-none group-focus-visible:ring-2 group-focus-visible:ring-ring">
+            {collapsed ? <ChevronRight size={13} /> : <ChevronLeft size={13} />}
+          </span>
         </button>
       </aside>
 
