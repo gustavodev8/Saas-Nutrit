@@ -1,7 +1,6 @@
 import { ArrowRight, CalendarCheck, FileText, Paperclip, Pencil, Trash2, X } from "lucide-react";
 import {
   Dialog,
-  DialogClose,
   DialogContent,
   DialogDescription,
   DialogFooter,
@@ -26,10 +25,6 @@ const CONTENT_CLASS =
   "data-[state=open]:[--tw-enter-translate-x:0px] data-[state=open]:[--tw-enter-translate-y:0px] data-[state=open]:[--tw-enter-scale:1] " +
   "data-[state=closed]:[--tw-exit-translate-x:0px] data-[state=closed]:[--tw-exit-translate-y:0px] data-[state=closed]:[--tw-exit-scale:1] " +
   "[&>button:last-child]:[display:none]";
-
-/** Botão de fechar no canto superior direito (substitui o do shadcn). */
-const CLOSE_BUTTON_CLASS =
-  "absolute right-4 top-4 rounded-sm opacity-70 ring-offset-background transition-opacity hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:pointer-events-none";
 
 interface RecordDetailModalProps {
   record: ConsultationRecord | null;
@@ -85,10 +80,6 @@ export const RecordDetailModal = ({
         aqui para garantir a semântica modal esperada.
       */}
       <DialogContent aria-modal="true" className={CONTENT_CLASS}>
-        <DialogClose className={CLOSE_BUTTON_CLASS}>
-          <X className="h-4 w-4" />
-          <span className="sr-only">Fechar</span>
-        </DialogClose>
         <div
           className="bg-background rounded-t-2xl md:rounded-2xl shadow-2xl w-full md:max-w-lg flex flex-col max-h-[92svh] md:max-h-[88vh] overflow-hidden"
           onClick={(event) => event.stopPropagation()}
@@ -146,91 +137,93 @@ export const RecordDetailModal = ({
             </div>
           </DialogHeader>
 
-        <div className="flex-1 overflow-y-auto px-5 py-5 space-y-5">
-          {record.notes && (
-            <div className="space-y-2">
-              <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/40">
-                Observações da consulta
-              </p>
-              <p className="text-sm text-foreground/85 leading-relaxed whitespace-pre-wrap">
-                {record.notes}
-              </p>
-            </div>
-          )}
-
-          {record.next_steps && (
-            <div className="space-y-2">
-              <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/40">
-                Próximos passos
-              </p>
-              <div className="border-l-2 border-primary/30 pl-3">
+          <div className="flex-1 overflow-y-auto px-5 py-5 space-y-5">
+            {record.notes && (
+              <div className="space-y-2">
+                <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/40">
+                  Observações da consulta
+                </p>
                 <p className="text-sm text-foreground/85 leading-relaxed whitespace-pre-wrap">
-                  {record.next_steps}
+                  {record.notes}
                 </p>
               </div>
-            </div>
-          )}
+            )}
 
-          {record.next_return_date && (
-            <div className="flex items-center gap-2.5 px-3.5 py-3 rounded-lg bg-primary/5 border border-primary/20">
-              <CalendarCheck className="h-4 w-4 text-primary shrink-0" />
-              <div>
-                <p className="text-[10px] text-primary/60 font-medium">Próximo retorno agendado</p>
-                <p className="text-sm font-semibold text-primary mt-0.5">
-                  {new Date(record.next_return_date + "T12:00:00").toLocaleDateString("pt-BR", {
-                    weekday: "long",
-                    day: "2-digit",
-                    month: "long",
-                    year: "numeric",
-                  })}
+            {record.next_steps && (
+              <div className="space-y-2">
+                <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/40">
+                  Próximos passos
+                </p>
+                <div className="border-l-2 border-primary/30 pl-3">
+                  <p className="text-sm text-foreground/85 leading-relaxed whitespace-pre-wrap">
+                    {record.next_steps}
+                  </p>
+                </div>
+              </div>
+            )}
+
+            {record.next_return_date && (
+              <div className="flex items-center gap-2.5 px-3.5 py-3 rounded-lg bg-primary/5 border border-primary/20">
+                <CalendarCheck className="h-4 w-4 text-primary shrink-0" />
+                <div>
+                  <p className="text-[10px] text-primary/60 font-medium">
+                    Próximo retorno agendado
+                  </p>
+                  <p className="text-sm font-semibold text-primary mt-0.5">
+                    {new Date(record.next_return_date + "T12:00:00").toLocaleDateString("pt-BR", {
+                      weekday: "long",
+                      day: "2-digit",
+                      month: "long",
+                      year: "numeric",
+                    })}
+                  </p>
+                </div>
+              </div>
+            )}
+
+            {record.files && record.files.length > 0 && (
+              <div className="space-y-2">
+                <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/40">
+                  Arquivos{" "}
+                  <span className="normal-case font-normal tracking-normal text-muted-foreground/30">
+                    ({record.files.length})
+                  </span>
+                </p>
+                <div className="flex flex-col gap-1.5">
+                  {record.files.map((file, index) => (
+                    <a
+                      key={`${file.url}-${index}`}
+                      href={file.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="flex items-center gap-2.5 px-3 py-2.5 rounded-lg bg-muted/50 hover:bg-muted border border-border/50 hover:border-border text-sm text-foreground/80 hover:text-foreground transition-all group/file"
+                    >
+                      <Paperclip className="h-3.5 w-3.5 text-muted-foreground/50 shrink-0 group-hover/file:text-primary transition-colors" />
+                      <span className="flex-1 truncate font-medium">{file.name}</span>
+                      <ArrowRight className="h-3 w-3 text-muted-foreground/30 shrink-0 group-hover/file:text-primary transition-colors" />
+                    </a>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {isEmpty && (
+              <div className="flex flex-col items-center justify-center py-12 text-center">
+                <FileText className="h-8 w-8 text-muted-foreground/20 mb-3" />
+                <p className="text-sm text-muted-foreground">
+                  Nenhuma informação registrada neste prontuário.
                 </p>
               </div>
-            </div>
-          )}
+            )}
+          </div>
 
-          {record.files && record.files.length > 0 && (
-            <div className="space-y-2">
-              <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/40">
-                Arquivos{" "}
-                <span className="normal-case font-normal tracking-normal text-muted-foreground/30">
-                  ({record.files.length})
-                </span>
-              </p>
-              <div className="flex flex-col gap-1.5">
-                {record.files.map((file, index) => (
-                  <a
-                    key={`${file.url}-${index}`}
-                    href={file.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex items-center gap-2.5 px-3 py-2.5 rounded-lg bg-muted/50 hover:bg-muted border border-border/50 hover:border-border text-sm text-foreground/80 hover:text-foreground transition-all group/file"
-                  >
-                    <Paperclip className="h-3.5 w-3.5 text-muted-foreground/50 shrink-0 group-hover/file:text-primary transition-colors" />
-                    <span className="flex-1 truncate font-medium">{file.name}</span>
-                    <ArrowRight className="h-3 w-3 text-muted-foreground/30 shrink-0 group-hover/file:text-primary transition-colors" />
-                  </a>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {isEmpty && (
-            <div className="flex flex-col items-center justify-center py-12 text-center">
-              <FileText className="h-8 w-8 text-muted-foreground/20 mb-3" />
-              <p className="text-sm text-muted-foreground">
-                Nenhuma informação registrada neste prontuário.
-              </p>
-            </div>
-          )}
+          <DialogFooter className="flex-col gap-0 px-5 py-4 border-t border-border shrink-0 sm:justify-start sm:space-x-0">
+            <Button className="w-full h-9 rounded-lg text-sm gap-2" onClick={editRecord}>
+              <Pencil className="h-3.5 w-3.5" />
+              Editar prontuário
+            </Button>
+          </DialogFooter>
         </div>
-
-        <DialogFooter className="flex-col gap-0 px-5 py-4 border-t border-border shrink-0 sm:justify-start sm:space-x-0">
-          <Button className="w-full h-9 rounded-lg text-sm gap-2" onClick={editRecord}>
-            <Pencil className="h-3.5 w-3.5" />
-            Editar prontuário
-          </Button>
-        </DialogFooter>
-      </div>
       </DialogContent>
     </Dialog>
   );

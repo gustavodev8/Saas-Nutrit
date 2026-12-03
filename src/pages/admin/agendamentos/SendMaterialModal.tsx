@@ -1,7 +1,6 @@
 import { Loader2, Paperclip, Send, X } from "lucide-react";
 import {
   Dialog,
-  DialogClose,
   DialogContent,
   DialogDescription,
   DialogFooter,
@@ -27,10 +26,6 @@ const CONTENT_CLASS =
   "data-[state=open]:[--tw-enter-translate-x:0px] data-[state=open]:[--tw-enter-translate-y:0px] data-[state=open]:[--tw-enter-scale:1] " +
   "data-[state=closed]:[--tw-exit-translate-x:0px] data-[state=closed]:[--tw-exit-translate-y:0px] data-[state=closed]:[--tw-exit-scale:1] " +
   "[&>button:last-child]:[display:none]";
-
-/** Botão de fechar no canto superior direito (substitui o do shadcn). */
-const CLOSE_BUTTON_CLASS =
-  "absolute right-4 top-4 rounded-sm opacity-70 ring-offset-background transition-opacity hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:pointer-events-none";
 
 const initials = (name: string) =>
   name
@@ -89,10 +84,6 @@ export const SendMaterialModal = ({
         aqui para garantir a semântica modal esperada.
       */}
       <DialogContent aria-modal="true" className={CONTENT_CLASS}>
-        <DialogClose className={CLOSE_BUTTON_CLASS}>
-          <X className="h-4 w-4" />
-          <span className="sr-only">Fechar</span>
-        </DialogClose>
         <div className="bg-background rounded-t-2xl md:rounded-xl border border-border shadow-2xl w-full md:max-w-lg max-h-[92svh] md:max-h-[90vh] flex flex-col">
           <DialogHeader className="flex-row items-center gap-3 px-6 py-4 border-b border-border shrink-0 space-y-0 text-left">
             <DialogTitle className="sr-only">Enviar material ao paciente</DialogTitle>
@@ -115,101 +106,107 @@ export const SendMaterialModal = ({
             </button>
           </DialogHeader>
 
-        <div className="px-6 py-5 space-y-4 overflow-y-auto flex-1">
-          <div className="space-y-1.5">
-            <label className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground/40">
-              Assunto
-            </label>
-            <input
-              type="text"
-              value={subject}
-              onChange={(event) => setSubject(event.target.value)}
-              placeholder="Ex: Seu protocolo alimentar personalizado"
-              className="w-full px-3 py-2 rounded-md border border-border bg-background text-sm focus:outline-none focus:ring-2 focus:ring-primary/20"
-            />
-          </div>
-
-          <div className="space-y-1.5">
-            <label className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground/40">
-              Mensagem
-            </label>
-            <textarea
-              value={body}
-              onChange={(event) => setBody(event.target.value)}
-              rows={5}
-              placeholder={`Olá, ${target.client_name.split(" ")[0]}!\n\nSegue em anexo o seu protocolo alimentar...`}
-              className="w-full px-3 py-2 rounded-md border border-border bg-background text-sm resize-none focus:outline-none focus:ring-2 focus:ring-primary/20 placeholder:text-muted-foreground/30"
-            />
-          </div>
-
-          <div className="space-y-2">
-            <div className="flex items-center justify-between">
+          <div className="px-6 py-5 space-y-4 overflow-y-auto flex-1">
+            <div className="space-y-1.5">
               <label className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground/40">
-                Anexos
+                Assunto
               </label>
-              {files.length > 0 && (
-                <span className="text-xs text-muted-foreground tabular-nums">
-                  {formatBytes(files.reduce((acc, file) => acc + file.size, 0))} / 10 MB
-                </span>
-              )}
+              <input
+                type="text"
+                value={subject}
+                onChange={(event) => setSubject(event.target.value)}
+                placeholder="Ex: Seu protocolo alimentar personalizado"
+                className="w-full px-3 py-2 rounded-md border border-border bg-background text-sm focus:outline-none focus:ring-2 focus:ring-primary/20"
+              />
             </div>
 
-            {files.length > 0 && (
-              <div className="flex flex-wrap gap-2">
-                {files.map((file, index) => (
-                  <div
-                    key={`${file.name}-${index}`}
-                    className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-md bg-muted border border-border/50 text-xs text-foreground/80"
-                  >
-                    <Paperclip className="h-3 w-3 text-muted-foreground shrink-0" />
-                    <span className="truncate max-w-[160px]">{file.name}</span>
-                    <span className="text-muted-foreground shrink-0">{formatBytes(file.size)}</span>
-                    <button
-                      onClick={() => onRemoveFile(index)}
-                      className="ml-0.5 text-muted-foreground hover:text-red-500 transition-colors"
-                    >
-                      <X className="h-3 w-3" />
-                    </button>
-                  </div>
-                ))}
-              </div>
-            )}
-
-            <label className="flex items-center gap-2 px-4 py-3 rounded-md border border-dashed border-border hover:border-primary/40 hover:bg-muted/30 cursor-pointer transition-colors group">
-              <Paperclip className="h-3.5 w-3.5 text-muted-foreground/50 group-hover:text-primary transition-colors shrink-0" />
-              <span className="text-xs text-muted-foreground/70 group-hover:text-foreground transition-colors">
-                Adicionar arquivo — PDF, DOCX, XLSX, imagem (máx. 10 MB)
-              </span>
-              <input
-                type="file"
-                multiple
-                className="hidden"
-                accept=".pdf,.doc,.docx,.xls,.xlsx,.csv,.png,.jpg,.jpeg,.zip"
-                onChange={onAddFiles}
+            <div className="space-y-1.5">
+              <label className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground/40">
+                Mensagem
+              </label>
+              <textarea
+                value={body}
+                onChange={(event) => setBody(event.target.value)}
+                rows={5}
+                placeholder={`Olá, ${target.client_name.split(" ")[0]}!\n\nSegue em anexo o seu protocolo alimentar...`}
+                className="w-full px-3 py-2 rounded-md border border-border bg-background text-sm resize-none focus:outline-none focus:ring-2 focus:ring-primary/20 placeholder:text-muted-foreground/30"
               />
-            </label>
-          </div>
-        </div>
+            </div>
 
-        <DialogFooter className="flex-row gap-2 px-6 py-4 border-t border-border shrink-0 sm:justify-start sm:space-x-0">
-          <Button
-            variant="outline"
-            className="flex-1 h-9 rounded-md text-sm"
-            onClick={onClose}
-            disabled={sending}
-          >
-            Cancelar
-          </Button>
-          <Button
-            className="flex-1 h-9 rounded-md text-sm gap-2"
-            onClick={onSubmit}
-            disabled={sending || !subject.trim() || !body.trim()}
-          >
-            {sending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
-            Enviar email
-          </Button>
-        </DialogFooter>
-      </div>
+            <div className="space-y-2">
+              <div className="flex items-center justify-between">
+                <label className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground/40">
+                  Anexos
+                </label>
+                {files.length > 0 && (
+                  <span className="text-xs text-muted-foreground tabular-nums">
+                    {formatBytes(files.reduce((acc, file) => acc + file.size, 0))} / 10 MB
+                  </span>
+                )}
+              </div>
+
+              {files.length > 0 && (
+                <div className="flex flex-wrap gap-2">
+                  {files.map((file, index) => (
+                    <div
+                      key={`${file.name}-${index}`}
+                      className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-md bg-muted border border-border/50 text-xs text-foreground/80"
+                    >
+                      <Paperclip className="h-3 w-3 text-muted-foreground shrink-0" />
+                      <span className="truncate max-w-[160px]">{file.name}</span>
+                      <span className="text-muted-foreground shrink-0">
+                        {formatBytes(file.size)}
+                      </span>
+                      <button
+                        onClick={() => onRemoveFile(index)}
+                        className="ml-0.5 text-muted-foreground hover:text-red-500 transition-colors"
+                      >
+                        <X className="h-3 w-3" />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              <label className="flex items-center gap-2 px-4 py-3 rounded-md border border-dashed border-border hover:border-primary/40 hover:bg-muted/30 cursor-pointer transition-colors group">
+                <Paperclip className="h-3.5 w-3.5 text-muted-foreground/50 group-hover:text-primary transition-colors shrink-0" />
+                <span className="text-xs text-muted-foreground/70 group-hover:text-foreground transition-colors">
+                  Adicionar arquivo — PDF, DOCX, XLSX, imagem (máx. 10 MB)
+                </span>
+                <input
+                  type="file"
+                  multiple
+                  className="hidden"
+                  accept=".pdf,.doc,.docx,.xls,.xlsx,.csv,.png,.jpg,.jpeg,.zip"
+                  onChange={onAddFiles}
+                />
+              </label>
+            </div>
+          </div>
+
+          <DialogFooter className="flex-row gap-2 px-6 py-4 border-t border-border shrink-0 sm:justify-start sm:space-x-0">
+            <Button
+              variant="outline"
+              className="flex-1 h-9 rounded-md text-sm"
+              onClick={onClose}
+              disabled={sending}
+            >
+              Cancelar
+            </Button>
+            <Button
+              className="flex-1 h-9 rounded-md text-sm gap-2"
+              onClick={onSubmit}
+              disabled={sending || !subject.trim() || !body.trim()}
+            >
+              {sending ? (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              ) : (
+                <Send className="h-4 w-4" />
+              )}
+              Enviar email
+            </Button>
+          </DialogFooter>
+        </div>
       </DialogContent>
     </Dialog>
   );
