@@ -1,8 +1,36 @@
 import { Loader2, Paperclip, Send, X } from "lucide-react";
-import { AccessibleModal } from "@/components/AccessibleModal";
+import {
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import type { Booking } from "@/lib/supabase";
 import type { AttachmentFile } from "./useSendMaterial";
+
+/**
+ * Classes do painel do diálogo.
+ *
+ * Reproduzem as mesmas regras visuais que o modal usava antes da migração
+ * para o `Dialog` do Radix (bottom-sheet no mobile, centralizado no desktop).
+ * Os utilitários extras neutralizam o `DialogContent` padrão do shadcn
+ * (grade, padding, sombras, cantos e animação de zoom/slide) para que a
+ * troca seja apenas de casca de acessibilidade.
+ */
+const CONTENT_CLASS =
+  "fixed inset-x-0 bottom-0 left-0 top-auto z-50 flex w-full max-w-none translate-x-0 translate-y-0 flex-col gap-0 rounded-t-2xl border border-border bg-background p-0 shadow-2xl focus:outline-none sm:rounded-t-2xl sm:rounded-b-none md:bottom-auto md:left-1/2 md:top-1/2 md:max-h-[90dvh] md:w-auto md:-translate-x-1/2 md:-translate-y-1/2 md:rounded-2xl md:max-w-lg " +
+  "data-[state=open]:animate-in data-[state=closed]:animate-out " +
+  "data-[state=open]:[--tw-enter-translate-x:0px] data-[state=open]:[--tw-enter-translate-y:0px] data-[state=open]:[--tw-enter-scale:1] " +
+  "data-[state=closed]:[--tw-exit-translate-x:0px] data-[state=closed]:[--tw-exit-translate-y:0px] data-[state=closed]:[--tw-exit-scale:1] " +
+  "[&>button:last-child]:[display:none]";
+
+/** Botão de fechar no canto superior direito (substitui o do shadcn). */
+const CLOSE_BUTTON_CLASS =
+  "absolute right-4 top-4 rounded-sm opacity-70 ring-offset-background transition-opacity hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:pointer-events-none";
 
 const initials = (name: string) =>
   name
@@ -49,31 +77,43 @@ export const SendMaterialModal = ({
   if (!target) return null;
 
   return (
-    <AccessibleModal
+    <Dialog
       open
       onOpenChange={(next) => {
         if (!next) onClose();
       }}
-      title="Enviar material ao paciente"
-      variant="sheet"
-      className="md:max-w-lg"
     >
-      <div className="bg-background rounded-t-2xl md:rounded-xl border border-border shadow-2xl w-full md:max-w-lg max-h-[92svh] md:max-h-[90vh] flex flex-col">
-        <div className="flex items-center gap-3 px-6 py-4 border-b border-border shrink-0">
-          <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center shrink-0">
-            <span className="text-xs font-bold text-primary">{initials(target.client_name)}</span>
-          </div>
-          <div className="flex-1 min-w-0">
-            <p className="text-sm font-semibold text-foreground truncate">{target.client_name}</p>
-            <p className="text-xs text-muted-foreground mt-0.5 truncate">{target.client_email}</p>
-          </div>
-          <button
-            onClick={onClose}
-            className="w-7 h-7 rounded-md flex items-center justify-center text-muted-foreground hover:bg-muted hover:text-foreground transition-colors shrink-0"
-          >
-            <X className="h-4 w-4" />
-          </button>
-        </div>
+      {/*
+        O Radix 1.1.x não emite `aria-modal` (só `role="dialog"`,
+        `aria-labelledby` e `aria-describedby`), então o atributo é declarado
+        aqui para garantir a semântica modal esperada.
+      */}
+      <DialogContent aria-modal="true" className={CONTENT_CLASS}>
+        <DialogClose className={CLOSE_BUTTON_CLASS}>
+          <X className="h-4 w-4" />
+          <span className="sr-only">Fechar</span>
+        </DialogClose>
+        <div className="bg-background rounded-t-2xl md:rounded-xl border border-border shadow-2xl w-full md:max-w-lg max-h-[92svh] md:max-h-[90vh] flex flex-col">
+          <DialogHeader className="flex-row items-center gap-3 px-6 py-4 border-b border-border shrink-0 space-y-0 text-left">
+            <DialogTitle className="sr-only">Enviar material ao paciente</DialogTitle>
+            <DialogDescription className="sr-only">
+              Escreva a mensagem e anexe o material que será enviado ao paciente por e-mail.
+            </DialogDescription>
+            <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center shrink-0">
+              <span className="text-xs font-bold text-primary">{initials(target.client_name)}</span>
+            </div>
+            <div className="flex-1 min-w-0">
+              <p className="text-sm font-semibold text-foreground truncate">{target.client_name}</p>
+              <p className="text-xs text-muted-foreground mt-0.5 truncate">{target.client_email}</p>
+            </div>
+            <button
+              onClick={onClose}
+              aria-label="Fechar"
+              className="w-7 h-7 rounded-md flex items-center justify-center text-muted-foreground hover:bg-muted hover:text-foreground transition-colors shrink-0"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          </DialogHeader>
 
         <div className="px-6 py-5 space-y-4 overflow-y-auto flex-1">
           <div className="space-y-1.5">
@@ -151,7 +191,7 @@ export const SendMaterialModal = ({
           </div>
         </div>
 
-        <div className="flex gap-2 px-6 py-4 border-t border-border shrink-0">
+        <DialogFooter className="flex-row gap-2 px-6 py-4 border-t border-border shrink-0 sm:justify-start sm:space-x-0">
           <Button
             variant="outline"
             className="flex-1 h-9 rounded-md text-sm"
@@ -168,8 +208,9 @@ export const SendMaterialModal = ({
             {sending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
             Enviar email
           </Button>
-        </div>
+        </DialogFooter>
       </div>
-    </AccessibleModal>
+      </DialogContent>
+    </Dialog>
   );
 };

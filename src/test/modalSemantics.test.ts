@@ -9,6 +9,9 @@ import { describe, expect, it } from "vitest";
  *
  * O app tinha 19 modais customizados sem `role="dialog"`, `aria-modal`, focus
  * trap ou ESC. Todos passaram a usar `AccessibleModal` (Radix + aria-modal).
+ * UX-2 migrou cinco modais de agendamento para os primitivos `Dialog` do
+ * Radix (`src/components/ui/dialog`), que também entregam `role="dialog"`,
+ * focus trap e ESC — e exigem `aria-modal` declarado pelo proprio modal.
  * Este teste le o codigo-fonte e falha se um container de modal "solto"
  * reaparecer.
  *
@@ -65,7 +68,7 @@ describe("C-01 — semantica de dialogo nos modais", () => {
     expect(source).toContain('aria-modal="true"');
   });
 
-  it("os modais de agendamento usam AccessibleModal", () => {
+  it("os modais de agendamento usam AccessibleModal ou o Dialog do Radix", () => {
     const agendamentos = join(SRC, "pages", "admin", "agendamentos");
     const modais = readdirSync(agendamentos).filter((f) => /Modal\.tsx$/.test(f));
 
@@ -73,7 +76,24 @@ describe("C-01 — semantica de dialogo nos modais", () => {
 
     for (const modal of modais) {
       const source = readFileSync(join(agendamentos, modal), "utf8");
-      expect(source, `${modal} nao usa AccessibleModal`).toContain("AccessibleModal");
+
+      // UX-2: cinco modais migraram do wrapper `AccessibleModal` para os
+      // primitivos `Dialog` do Radix (`src/components/ui/dialog`). Os dois
+      // caminhos usam o Radix Dialog por baixo.
+      const usaAccessibleModal = source.includes("AccessibleModal");
+      const usaDialogDoRadix = source.includes('from "@/components/ui/dialog"');
+
+      expect(
+        usaAccessibleModal || usaDialogDoRadix,
+        `${modal} nao usa AccessibleModal nem o Dialog do Radix`,
+      ).toBe(true);
+
+      // O Radix 1.1.x nao emite `aria-modal`; quem usa o Dialog do Radix
+      // diretamente precisa declarar o atributo.
+      if (usaDialogDoRadix && !usaAccessibleModal) {
+        expect(source, `${modal} nao declara aria-modal`).toContain('aria-modal="true"');
+      }
+
       expect(source, `${modal} ainda tem container solto de modal`).not.toMatch(
         /fixed inset-0/,
       );

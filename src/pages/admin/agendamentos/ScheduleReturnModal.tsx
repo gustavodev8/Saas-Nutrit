@@ -1,8 +1,36 @@
 import { CalendarPlus, Loader2, X } from "lucide-react";
-import { AccessibleModal } from "@/components/AccessibleModal";
+import {
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import type { Booking } from "@/lib/supabase";
 import { CITIES } from "./bookingDateUtils";
+
+/**
+ * Classes do painel do diálogo.
+ *
+ * Reproduzem as mesmas regras visuais que o modal usava antes da migração
+ * para o `Dialog` do Radix (centralizado em todas as larguras). Os
+ * utilitários extras neutralizam o `DialogContent` padrão do shadcn (grade,
+ * padding, sombras, cantos e animação de zoom/slide) para que a troca seja
+ * apenas de casca de acessibilidade.
+ */
+const CONTENT_CLASS =
+  "fixed left-1/2 top-1/2 z-50 flex w-full max-w-md max-h-[90dvh] -translate-x-1/2 -translate-y-1/2 flex-col gap-0 rounded-2xl border border-border bg-background p-0 shadow-2xl focus:outline-none sm:rounded-t-2xl sm:rounded-b-2xl " +
+  "data-[state=open]:animate-in data-[state=closed]:animate-out " +
+  "data-[state=open]:[--tw-enter-translate-x:0px] data-[state=open]:[--tw-enter-translate-y:0px] data-[state=open]:[--tw-enter-scale:1] " +
+  "data-[state=closed]:[--tw-exit-translate-x:0px] data-[state=closed]:[--tw-exit-translate-y:0px] data-[state=closed]:[--tw-exit-scale:1] " +
+  "[&>button:last-child]:[display:none]";
+
+/** Botão de fechar no canto superior direito (substitui o do shadcn). */
+const CLOSE_BUTTON_CLASS =
+  "absolute right-4 top-4 rounded-sm opacity-70 ring-offset-background transition-opacity hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:pointer-events-none";
 
 interface ScheduleReturnModalProps {
   booking: Booking | null;
@@ -48,28 +76,41 @@ export const ScheduleReturnModal = ({
   const times = selectedDate ? getTimesForDate(selectedDate, returnType) : [];
 
   return (
-    <AccessibleModal
+    <Dialog
       open
       onOpenChange={(next) => {
         if (!next) onClose();
       }}
-      title="Agendar proximo retorno"
-      variant="center"
-      className="max-w-md"
     >
-      <div className="bg-card rounded-lg border border-border shadow-2xl w-full max-w-md">
-        <div className="flex items-center justify-between px-6 py-4 border-b border-border">
-          <div className="flex items-center gap-2">
-            <CalendarPlus className="h-4 w-4 text-primary" />
-            <h2 className="font-semibold text-sm">Agendar próximo retorno</h2>
-          </div>
-          <button
-            onClick={onClose}
-            className="w-7 h-7 rounded hover:bg-muted flex items-center justify-center text-muted-foreground transition-colors"
-          >
-            <X className="h-4 w-4" />
-          </button>
-        </div>
+      {/*
+        O Radix 1.1.x não emite `aria-modal` (só `role="dialog"`,
+        `aria-labelledby` e `aria-describedby`), então o atributo é declarado
+        aqui para garantir a semântica modal esperada.
+      */}
+      <DialogContent aria-modal="true" className={CONTENT_CLASS}>
+        <DialogClose className={CLOSE_BUTTON_CLASS}>
+          <X className="h-4 w-4" />
+          <span className="sr-only">Fechar</span>
+        </DialogClose>
+        <div className="bg-card rounded-lg border border-border shadow-2xl w-full max-w-md">
+          <DialogHeader className="flex-row items-center justify-between px-6 py-4 border-b border-border space-y-0 text-left">
+            <div className="flex items-center gap-2">
+              <CalendarPlus className="h-4 w-4 text-primary" />
+              <DialogTitle className="font-semibold text-sm leading-normal tracking-normal">
+                Agendar próximo retorno
+              </DialogTitle>
+            </div>
+            <DialogDescription className="sr-only">
+              Escolha a data e o horário do próximo retorno do paciente.
+            </DialogDescription>
+            <button
+              onClick={onClose}
+              aria-label="Fechar"
+              className="w-7 h-7 rounded hover:bg-muted flex items-center justify-center text-muted-foreground transition-colors"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          </DialogHeader>
 
         <div className="px-6 py-3 bg-muted/20 border-b border-border">
           <p className="text-sm font-medium text-foreground">{booking.client_name}</p>
@@ -177,7 +218,7 @@ export const ScheduleReturnModal = ({
           </p>
         </div>
 
-        <div className="flex gap-2 px-6 pb-5">
+        <DialogFooter className="flex-row gap-2 px-6 pb-5 sm:justify-start sm:space-x-0">
           <Button
             variant="outline"
             className="flex-1 rounded-md"
@@ -198,8 +239,9 @@ export const ScheduleReturnModal = ({
             )}
             Agendar
           </Button>
-        </div>
+        </DialogFooter>
       </div>
-    </AccessibleModal>
+      </DialogContent>
+    </Dialog>
   );
 };
