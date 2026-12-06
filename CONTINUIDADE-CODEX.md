@@ -1,5 +1,19 @@
 # Handoff Codex — Ciclo 1, parte 2 (2026-12-02)
 
+## JWT publico do ebook isolado - 2026-12-06
+
+- `supabase/config.toml` declara `verify_jwt = false` exclusivamente para `send-free-ebook`; nenhuma configuracao de `send-material` foi alterada. A funcao continua exigindo finalidade, cadastro, consentimento, origem pessoal, IP de proxy confiavel e rate limits, alem de rechacar tokens de usuario/admin. Excecao de gateway nao constitui autenticacao nem comprova seguranca do proxy.
+- Testes focados: handler Node 3/3, Vitest de config/PDF e seguranca 8/8. Blob `send-material/index.ts` permanece `29ba5758d07e5b9ee8a9cf71e4c32c30506477c6`. Nenhuma publicacao ou operacao remota; build integral anterior foi interrompido e nao esta validado.
+- Bloqueios de deploy: autorizacao expressa; QA independente; validar CLI/gateway e endpoint completo em staging autorizado, incluindo proxy/IP real e limite/tamanho/memoria; revisar candidatas SQL e aplicar dependencia em ordem aprovada; definir reconciliacao/retencao e rollback e testar entrega controlada. Flags e banco remotos nao foram alterados.
+
+## Endpoint ebook isolado candidato - 2026-12-06
+
+- Worktree separado `C:\Users\Lenovo\.codex\worktrees\ebook-isolated-main` em `19999682219817595875a44e4f8f3a5e6f4e38cd`; worktree anterior `ebook-port-main` permanece preservado. `supabase/functions/send-material/index.ts` tem blob `29ba5758d07e5b9ee8a9cf71e4c32c30506477c6`, identico a baseline. Nao houve fetch, deploy, banco remoto ou flags.
+- Port seletivo para `send-free-ebook`: formularios e cliente apontam para novo endpoint, o qual exige public_purpose free_ebook, cadastro e consentimento, rejeita token admin e outros tipos, tem limites global/IP/destinatario independentes. Mantem conteudo PDF embutido, candidatas SQL e ferramentas locais. Admin e agendamento continuam usando a funcao original. Parte de logica legada permanece no endpoint novo mas esta protegida por gate; QA deve avaliar simplificacao e bypass.
+- Testes: handler Node com RPC/Resend simulados 3/3; Vitest focado 17/17; gerador `--check` passou. Teste confirma PDF identico, novo endpoint, idempotencia/ambiguo e rejeicao admin/agendamento. `send-material` baseline confere pelo hash; isso nao prova regressao publicada.
+- `npm run build` foi interrompido por prazo apos espera prolongada sem resultado; nao considerar aprovado. `git diff --check` passou; nenhuma suite integral foi executada neste worktree.
+- Diferenca para plano antigo: reduz alcance de publicacao na funcao compartilhada, mas adiciona endpoint e exige confirmar em staging gateway/JWT, CORS, confianca de IP e limites, deploy da nova funcao, ordem da migration e rollout do frontend. Rollback para cliente legado nao equivale a entrega/cadastro. Nao houve teste CLI de ponta a ponta ou QA independente e nao ha autorizacao para publicacao.
+
 ## Onde estamos
 
 Branch: `grupo/g3-seguranca`  

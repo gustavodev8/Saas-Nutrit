@@ -59,7 +59,7 @@ const PrivacidadePage = () => {
           <p>Suas informações são usadas para:</p>
           <ul>
             <li>Prestação dos serviços de consultoria nutricional contratados;</li>
-            <li>Envio de materiais digitais adquiridos (e-books, planos alimentares);</li>
+            <li>Envio de materiais digitais gratuitos ou adquiridos (e-books, planos alimentares);</li>
             <li>Comunicação sobre agendamentos, resultados e acompanhamento;</li>
             <li>Melhoria dos serviços e experiência no site;</li>
             <li>Cumprimento de obrigações legais e regulatórias.</li>
@@ -82,6 +82,7 @@ const PrivacidadePage = () => {
           <ul>
             <li>Com processadores de pagamento (Mercado Pago) para finalização de compras;</li>
             <li>Com prestadores de serviços de infraestrutura (Supabase) para armazenamento seguro;</li>
+            <li>Com prestadores de envio de e-mail (Resend) para entregar materiais e comunicações;</li>
             <li>Quando exigido por autoridade competente ou determinação judicial.</li>
           </ul>
         </Section>

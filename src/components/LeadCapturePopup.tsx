@@ -3,7 +3,7 @@ import { X, Leaf, Gift, Loader2, CheckCircle2 } from "lucide-react";
 import { AccessibleModal } from "@/components/AccessibleModal";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { supabase } from "@/lib/supabase";
+import { requestFreeEbook } from "@/lib/requestFreeEbook";
 import { cn } from "@/lib/utils";
 
 const STORAGE_KEY = "nutrivida_lead_popup";
@@ -15,6 +15,7 @@ const LeadCapturePopup = () => {
   const [loading, setLoading]   = useState(false);
   const [done, setDone]         = useState(false);
   const [error, setError]       = useState("");
+  const [consent, setConsent]   = useState(false);
 
   useEffect(() => {
     if (localStorage.getItem(STORAGE_KEY)) return;
@@ -29,23 +30,20 @@ const LeadCapturePopup = () => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!name.trim() || !email.trim()) return;
+    if (!name.trim() || !email.trim() || !consent) return;
     setLoading(true);
     setError("");
 
-    const { error: err } = await supabase.from("leads").upsert(
-      { name: name.trim(), email: email.trim().toLowerCase(), source: "popup" },
-      { onConflict: "email" }
-    );
-
-    setLoading(false);
-    if (err) {
-      setError("Não foi possível salvar. Tente novamente.");
-      return;
+    try {
+      await requestFreeEbook(name, email);
+      localStorage.setItem(STORAGE_KEY, "submitted");
+      setDone(true);
+      setTimeout(() => setVisible(false), 2500);
+    } catch (err) {
+      setError(err instanceof Error && err.message === "registration_unavailable" ? "Cadastro temporariamente indisponível. Nenhum e-book foi enviado." : err instanceof Error && err.message === "delivery_rejected" ? "O envio foi recusado. Você pode tentar novamente." : err instanceof Error && err.message === "rate_limited" ? "Muitas tentativas. Aguarde e tente novamente mais tarde." : "Não foi possível confirmar o envio. Confira seu e-mail e entre em contato para verificar a solicitação.");
+    } finally {
+      setLoading(false);
     }
-    localStorage.setItem(STORAGE_KEY, "submitted");
-    setDone(true);
-    setTimeout(() => setVisible(false), 2500);
   };
 
   if (!visible) return null;
@@ -89,7 +87,7 @@ const LeadCapturePopup = () => {
                 <CheckCircle2 className="h-7 w-7 text-green-600" />
               </div>
               <p className="font-semibold text-foreground text-lg">Cadastrado com sucesso!</p>
-              <p className="text-sm text-muted-foreground">Você receberá nossas novidades e ofertas em primeira mão.</p>
+              <p className="text-sm text-muted-foreground">Confira o e-book no seu e-mail e na pasta de spam.</p>
             </div>
           ) : (
             <>
@@ -99,10 +97,10 @@ const LeadCapturePopup = () => {
                   <Gift className="h-6 w-6 text-primary" />
                 </div>
                 <h2 id="lead-popup-title" className="font-display text-xl font-bold text-foreground leading-tight">
-                  Receba ofertas exclusivas
+                  Receba o e-book gratuito
                 </h2>
                 <p className="text-sm text-muted-foreground mt-1.5 leading-relaxed">
-                  Cadastre-se e seja o primeiro a saber sobre novidades, promoções e conteúdos gratuitos.
+                  Cadastre-se para receber o e-book Natal e Festas Low Carb.
                 </p>
               </div>
 
@@ -131,18 +129,23 @@ const LeadCapturePopup = () => {
                   disabled={loading}
                 />
 
+                <label className="flex items-start gap-2 text-xs text-muted-foreground">
+                  <input type="checkbox" checked={consent} onChange={e => setConsent(e.target.checked)} required disabled={loading} className="mt-0.5" />
+                  <span>Autorizo o uso dos meus dados para cadastro e envio do material, conforme a <a href="/privacidade" target="_blank" rel="noopener noreferrer" className="underline">Política de Privacidade</a>.</span>
+                </label>
+
                 {error && (
-                  <p className="text-xs text-destructive">{error}</p>
+                  <p role="alert" className="text-xs text-destructive">{error}</p>
                 )}
 
                 <Button
                   type="submit"
-                  disabled={loading || !name.trim() || !email.trim()}
+                  disabled={loading || !name.trim() || !email.trim() || !consent}
                   className="w-full h-11 rounded-xl font-semibold mt-1"
                 >
                   {loading
                     ? <><Loader2 className="h-4 w-4 animate-spin" /> Cadastrando…</>
-                    : "Quero receber ofertas"}
+                    : "Quero receber o e-book"}
                 </Button>
               </form>
 

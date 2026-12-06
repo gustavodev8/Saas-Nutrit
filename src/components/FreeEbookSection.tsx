@@ -3,43 +3,26 @@ import { Mail, BookOpen, CheckCircle2, ArrowRight, Loader2, Video } from "lucide
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { useScrollAnimation } from "@/hooks/useScrollAnimation";
-
-const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL as string;
-const SUPABASE_ANON_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY as string;
-
-const PERKS = [
-  "Como montar refeições que emagrecem de verdade",
-  "Os 5 erros mais comuns em dietas",
-  "Protocolo de hidratação e sono para acelerar o metabolismo",
-];
+import { requestFreeEbook } from "@/lib/requestFreeEbook";
 
 const FreeEbookSection = () => {
   const { ref, isVisible, hiddenClass } = useScrollAnimation();
   const [email, setEmail] = useState("");
   const [name, setName] = useState("");
+  const [consent, setConsent] = useState(false);
+  const [errorMessage, setErrorMessage] = useState("");
   const [status, setStatus] = useState<"idle" | "loading" | "done" | "error">("idle");
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return;
+    if (!consent || !email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return;
 
     setStatus("loading");
     try {
-      await fetch(`${SUPABASE_URL}/functions/v1/send-material`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "apikey": SUPABASE_ANON_KEY,
-        },
-        body: JSON.stringify({
-          to: email,
-          client_name: name || "Olá",
-          subject: "Seu e-book gratuito chegou! 🎁",
-          body: `Olá${name ? `, ${name}` : ""}!\n\nObrigado pelo seu interesse. Seu e-book gratuito foi enviado em anexo.\n\nQualquer dúvida, entre em contato pelo WhatsApp ou agende uma consulta.\n\nFillipe David — Nutricionista Clínico e Esportivo`,
-        }),
-      });
+      await requestFreeEbook(name, email);
       setStatus("done");
-    } catch {
+    } catch (error) {
+      setErrorMessage(error instanceof Error && error.message === "registration_unavailable" ? "Cadastro temporariamente indisponível. Nenhum e-book foi enviado." : error instanceof Error && error.message === "delivery_rejected" ? "O envio foi recusado. Você pode tentar novamente." : error instanceof Error && error.message === "rate_limited" ? "Muitas tentativas. Aguarde e tente novamente mais tarde." : "Não foi possível confirmar o envio. Confira seu e-mail e entre em contato para verificar a solicitação.");
       setStatus("error");
     }
   };
@@ -63,22 +46,13 @@ const FreeEbookSection = () => {
 
             <div className="space-y-3">
               <h2 className="font-display text-3xl md:text-4xl font-bold text-foreground leading-tight">
-                Guia de nutrição para{" "}
-                <span className="text-primary">começar do jeito certo</span>
+                Natal e Festas{" "}
+                <span className="text-primary">Low Carb</span>
               </h2>
               <p className="text-muted-foreground leading-relaxed">
-                Receba gratuitamente o material que já ajudou centenas de pacientes a dar o primeiro passo rumo a uma alimentação de verdade.
+                Receba gratuitamente o e-book Natal e Festas Low Carb, de Fillipe David.
               </p>
             </div>
-
-            <ul className="space-y-3">
-              {PERKS.map((p) => (
-                <li key={p} className="flex items-start gap-2.5 text-sm text-foreground/80">
-                  <CheckCircle2 className="h-4 w-4 text-primary shrink-0 mt-0.5" />
-                  {p}
-                </li>
-              ))}
-            </ul>
 
             {/* Bonus highlight */}
             <div className="flex items-start gap-3 rounded-xl border border-primary/20 bg-primary/5 px-4 py-4">
@@ -114,6 +88,9 @@ const FreeEbookSection = () => {
                     Verifique sua caixa de entrada e a pasta de spam.
                   </p>
                 </div>
+                <Button type="button" variant="outline" onClick={() => setStatus("idle")}>
+                  Solicitar novamente
+                </Button>
               </div>
             ) : (
               <form onSubmit={handleSubmit} className="space-y-4">
@@ -146,14 +123,16 @@ const FreeEbookSection = () => {
                   </div>
                 </div>
 
-                {status === "error" && (
-                  <p className="text-xs text-destructive">Erro ao enviar. Tente novamente.</p>
-                )}
+                <label className="flex items-start gap-2 text-xs text-muted-foreground">
+                  <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} required className="mt-0.5" />
+                  <span>Autorizo o uso dos meus dados para cadastro e envio do material, conforme a <a href="/privacidade" target="_blank" rel="noopener noreferrer" className="underline">Política de Privacidade</a>.</span>
+                </label>
+                {status === "error" && <p role="alert" className="text-xs text-destructive">{errorMessage}</p>}
 
                 <Button
                   type="submit"
                   className="w-full rounded-full gap-2"
-                  disabled={status === "loading" || !email}
+                  disabled={status === "loading" || !email || !consent}
                 >
                   {status === "loading" ? (
                     <><Loader2 className="h-4 w-4 animate-spin" />Enviando...</>

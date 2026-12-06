@@ -38,3 +38,6 @@ agitated-carson/
 .codex-tools/
 .vercel
 .env*
+
+# E-book module gerado (base64 grande — regenerar com scripts/generate-personal-ebook-module.mjs)
+supabase/functions/send-free-ebook/ebook-natal.generated.ts
