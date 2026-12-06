@@ -8,18 +8,22 @@ import { useHeaderHeight } from "@/hooks/useHeaderHeight";
 // ─── Highlight helper ──────────────────────────────────────────────────────────
 
 function highlightTagline(text: string, highlights: string[]) {
-  const words = highlights.map(h => h.trim()).filter(Boolean);
+  const words = highlights.map((h) => h.trim()).filter(Boolean);
   if (!words.length) return <>{text}</>;
-  const escaped = words.map(w => w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+  const escaped = words.map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
   const regex = new RegExp(`(${escaped.join("|")})`, "gi");
   const parts = text.split(regex);
   return (
     <>
       {parts.map((part, i) => {
-        const isHighlight = words.some(w => w.toLowerCase() === part.toLowerCase());
-        return isHighlight
-          ? <span key={i} className="text-primary">{part}</span>
-          : <span key={i}>{part}</span>;
+        const isHighlight = words.some((w) => w.toLowerCase() === part.toLowerCase());
+        return isHighlight ? (
+          <span key={i} className="text-primary">
+            {part}
+          </span>
+        ) : (
+          <span key={i}>{part}</span>
+        );
       })}
     </>
   );
@@ -31,11 +35,17 @@ function ResultCard({
   item,
   active,
 }: {
-  item: { initials: string; text: string; time: string; beforeImageUrl: string; afterImageUrl: string };
+  item: {
+    initials: string;
+    text: string;
+    time: string;
+    beforeImageUrl: string;
+    afterImageUrl: string;
+  };
   active: boolean;
 }) {
   const hasBefore = !!item.beforeImageUrl;
-  const hasAfter  = !!item.afterImageUrl;
+  const hasAfter = !!item.afterImageUrl;
 
   // Extrai peso perdido do texto se houver ex. "12kg", "6kg"
   const kgMatch = item.text.match(/(\d+)\s*kg/i);
@@ -44,7 +54,9 @@ function ResultCard({
   return (
     <div
       className={`absolute inset-0 transition-all duration-700 ease-in-out ${
-        active ? "opacity-100 translate-x-0 scale-100" : "opacity-0 translate-x-8 scale-95 pointer-events-none"
+        active
+          ? "opacity-100 translate-x-0 scale-100"
+          : "opacity-0 translate-x-8 scale-95 pointer-events-none"
       }`}
     >
       {hasBefore && hasAfter ? (
@@ -53,7 +65,11 @@ function ResultCard({
           <div className="flex flex-1 min-h-0">
             {/* Antes */}
             <div className="relative flex-1 overflow-hidden">
-              <img src={item.beforeImageUrl} alt="Antes" className="w-full h-full object-cover object-top" />
+              <img
+                src={item.beforeImageUrl}
+                alt="Antes"
+                className="w-full h-full object-cover object-top"
+              />
               <span className="absolute top-3 left-3 bg-black/60 text-white text-[10px] font-bold uppercase tracking-widest px-2.5 py-1 rounded-full">
                 Antes
               </span>
@@ -62,7 +78,11 @@ function ResultCard({
             <div className="w-px bg-white/40 z-10" />
             {/* Depois */}
             <div className="relative flex-1 overflow-hidden">
-              <img src={item.afterImageUrl} alt="Depois" className="w-full h-full object-cover object-top" />
+              <img
+                src={item.afterImageUrl}
+                alt="Depois"
+                className="w-full h-full object-cover object-top"
+              />
               <span className="absolute top-3 right-3 bg-primary text-primary-foreground text-[10px] font-bold uppercase tracking-widest px-2.5 py-1 rounded-full">
                 Depois
               </span>
@@ -75,7 +95,9 @@ function ResultCard({
               <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center text-xs font-bold text-primary">
                 {item.initials}
               </div>
-              <p className="text-xs text-muted-foreground leading-snug max-w-[200px] line-clamp-2">{item.text}</p>
+              <p className="text-xs text-muted-foreground leading-snug max-w-[200px] line-clamp-2">
+                {item.text}
+              </p>
             </div>
             <div className="text-right shrink-0 ml-3">
               {kg && <p className="text-base font-extrabold text-primary leading-none">{kg}</p>}
@@ -128,8 +150,11 @@ const HeroSection = () => {
   const [current, setCurrent] = useState(0);
   const [paused, setPaused] = useState(false);
 
-  const next = useCallback(() => setCurrent(c => (c + 1) % items.length), [items.length]);
-  const prev = useCallback(() => setCurrent(c => (c - 1 + items.length) % items.length), [items.length]);
+  const next = useCallback(() => setCurrent((c) => (c + 1) % items.length), [items.length]);
+  const prev = useCallback(
+    () => setCurrent((c) => (c - 1 + items.length) % items.length),
+    [items.length],
+  );
 
   // Auto-advance
   useEffect(() => {
@@ -139,7 +164,10 @@ const HeroSection = () => {
   }, [paused, next, items.length]);
 
   return (
-    <section className="relative min-h-screen flex items-center overflow-hidden" style={{ paddingTop: headerHeight }}>
+    <section
+      className="relative min-h-screen flex items-center overflow-hidden"
+      style={{ paddingTop: headerHeight }}
+    >
       <div className="absolute inset-0 bg-gradient-to-br from-green-light via-background to-gold-light opacity-60" />
       <div className="absolute top-20 right-0 w-96 h-96 bg-primary/5 rounded-full blur-3xl" />
       <div className="absolute bottom-20 left-0 w-72 h-72 bg-accent/10 rounded-full blur-3xl" />
@@ -148,13 +176,25 @@ const HeroSection = () => {
       <div className="lg:hidden absolute -top-10 -right-10 w-56 h-56 bg-primary/20 rounded-full blur-3xl" />
       <div className="lg:hidden absolute bottom-10 -right-8 w-52 h-52 bg-primary/22 rounded-full blur-3xl" />
 
+      {/* Subtle Christmas snowflakes */}
+      <div
+        className="absolute top-24 left-4 text-4xl opacity-[0.07] select-none pointer-events-none"
+        aria-hidden="true"
+      >
+        ❄
+      </div>
+      <div
+        className="absolute top-40 right-6 text-3xl opacity-[0.06] select-none pointer-events-none"
+        aria-hidden="true"
+      >
+        ❄
+      </div>
+
       <div className="container mx-auto px-4 relative z-10 py-8 lg:py-0">
         <div className="grid lg:grid-cols-2 gap-10 lg:gap-12 items-center">
-
           {/* ── Coluna esquerda — texto ──────────────────────────────── */}
           <div className="space-y-6 lg:space-y-8">
             <div className="space-y-4 lg:space-y-5">
-
               {/* Badge */}
               <div className="inline-flex items-center gap-2 px-3 py-1.5 lg:px-4 lg:py-2 rounded-full bg-primary/10 text-primary text-xs lg:text-sm font-medium">
                 <span className="w-2 h-2 rounded-full bg-primary animate-pulse" />
@@ -172,29 +212,38 @@ const HeroSection = () => {
 
               <p className="text-sm md:text-base text-muted-foreground leading-relaxed max-w-lg">
                 Método aplicado em mais de{" "}
-                <strong className="text-foreground">7.000 pacientes</strong> no
-                Brasil, China, Estados Unidos e Amsterdã. Atendimento presencial em{" "}
-                <strong className="text-foreground">
-                  Alagoinhas, Salvador, Feira de Santana
-                </strong>{" "}
+                <strong className="text-foreground">7.000 pacientes</strong> no Brasil, China,
+                Estados Unidos e Amsterdã. Atendimento presencial em{" "}
+                <strong className="text-foreground">Alagoinhas, Salvador, Feira de Santana</strong>{" "}
                 e região — e online para todo o mundo.
               </p>
             </div>
 
             {/* CTAs */}
             <div className="flex flex-col sm:flex-row gap-3">
-              <Button size="lg" className="bg-primary hover:bg-primary/90 text-base sm:text-lg px-6 sm:px-8 shadow-lg" onClick={() => navigate("/consultas")}>
+              <Button
+                size="lg"
+                className="bg-primary hover:bg-primary/90 text-base sm:text-lg px-6 sm:px-8 shadow-lg"
+                onClick={() => navigate("/consultas")}
+              >
                 <Video className="mr-2 h-5 w-5" />
                 {hero.cta1Text}
               </Button>
-              <Button size="lg" variant="outline" className="text-base sm:text-lg px-6 sm:px-8 border-primary text-primary hover:bg-primary/5" onClick={() => navigate("/consultas")}>
+              <Button
+                size="lg"
+                variant="outline"
+                className="text-base sm:text-lg px-6 sm:px-8 border-primary text-primary hover:bg-primary/5"
+                onClick={() => navigate("/consultas")}
+              >
                 <Calendar className="mr-2 h-5 w-5" />
                 {hero.cta2Text}
               </Button>
             </div>
 
-            <button onClick={() => navigate("/resultados")}
-              className="group inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-primary transition-colors duration-200">
+            <button
+              onClick={() => navigate("/resultados")}
+              className="group inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-primary transition-colors duration-200"
+            >
               <span>Ver histórias reais de transformação</span>
               <ArrowRight className="h-3.5 w-3.5 group-hover:translate-x-1 transition-transform duration-200" />
             </button>
@@ -203,7 +252,10 @@ const HeroSection = () => {
             <div className="flex items-center gap-4 pt-2">
               <div className="flex -space-x-3">
                 {[1, 2, 3, 4].map((i) => (
-                  <div key={i} className="w-9 h-9 rounded-full bg-muted border-2 border-card flex items-center justify-center text-xs font-bold text-muted-foreground">
+                  <div
+                    key={i}
+                    className="w-9 h-9 rounded-full bg-muted border-2 border-card flex items-center justify-center text-xs font-bold text-muted-foreground"
+                  >
                     {String.fromCharCode(64 + i)}
                   </div>
                 ))}
@@ -213,15 +265,15 @@ const HeroSection = () => {
                 {hero.socialProofText}
               </p>
             </div>
-
           </div>
 
           {/* ── Desktop: carrossel principal ──────────────────────────── */}
           {items.length > 0 && (
-            <div className="relative hidden lg:block"
+            <div
+              className="relative hidden lg:block"
               onMouseEnter={() => setPaused(true)}
-              onMouseLeave={() => setPaused(false)}>
-
+              onMouseLeave={() => setPaused(false)}
+            >
               {/* Card container */}
               <div className="relative w-full max-w-md mx-auto" style={{ aspectRatio: "3/4" }}>
                 {/* Sombra decorativa atrás */}
@@ -236,31 +288,40 @@ const HeroSection = () => {
 
                 {/* Seta esquerda */}
                 {items.length > 1 && (
-                  <button onClick={prev} aria-label="Anterior"
-                    className="absolute left-3 top-1/2 -translate-y-1/2 z-20 w-8 h-8 rounded-full bg-card/80 backdrop-blur-sm border border-border/50 flex items-center justify-center text-foreground shadow-md hover:bg-card transition-colors">
+                  <button
+                    onClick={prev}
+                    aria-label="Anterior"
+                    className="absolute left-3 top-1/2 -translate-y-1/2 z-20 w-8 h-8 rounded-full bg-card/80 backdrop-blur-sm border border-border/50 flex items-center justify-center text-foreground shadow-md hover:bg-card transition-colors"
+                  >
                     <ChevronLeft size={16} />
                   </button>
                 )}
 
                 {/* Seta direita */}
                 {items.length > 1 && (
-                  <button onClick={next} aria-label="Próximo"
-                    className="absolute right-3 top-1/2 -translate-y-1/2 z-20 w-8 h-8 rounded-full bg-card/80 backdrop-blur-sm border border-border/50 flex items-center justify-center text-foreground shadow-md hover:bg-card transition-colors">
+                  <button
+                    onClick={next}
+                    aria-label="Próximo"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 z-20 w-8 h-8 rounded-full bg-card/80 backdrop-blur-sm border border-border/50 flex items-center justify-center text-foreground shadow-md hover:bg-card transition-colors"
+                  >
                     <ChevronRight size={16} />
                   </button>
                 )}
-
               </div>
 
               {/* Dots */}
               {items.length > 1 && (
                 <div className="flex justify-center gap-1.5 mt-8">
                   {items.map((_, i) => (
-                    <button key={i} onClick={() => setCurrent(i)}
+                    <button
+                      key={i}
+                      onClick={() => setCurrent(i)}
                       aria-label={`Ir para o resultado ${i + 1}`}
                       aria-current={i === current ? "true" : undefined}
                       className={`rounded-full transition-all duration-300 ${
-                        i === current ? "w-6 h-2 bg-primary" : "w-2 h-2 bg-border hover:bg-primary/40"
+                        i === current
+                          ? "w-6 h-2 bg-primary"
+                          : "w-2 h-2 bg-border hover:bg-primary/40"
                       }`}
                     />
                   ))}

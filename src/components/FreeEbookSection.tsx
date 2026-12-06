@@ -57,6 +57,26 @@ const FreeEbookSection = () => {
       <div className="absolute top-0 left-1/4 w-96 h-96 rounded-full bg-primary/20 blur-3xl pointer-events-none" />
       <div className="absolute bottom-0 right-1/4 w-64 h-64 rounded-full bg-amber-500/10 blur-3xl pointer-events-none" />
 
+      {/* Christmas snowflake accents */}
+      <div
+        className="absolute top-8 left-6 text-5xl opacity-[0.06] select-none pointer-events-none rotate-12"
+        aria-hidden="true"
+      >
+        ❄
+      </div>
+      <div
+        className="absolute top-20 right-8 text-3xl opacity-[0.05] select-none pointer-events-none -rotate-6"
+        aria-hidden="true"
+      >
+        ❄
+      </div>
+      <div
+        className="absolute bottom-10 left-12 text-4xl opacity-[0.05] select-none pointer-events-none rotate-45"
+        aria-hidden="true"
+      >
+        ❄
+      </div>
+
       <div
         ref={ref}
         className={`relative container mx-auto px-4 max-w-5xl transition-[opacity,transform] duration-700 ease-smooth ${
@@ -64,10 +84,10 @@ const FreeEbookSection = () => {
         }`}
       >
         {/* Top badge */}
-        <div className="flex justify-center mb-10">
+        <div className="flex justify-center mb-6 sm:mb-10">
           <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-amber-400/30 bg-amber-400/10 text-amber-400 text-xs font-bold uppercase tracking-widest">
             <Star className="h-3 w-3 fill-amber-400" />
-            E-book 100% gratuito
+            🎄 E-book 100% gratuito
             <Star className="h-3 w-3 fill-amber-400" />
           </div>
         </div>
@@ -76,7 +96,7 @@ const FreeEbookSection = () => {
           {/* Left — copy */}
           <div className="space-y-8">
             <div className="space-y-4">
-              <h2 className="font-display text-4xl md:text-5xl font-bold text-white leading-[1.1] tracking-tight">
+              <h2 className="font-display text-3xl sm:text-4xl md:text-5xl font-bold text-white leading-[1.1] tracking-tight">
                 Curta as festas <span className="text-amber-400">sem abrir mão</span> da sua forma
               </h2>
               <p className="text-white/70 text-lg leading-relaxed max-w-md">
@@ -139,7 +159,7 @@ const FreeEbookSection = () => {
             {/* Card glow effect */}
             <div className="absolute -inset-1 rounded-3xl bg-gradient-to-br from-amber-400/20 to-primary/20 blur-sm" />
 
-            <div className="relative bg-white rounded-2xl p-8 shadow-2xl">
+            <div className="relative bg-white rounded-2xl p-5 sm:p-8 shadow-2xl">
               {status === "done" ? (
                 <div className="flex flex-col items-center text-center gap-5 py-6">
                   <div className="w-16 h-16 rounded-2xl bg-green-100 flex items-center justify-center">

@@ -34,7 +34,12 @@ const Navbar = () => {
   const discountSummary = getDiscountSummary(content.discount);
   const remaining = useDiscountCountdown(content.discount);
   const countdownView = remaining !== null && remaining > 0 ? getCountdownView(remaining) : null;
-  const bannerVisible = active && hasDiscountConfigured(content.discount) && !bannerDismissed && remaining !== null && remaining > 0;
+  const bannerVisible =
+    active &&
+    hasDiscountConfigured(content.discount) &&
+    !bannerDismissed &&
+    remaining !== null &&
+    remaining > 0;
 
   const navigate = useNavigate();
   const location = useLocation();
@@ -140,8 +145,13 @@ const Navbar = () => {
                       </p>
                       <div className="mt-1 flex items-center gap-1">
                         {countdownView.segments.map((segment) => (
-                          <div key={`${segment.label}-${segment.value}`} className="min-w-[35px] rounded-md bg-white/10 px-1.5 py-1 text-center sm:min-w-[40px]">
-                            <p className="text-xs font-extrabold tabular-nums leading-none sm:text-sm">{segment.value}</p>
+                          <div
+                            key={`${segment.label}-${segment.value}`}
+                            className="min-w-[35px] rounded-md bg-white/10 px-1.5 py-1 text-center sm:min-w-[40px]"
+                          >
+                            <p className="text-xs font-extrabold tabular-nums leading-none sm:text-sm">
+                              {segment.value}
+                            </p>
                             <p className="mt-0.5 text-[8px] font-bold uppercase tracking-[0.12em] text-emerald-100/65">
                               {segment.label}
                             </p>
@@ -170,6 +180,9 @@ const Navbar = () => {
           <Leaf className="h-7 w-7 text-primary" />
           <span className="font-display text-xl font-bold text-foreground">
             {content.identity.brandName}
+          </span>
+          <span className="text-base opacity-70 leading-none" aria-hidden="true">
+            🎄
           </span>
         </a>
 

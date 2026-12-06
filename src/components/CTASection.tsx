@@ -20,6 +20,9 @@ const CTASection = () => {
         }`}
       >
         <div className="max-w-2xl mx-auto space-y-6 md:space-y-8">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 text-white/80 text-xs font-semibold uppercase tracking-widest border border-white/15">
+            <span aria-hidden="true">🎄</span> Feliz Natal e Boas Festas
+          </div>
           <h2 className="font-display text-3xl md:text-4xl font-bold text-primary-foreground">
             {cta.title}
           </h2>
@@ -29,11 +32,7 @@ const CTASection = () => {
             size="lg"
             className="bg-accent text-accent-foreground hover:bg-accent/90 text-base md:text-lg px-7 md:px-10 py-5 md:py-7 shadow-xl"
           >
-            <a
-              href={whatsappUrl(cta.whatsappMessage)}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
+            <a href={whatsappUrl(cta.whatsappMessage)} target="_blank" rel="noopener noreferrer">
               <MessageCircle className="mr-2 h-6 w-6" />
               {cta.buttonText}
             </a>

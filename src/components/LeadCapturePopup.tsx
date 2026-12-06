@@ -75,7 +75,7 @@ const LeadCapturePopup = () => {
     >
       <div
         className={cn(
-          "w-full max-w-sm mx-4",
+          "w-[92vw] max-w-sm mx-auto",
           "rounded-2xl shadow-2xl overflow-hidden",
           "animate-in fade-in zoom-in-95 duration-300",
           "bg-gradient-to-b from-[hsl(152,50%,12%)] to-[hsl(152,35%,8%)]",
@@ -144,7 +144,7 @@ const LeadCapturePopup = () => {
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   placeholder="Seu primeiro nome"
-                  className="h-11 rounded-xl bg-white/10 border-white/20 text-white placeholder:text-white/40 focus:border-amber-400/60 focus:bg-white/15"
+                  className="h-12 rounded-xl bg-white/10 border-white/20 text-white placeholder:text-white/40 focus:border-amber-400/60 focus:bg-white/15"
                   required
                   autoFocus
                   disabled={loading}
@@ -154,7 +154,7 @@ const LeadCapturePopup = () => {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="Seu melhor e-mail"
-                  className="h-11 rounded-xl bg-white/10 border-white/20 text-white placeholder:text-white/40 focus:border-amber-400/60 focus:bg-white/15"
+                  className="h-12 rounded-xl bg-white/10 border-white/20 text-white placeholder:text-white/40 focus:border-amber-400/60 focus:bg-white/15"
                   required
                   disabled={loading}
                 />
@@ -194,7 +194,7 @@ const LeadCapturePopup = () => {
                 <Button
                   type="submit"
                   disabled={loading || !name.trim() || !email.trim() || !consent}
-                  className="w-full h-11 rounded-xl font-bold mt-1 bg-amber-400 hover:bg-amber-300 text-gray-900 shadow-lg shadow-amber-500/20"
+                  className="w-full h-12 rounded-xl font-bold mt-1 bg-amber-400 hover:bg-amber-300 text-gray-900 shadow-lg shadow-amber-500/20"
                 >
                   {loading ? (
                     <>
