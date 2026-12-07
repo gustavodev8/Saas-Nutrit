@@ -24,13 +24,12 @@ const LeadCapturePopup = () => {
   const [consent, setConsent] = useState(false);
 
   useEffect(() => {
-    if (localStorage.getItem(STORAGE_KEY)) return;
+    if (localStorage.getItem(STORAGE_KEY) === "submitted") return;
     const t = setTimeout(() => setVisible(true), 3000);
     return () => clearTimeout(t);
   }, []);
 
   const dismiss = () => {
-    localStorage.setItem(STORAGE_KEY, "dismissed");
     setVisible(false);
   };
 
