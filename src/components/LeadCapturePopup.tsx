@@ -18,6 +18,7 @@ const LeadCapturePopup = () => {
   const [visible, setVisible] = useState(false);
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
+  const [phone, setPhone] = useState("");
   const [loading, setLoading] = useState(false);
   const [done, setDone] = useState(false);
   const [error, setError] = useState("");
@@ -25,7 +26,7 @@ const LeadCapturePopup = () => {
 
   useEffect(() => {
     if (localStorage.getItem(STORAGE_KEY) === "submitted") return;
-    const t = setTimeout(() => setVisible(true), 3000);
+    const t = setTimeout(() => setVisible(true), 300);
     return () => clearTimeout(t);
   }, []);
 
@@ -33,14 +34,16 @@ const LeadCapturePopup = () => {
     setVisible(false);
   };
 
+  const phoneDigits = phone.replace(/\D/g, "");
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!name.trim() || !email.trim() || !consent) return;
+    if (!name.trim() || !email.trim() || phoneDigits.length < 10 || !consent) return;
     setLoading(true);
     setError("");
 
     try {
-      await requestFreeEbook(name, email);
+      await requestFreeEbook(name, email, phoneDigits);
       localStorage.setItem(STORAGE_KEY, "submitted");
       setDone(true);
       setTimeout(() => setVisible(false), 2500);
@@ -157,6 +160,15 @@ const LeadCapturePopup = () => {
                   required
                   disabled={loading}
                 />
+                <Input
+                  type="tel"
+                  value={phone}
+                  onChange={(e) => setPhone(e.target.value)}
+                  placeholder="WhatsApp com DDD"
+                  className="h-12 rounded-xl bg-white/10 border-white/20 text-white placeholder:text-white/40 focus:border-amber-400/60 focus:bg-white/15"
+                  required
+                  disabled={loading}
+                />
 
                 <label className="flex items-start gap-2 text-xs text-white/50 cursor-pointer pt-0.5">
                   <input
@@ -192,7 +204,7 @@ const LeadCapturePopup = () => {
 
                 <Button
                   type="submit"
-                  disabled={loading || !name.trim() || !email.trim() || !consent}
+                  disabled={loading || !name.trim() || !email.trim() || phoneDigits.length < 10 || !consent}
                   className="w-full h-12 rounded-xl font-bold mt-1 bg-amber-400 hover:bg-amber-300 text-gray-900 shadow-lg shadow-amber-500/20"
                 >
                   {loading ? (

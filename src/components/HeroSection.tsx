@@ -165,7 +165,7 @@ const HeroSection = () => {
 
   return (
     <section
-      className="relative min-h-screen flex items-center overflow-hidden"
+      className="relative lg:min-h-screen flex items-center overflow-hidden"
       style={{ paddingTop: headerHeight }}
     >
       <div className="absolute inset-0 bg-gradient-to-br from-green-light via-background to-gold-light opacity-60" />
@@ -191,9 +191,9 @@ const HeroSection = () => {
       </div>
 
       <div className="container mx-auto px-4 relative z-10 py-8 lg:py-0">
-        <div className="grid lg:grid-cols-2 gap-10 lg:gap-12 items-center">
+        <div className="grid lg:grid-cols-2 gap-6 lg:gap-12 items-center">
           {/* ── Coluna esquerda — texto ──────────────────────────────── */}
-          <div className="space-y-6 lg:space-y-8">
+          <div className="space-y-6 lg:space-y-8 order-last lg:order-none">
             <div className="space-y-4 lg:space-y-5">
               {/* Badge */}
               <div className="inline-flex items-center gap-2 px-3 py-1.5 lg:px-4 lg:py-2 rounded-full bg-primary/10 text-primary text-xs lg:text-sm font-medium">
@@ -267,15 +267,18 @@ const HeroSection = () => {
             </div>
           </div>
 
-          {/* ── Desktop: carrossel principal ──────────────────────────── */}
+          {/* ── Carrossel principal (mobile: topo da coluna / desktop: coluna direita) ── */}
           {items.length > 0 && (
             <div
-              className="relative hidden lg:block"
+              className="relative order-first lg:order-none"
               onMouseEnter={() => setPaused(true)}
               onMouseLeave={() => setPaused(false)}
             >
               {/* Card container */}
-              <div className="relative w-full max-w-md mx-auto" style={{ aspectRatio: "3/4" }}>
+              <div
+                className="relative w-full max-w-[220px] sm:max-w-xs lg:max-w-md mx-auto"
+                style={{ aspectRatio: "3/4" }}
+              >
                 {/* Sombra decorativa atrás */}
                 <div className="absolute inset-0 bg-gradient-to-br from-primary/20 to-accent/20 rounded-3xl rotate-3" />
 

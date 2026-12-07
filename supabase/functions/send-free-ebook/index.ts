@@ -31,6 +31,7 @@ interface SendMaterialPayload {
   registration_consent?: boolean;
   operation_id?: string;
   consent_version?: string;
+  phone?: string;
 }
 
 const MAX_ATTACHMENTS = 8;
@@ -284,7 +285,7 @@ serve(async (req) => {
       let reservation: unknown;
       try {
         const normalizedEmail = to.toLowerCase();
-        const payloadBytes = new TextEncoder().encode(JSON.stringify([normalizedEmail, payload.client_name?.trim() ?? "", payload.consent_version]));
+        const payloadBytes = new TextEncoder().encode(JSON.stringify([normalizedEmail, payload.client_name?.trim() ?? "", payload.consent_version, payload.phone?.trim() ?? ""]));
         const encodedPayload = Array.from(payloadBytes, (byte) => byte.toString(16).padStart(2, "0")).join("");
         const ebookSecret = Deno.env.get("PERSONAL_EBOOK_HMAC_SECRET") ?? "";
         emailHash = await ebookIdentityHash(ebookSecret, "recipient", normalizedEmail);
@@ -322,7 +323,7 @@ serve(async (req) => {
       const rejected = !resendRes.ok && resendRes.status >= 400 && resendRes.status < 500 && ![408, 409, 429].includes(resendRes.status);
       const state = accepted ? "sent" : rejected ? "rejected" : "unknown";
       try {
-        const finalized = await rpc("finalize_personal_free_ebook", { p_operation_id: payload.operation_id, p_email_hash: emailHash, p_payload_hash: payloadHash, p_status: state, p_provider_id: accepted ? resendData.id : null, p_email: accepted ? to : null, p_name: accepted ? (payload.client_name?.trim() ?? "") : null });
+        const finalized = await rpc("finalize_personal_free_ebook", { p_operation_id: payload.operation_id, p_email_hash: emailHash, p_payload_hash: payloadHash, p_status: state, p_provider_id: accepted ? resendData.id : null, p_email: accepted ? to : null, p_name: accepted ? (payload.client_name?.trim() ?? "") : null, p_phone: accepted ? (payload.phone?.trim() ?? null) : null });
         if (finalized !== true) throw new Error("Finalization unavailable");
       } catch {
         return jsonResponse({ error: "Nao foi possivel confirmar o envio.", code: "delivery_pending" }, 503, corsHeaders);

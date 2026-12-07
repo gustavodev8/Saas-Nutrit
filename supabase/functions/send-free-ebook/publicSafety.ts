@@ -54,12 +54,13 @@ export function validPayload(value: unknown, admin: boolean): boolean {
   if (payload.registration_consent !== undefined && typeof payload.registration_consent !== "boolean") return false;
   if (payload.register_lead === true && (admin || payload.public_purpose !== "free_ebook" || payload.registration_consent !== true)) return false;
   if (payload.register_lead === true && (typeof payload.operation_id !== "string" || !/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(payload.operation_id) || payload.consent_version !== "ebook-delivery-v1")) return false;
-  const limits: Record<string, number> = { to: 254, client_name: 200, subject: 500, body: admin ? 100000 : 6000, public_purpose: 40, appointment_date: 200, appointment_time: 100 };
+  const limits: Record<string, number> = { to: 254, client_name: 200, subject: 500, body: admin ? 100000 : 6000, public_purpose: 40, appointment_date: 200, appointment_time: 100, phone: 15 };
   for (const [key, max] of Object.entries(limits)) {
     if (payload[key] !== undefined && (typeof payload[key] !== "string" || (payload[key] as string).length > max)) return false;
   }
   if (typeof payload.to !== "string" || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(payload.to.trim())) return false;
   if (payload.register_lead === true && !/^[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/.test((payload.to as string).trim())) return false;
+  if (payload.register_lead === true && (typeof payload.phone !== "string" || !/^[0-9]{10,15}$/.test(payload.phone.trim()))) return false;
   if (payload.attachments !== undefined) {
     if (!Array.isArray(payload.attachments) || (!admin && payload.attachments.length > 0) || payload.attachments.length > 8) return false;
     if (!payload.attachments.every((item: unknown) => item && typeof item === "object" && !Array.isArray(item) && typeof (item as Record<string, unknown>).filename === "string" && typeof (item as Record<string, unknown>).content === "string")) return false;

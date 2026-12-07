@@ -1,14 +1,15 @@
-export async function requestFreeEbook(name: string, email: string): Promise<void> {
+export async function requestFreeEbook(name: string, email: string, phone?: string): Promise<void> {
   const storageKey = "personal-ebook-operation-v1";
   let operationId = sessionStorage.getItem(storageKey);
   if (!operationId) {
     operationId = crypto.randomUUID();
     sessionStorage.setItem(storageKey, operationId);
   }
+  const normalizedPhone = phone?.replace(/\D/g, "").trim() || undefined;
   const response = await fetch(`${import.meta.env.VITE_SUPABASE_URL}/functions/v1/send-free-ebook`, {
     method: "POST",
     headers: { "Content-Type": "application/json", apikey: import.meta.env.VITE_SUPABASE_ANON_KEY },
-    body: JSON.stringify({ to: email.trim(), client_name: name.trim(), public_purpose: "free_ebook", register_lead: true, registration_consent: true, consent_version: "ebook-delivery-v1", operation_id: operationId }),
+    body: JSON.stringify({ to: email.trim(), client_name: name.trim(), public_purpose: "free_ebook", register_lead: true, registration_consent: true, consent_version: "ebook-delivery-v1", operation_id: operationId, ...(normalizedPhone ? { phone: normalizedPhone } : {}) }),
   });
   if (!response.ok) {
     if (response.status === 429) throw new Error("rate_limited");
