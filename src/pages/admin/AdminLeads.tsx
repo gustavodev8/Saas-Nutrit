@@ -6,10 +6,10 @@ import { supabase } from "@/lib/supabase";
 import { matchesNormalizedSearch } from "@/lib/normalizedSearch";
 
 interface Lead {
-  id: number;
+  email_hash: string;
   name: string;
   email: string;
-  source: string;
+  phone: string | null;
   created_at: string;
 }
 
@@ -17,31 +17,28 @@ const AdminLeads = () => {
   const [leads, setLeads]       = useState<Lead[]>([]);
   const [loading, setLoading]   = useState(true);
   const [search, setSearch]     = useState("");
-  const [deleting, setDeleting] = useState<number | null>(null);
+  const [deleting, setDeleting] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     setLoading(true);
-    const { data } = await supabase
-      .from("leads")
-      .select("*")
-      .order("created_at", { ascending: false });
+    const { data } = await supabase.rpc("admin_list_personal_free_ebook_leads");
     setLeads(data ?? []);
     setLoading(false);
   }, []);
 
   useEffect(() => { load(); }, [load]);
 
-  const handleDelete = async (id: number) => {
+  const handleDelete = async (email_hash: string) => {
     if (!confirm("Remover este lead?")) return;
-    setDeleting(id);
-    await supabase.from("leads").delete().eq("id", id);
-    setLeads(prev => prev.filter(l => l.id !== id));
+    setDeleting(email_hash);
+    await supabase.rpc("admin_delete_personal_free_ebook_lead", { p_email_hash: email_hash });
+    setLeads(prev => prev.filter(l => l.email_hash !== email_hash));
     setDeleting(null);
   };
 
   const exportCsv = () => {
-    const rows = [["Nome", "E-mail", "Origem", "Data"], ...filtered.map(l => [
-      l.name, l.email, l.source,
+    const rows = [["Nome", "E-mail", "WhatsApp", "Data"], ...filtered.map(l => [
+      l.name, l.email, l.phone ?? "",
       new Date(l.created_at).toLocaleString("pt-BR"),
     ])];
     const csv = rows.map(r => r.map(c => `"${c}"`).join(",")).join("\n");
@@ -136,14 +133,14 @@ const AdminLeads = () => {
                 <tr className="border-b border-border bg-muted/30">
                   <th className="text-left text-xs font-semibold text-muted-foreground uppercase tracking-wide px-5 py-3">Nome</th>
                   <th className="text-left text-xs font-semibold text-muted-foreground uppercase tracking-wide px-5 py-3">E-mail</th>
-                  <th className="text-left text-xs font-semibold text-muted-foreground uppercase tracking-wide px-5 py-3 hidden sm:table-cell">Origem</th>
+                  <th className="text-left text-xs font-semibold text-muted-foreground uppercase tracking-wide px-5 py-3 hidden sm:table-cell">WhatsApp</th>
                   <th className="text-left text-xs font-semibold text-muted-foreground uppercase tracking-wide px-5 py-3 hidden md:table-cell">Data</th>
                   <th className="px-5 py-3 w-10" />
                 </tr>
               </thead>
               <tbody className="divide-y divide-border/60">
                 {filtered.map(lead => (
-                  <tr key={lead.id} className="hover:bg-muted/20 transition-colors">
+                  <tr key={lead.email_hash} className="hover:bg-muted/20 transition-colors">
                     <td className="px-5 py-3 font-medium text-foreground">{lead.name}</td>
                     <td className="px-5 py-3">
                       <a
@@ -156,7 +153,7 @@ const AdminLeads = () => {
                     </td>
                     <td className="px-5 py-3 hidden sm:table-cell">
                       <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-muted text-xs font-medium text-muted-foreground">
-                        {lead.source}
+                        {lead.phone ?? "—"}
                       </span>
                     </td>
                     <td className="px-5 py-3 text-muted-foreground hidden md:table-cell text-xs">
@@ -164,12 +161,12 @@ const AdminLeads = () => {
                     </td>
                     <td className="px-5 py-3">
                       <button
-                        onClick={() => handleDelete(lead.id)}
-                        disabled={deleting === lead.id}
+                        onClick={() => handleDelete(lead.email_hash)}
+                        disabled={deleting === lead.email_hash}
                         className="text-muted-foreground hover:text-destructive transition-colors"
                         aria-label="Remover lead"
                       >
-                        {deleting === lead.id
+                        {deleting === lead.email_hash
                           ? <Loader2 className="h-3.5 w-3.5 animate-spin" />
                           : <Trash2 className="h-3.5 w-3.5" />}
                       </button>
