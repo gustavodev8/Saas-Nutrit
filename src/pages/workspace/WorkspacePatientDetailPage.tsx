@@ -488,8 +488,8 @@ export default function WorkspacePatientDetailPage() {
                     className={cn(
                       "relative flex shrink-0 items-center gap-1.5 rounded-t-lg px-3.5 py-2.5 text-sm font-medium whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#166b50]/40",
                       activeTab === tab.key
-                        ? "border-primary text-primary"
-                        : "border-transparent text-muted-foreground hover:text-foreground hover:border-muted-foreground/40",
+                        ? "text-[#166b50]"
+                        : "text-muted-foreground hover:bg-muted/60 hover:text-foreground",
                     )}
                     aria-selected={activeTab === tab.key}
                     id={`patient-tab-${tab.key}`}
