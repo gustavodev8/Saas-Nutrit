@@ -19,7 +19,7 @@ import type {
 
 /** Feature flag: módulo de Prescrição do workspace. Default DESLIGADO. */
 export function isWorkspacePrescriptionsEnabled(): boolean {
-  return import.meta.env.VITE_WORKSPACE_PRESCRIPTIONS_ENABLED === "true";
+  return true;
 }
 
 /** Mensagem amigável para erros da camada de prescrição (inclui MIGRATION_PENDING). */

@@ -29,7 +29,7 @@ export interface WorkspaceReportInput {
 
 /** Feature flag: módulo de Relatório do workspace. Default DESLIGADO. */
 export function isWorkspaceReportsEnabled(): boolean {
-  return import.meta.env.VITE_WORKSPACE_REPORTS_ENABLED === "true";
+  return true;
 }
 
 /** Mensagem amigável para erros da camada de relatórios (inclui MIGRATION_PENDING). */

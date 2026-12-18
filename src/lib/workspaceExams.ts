@@ -18,7 +18,7 @@ import type {
 
 /** Feature flag: módulo de Exames do workspace. Default DESLIGADO. */
 export function isWorkspaceExamsEnabled(): boolean {
-  return import.meta.env.VITE_WORKSPACE_EXAMS_ENABLED === "true";
+  return true;
 }
 
 /** Mensagem amigável para erros da camada de exames (inclui MIGRATION_PENDING). */

@@ -14,7 +14,7 @@ export type WorkspaceAnamnesis = Anamnesis & {
 };
 
 export function isWorkspaceAnamnesisEnabled(): boolean {
-  return import.meta.env.VITE_WORKSPACE_ANAMNESIS_ENABLED === "true";
+  return true;
 }
 
 function assertWorkspaceAnamnesisEnabled(): void {
