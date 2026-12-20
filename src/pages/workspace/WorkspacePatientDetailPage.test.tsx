@@ -128,7 +128,8 @@ describe("WorkspacePatientDetailPage", () => {
     openTab("Perfil");
     expect(screen.getByLabelText("Nome")).toHaveValue("Ana");
     expect(screen.getByRole("tab", { name: "Perfil" })).toHaveAttribute("aria-selected", "true");
-    expect(screen.queryByText(/portal|prescrição/i)).not.toBeInTheDocument();
+    expect(screen.getByRole("tab", { name: /Prescrição/ })).toBeInTheDocument();
+    expect(screen.queryByText(/portal/i)).not.toBeInTheDocument();
   });
 
   it("updates only the active workspace patient through the scoped service", async () => {
