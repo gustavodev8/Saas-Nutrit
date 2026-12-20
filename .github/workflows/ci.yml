@@ -60,6 +60,9 @@ jobs:
       - name: Lint
         run: pnpm run lint
 
+      - name: Gerar modulo do e-book (arquivo gerado fica fora do git)
+        run: node scripts/generate-personal-ebook-module.mjs --write
+
       - name: Testes unitarios
         run: pnpm exec vitest run --reporter=dot
 
