@@ -2,7 +2,7 @@
 -- Schema dump do Supabase Cloud (projeto qwwltjaoftnsuvpgrsmm)
 -- Schemas: public + private
 -- Apenas estrutura — sem dados
--- Gerado em: 2026-12-21T04:27:25.282Z
+-- Gerado em: 2026-12-21T11:38:20.199Z
 -- ================================================================
 
 SET check_function_bodies = off;
@@ -97,16 +97,13 @@ CREATE TABLE IF NOT EXISTS "private"."workspace_consultation_completion_requests
   "consultation_record_id" bigint NOT NULL,
   "created_at" timestamp with time zone DEFAULT clock_timestamp() NOT NULL,
   CONSTRAINT "workspace_consultation_completion_requests_payload_hash_check" CHECK (octet_length(payload_hash) = 32),
-  CONSTRAINT "workspace_consultation_completion_booking_fk" FOREIGN KEY (workspace_id, booking_id) REFERENCES bookings(workspace_id, id) ON DELETE RESTRICT,
-  CONSTRAINT "workspace_consultation_completion_r_consultation_record_id_fkey" FOREIGN KEY (consultation_record_id) REFERENCES consultation_records(id) ON DELETE RESTRICT,
-  CONSTRAINT "workspace_consultation_completion_requests_workspace_id_fkey" FOREIGN KEY (workspace_id) REFERENCES workspaces(id) ON DELETE RESTRICT,
   CONSTRAINT "workspace_consultation_completion_requests_pkey" PRIMARY KEY (request_key),
   CONSTRAINT "workspace_consultation_completion_re_consultation_record_id_key" UNIQUE (consultation_record_id),
   CONSTRAINT "workspace_consultation_completion_workspace_booking_key" UNIQUE (workspace_id, booking_id)
 );
 
 -- ================================================================
--- TABLES (public schema)
+-- TABLES (public schema) — sem FKs; veja seção ALTER TABLE ... ADD CONSTRAINT abaixo
 -- ================================================================
 
 CREATE TABLE IF NOT EXISTS "public"."admin_emails" (
@@ -135,8 +132,6 @@ CREATE TABLE IF NOT EXISTS "public"."anamnesis" (
   "structured_data" jsonb DEFAULT '{}'::jsonb,
   "workspace_id" uuid,
   CONSTRAINT "anamnesis_workspace_requires_patient_check" CHECK (workspace_id IS NULL OR patient_id IS NOT NULL),
-  CONSTRAINT "anamnesis_patient_id_fkey" FOREIGN KEY (patient_id) REFERENCES patients(id) ON DELETE CASCADE,
-  CONSTRAINT "anamnesis_workspace_patient_fkey" FOREIGN KEY (workspace_id, patient_id) REFERENCES patients(workspace_id, id) ON DELETE CASCADE NOT VALID,
   CONSTRAINT "anamnesis_pkey" PRIMARY KEY (id),
   CONSTRAINT "anamnesis_patient_id_key" UNIQUE (patient_id)
 );
@@ -195,9 +190,6 @@ CREATE TABLE IF NOT EXISTS "public"."bookings" (
   CONSTRAINT "bookings_payment_status_check" CHECK (payment_status = ANY (ARRAY['pending'::text, 'paid'::text, 'cancelled'::text, 'free'::text])),
   CONSTRAINT "bookings_status_check" CHECK (status = ANY (ARRAY['pending'::text, 'confirmed'::text, 'completed'::text, 'no_show'::text, 'cancelled'::text])),
   CONSTRAINT "bookings_type_check" CHECK (type = ANY (ARRAY['online'::text, 'presencial'::text])),
-  CONSTRAINT "bookings_patient_id_fkey" FOREIGN KEY (patient_id) REFERENCES patients(id) ON DELETE SET NULL,
-  CONSTRAINT "bookings_workspace_id_fkey" FOREIGN KEY (workspace_id) REFERENCES workspaces(id) NOT VALID,
-  CONSTRAINT "bookings_workspace_patient_fkey" FOREIGN KEY (workspace_id, patient_id) REFERENCES patients(workspace_id, id) NOT VALID,
   CONSTRAINT "bookings_pkey" PRIMARY KEY (id)
 );
 
@@ -239,7 +231,6 @@ CREATE TABLE IF NOT EXISTS "public"."consultation_payment_intents" (
   CONSTRAINT "consultation_payment_intents_provider_payment_id_check" CHECK (provider_payment_id IS NULL OR char_length(btrim(provider_payment_id)) >= 1 AND char_length(btrim(provider_payment_id)) <= 120),
   CONSTRAINT "consultation_payment_intents_provider_status_check" CHECK (provider_status IS NULL OR (provider_status = ANY (ARRAY['pending'::text, 'in_process'::text, 'rejected'::text, 'cancelled'::text, 'approved'::text]))),
   CONSTRAINT "consultation_payment_intents_status_check" CHECK (status = ANY (ARRAY['creating'::text, 'pending'::text, 'approved'::text, 'rejected'::text, 'cancelled'::text, 'reconciliation_required'::text])),
-  CONSTRAINT "consultation_payment_intents_workspace_id_fkey" FOREIGN KEY (workspace_id) REFERENCES workspaces(id),
   CONSTRAINT "consultation_payment_intents_pkey" PRIMARY KEY (id),
   CONSTRAINT "consultation_payment_intents_provider_payment_id_key" UNIQUE (provider_payment_id)
 );
@@ -266,7 +257,6 @@ CREATE TABLE IF NOT EXISTS "public"."consultation_provider_observations" (
   CONSTRAINT "consultation_provider_observations_observed_status_check" CHECK (observed_status = ANY (ARRAY['pending'::text, 'in_process'::text, 'approved'::text, 'rejected'::text, 'cancelled'::text])),
   CONSTRAINT "consultation_provider_observations_payment_method_check" CHECK (payment_method = ANY (ARRAY['pix'::text, 'card'::text])),
   CONSTRAINT "consultation_provider_observations_provider_payment_id_check" CHECK (char_length(btrim(provider_payment_id)) >= 1 AND char_length(btrim(provider_payment_id)) <= 120),
-  CONSTRAINT "consultation_provider_observations_intent_id_fkey" FOREIGN KEY (intent_id) REFERENCES consultation_payment_intents(id) ON DELETE RESTRICT,
   CONSTRAINT "consultation_provider_observations_pkey" PRIMARY KEY (id),
   CONSTRAINT "consultation_provider_observa_provider_event_key_hash_obser_key" UNIQUE (provider_event_key_hash, observation_fingerprint)
 );
@@ -311,8 +301,6 @@ CREATE TABLE IF NOT EXISTS "public"."consultation_records" (
   "legacy_booking_id" integer,
   "workspace_id" uuid,
   CONSTRAINT "consultation_records_booking_link_state_check" CHECK (booking_link_state = 'linked'::text AND booking_id IS NOT NULL AND legacy_booking_id IS NULL OR booking_link_state = 'legacy_orphan'::text AND booking_id IS NULL AND legacy_booking_id IS NOT NULL),
-  CONSTRAINT "consultation_records_booking_id_fkey" FOREIGN KEY (booking_id) REFERENCES bookings(id) ON DELETE RESTRICT,
-  CONSTRAINT "consultation_records_workspace_id_fkey" FOREIGN KEY (workspace_id) REFERENCES workspaces(id) NOT VALID,
   CONSTRAINT "consultation_records_pkey" PRIMARY KEY (id)
 );
 
@@ -331,7 +319,6 @@ CREATE TABLE IF NOT EXISTS "public"."diet_template_foods" (
   "order_index" smallint DEFAULT 0,
   "food_group" text,
   "notes" text,
-  CONSTRAINT "diet_template_foods_template_meal_id_fkey" FOREIGN KEY (template_meal_id) REFERENCES diet_template_meals(id) ON DELETE CASCADE,
   CONSTRAINT "diet_template_foods_pkey" PRIMARY KEY (id)
 );
 
@@ -344,8 +331,6 @@ CREATE TABLE IF NOT EXISTS "public"."diet_template_meals" (
   "notes" text,
   "is_substitution_of" integer,
   "substitution_items" jsonb DEFAULT '[]'::jsonb NOT NULL,
-  CONSTRAINT "diet_template_meals_is_substitution_of_fkey" FOREIGN KEY (is_substitution_of) REFERENCES diet_template_meals(id) ON DELETE CASCADE,
-  CONSTRAINT "diet_template_meals_template_id_fkey" FOREIGN KEY (template_id) REFERENCES diet_templates(id) ON DELETE CASCADE,
   CONSTRAINT "diet_template_meals_pkey" PRIMARY KEY (id)
 );
 
@@ -362,7 +347,6 @@ CREATE TABLE IF NOT EXISTS "public"."diet_templates" (
   "created_at" timestamp with time zone DEFAULT now(),
   "search_aliases" text[] DEFAULT '{}'::text[] NOT NULL,
   "workspace_id" uuid,
-  CONSTRAINT "diet_templates_workspace_id_fkey" FOREIGN KEY (workspace_id) REFERENCES workspaces(id) ON DELETE CASCADE,
   CONSTRAINT "diet_templates_pkey" PRIMARY KEY (id)
 );
 
@@ -411,8 +395,6 @@ CREATE TABLE IF NOT EXISTS "public"."formula_items" (
   "unit" text DEFAULT 'mg'::text NOT NULL,
   "sort_order" smallint DEFAULT 0 NOT NULL,
   "name" text,
-  CONSTRAINT "formula_items_formula_id_fkey" FOREIGN KEY (formula_id) REFERENCES ready_formulas(id) ON DELETE CASCADE,
-  CONSTRAINT "formula_items_substrate_id_fkey" FOREIGN KEY (substrate_id) REFERENCES substrates(id) ON DELETE CASCADE,
   CONSTRAINT "formula_items_pkey" PRIMARY KEY (id),
   CONSTRAINT "formula_items_formula_id_substrate_id_key" UNIQUE (formula_id, substrate_id)
 );
@@ -449,8 +431,6 @@ CREATE TABLE IF NOT EXISTS "public"."global_protocol_items" (
   "protocol_id" bigint NOT NULL,
   "exam_id" bigint NOT NULL,
   "sort_order" smallint DEFAULT 0 NOT NULL,
-  CONSTRAINT "global_protocol_items_exam_id_fkey" FOREIGN KEY (exam_id) REFERENCES global_exams_catalog(id) ON DELETE CASCADE,
-  CONSTRAINT "global_protocol_items_protocol_id_fkey" FOREIGN KEY (protocol_id) REFERENCES global_exam_protocols(id) ON DELETE CASCADE,
   CONSTRAINT "global_protocol_items_pkey" PRIMARY KEY (protocol_id, exam_id)
 );
 
@@ -461,7 +441,6 @@ CREATE TABLE IF NOT EXISTS "public"."lab_exams" (
   "lab_name" text,
   "notes" text,
   "created_at" timestamp with time zone DEFAULT now() NOT NULL,
-  CONSTRAINT "lab_exams_patient_id_fkey" FOREIGN KEY (patient_id) REFERENCES patients(id) ON DELETE CASCADE,
   CONSTRAINT "lab_exams_pkey" PRIMARY KEY (id)
 );
 
@@ -478,7 +457,6 @@ CREATE TABLE IF NOT EXISTS "public"."lab_results" (
   "status" text,
   "notes" text,
   "created_at" timestamp with time zone DEFAULT now() NOT NULL,
-  CONSTRAINT "lab_results_exam_id_fkey" FOREIGN KEY (exam_id) REFERENCES lab_exams(id) ON DELETE CASCADE,
   CONSTRAINT "lab_results_pkey" PRIMARY KEY (id)
 );
 
@@ -530,9 +508,6 @@ CREATE TABLE IF NOT EXISTS "public"."meal_foods" (
   "carbs_per_100g" numeric,
   "fat_per_100g" numeric,
   "workspace_id" uuid,
-  CONSTRAINT "meal_foods_meal_id_fkey" FOREIGN KEY (meal_id) REFERENCES meals(id) ON DELETE CASCADE,
-  CONSTRAINT "meal_foods_workspace_id_fkey" FOREIGN KEY (workspace_id) REFERENCES workspaces(id) NOT VALID,
-  CONSTRAINT "meal_foods_workspace_meal_fkey" FOREIGN KEY (workspace_id, meal_id) REFERENCES meals(workspace_id, id) NOT VALID,
   CONSTRAINT "meal_foods_pkey" PRIMARY KEY (id)
 );
 
@@ -553,11 +528,6 @@ CREATE TABLE IF NOT EXISTS "public"."meal_plans" (
   "measurement_id" bigint,
   "get_kcal" numeric(7,1),
   "workspace_id" uuid,
-  CONSTRAINT "meal_plans_measurement_id_fkey" FOREIGN KEY (measurement_id) REFERENCES measurements(id) ON DELETE SET NULL,
-  CONSTRAINT "meal_plans_patient_id_fkey" FOREIGN KEY (patient_id) REFERENCES patients(id) ON DELETE CASCADE,
-  CONSTRAINT "meal_plans_workspace_id_fkey" FOREIGN KEY (workspace_id) REFERENCES workspaces(id) NOT VALID,
-  CONSTRAINT "meal_plans_workspace_measurement_fkey" FOREIGN KEY (workspace_id, patient_id, measurement_id) REFERENCES measurements(workspace_id, patient_id, id) NOT VALID,
-  CONSTRAINT "meal_plans_workspace_patient_fkey" FOREIGN KEY (workspace_id, patient_id) REFERENCES patients(workspace_id, id) NOT VALID,
   CONSTRAINT "meal_plans_pkey" PRIMARY KEY (id)
 );
 
@@ -581,7 +551,6 @@ CREATE TABLE IF NOT EXISTS "public"."meal_preset_foods" (
   "protein_per_100g" numeric(8,3),
   "carbs_per_100g" numeric(8,3),
   "fat_per_100g" numeric(8,3),
-  CONSTRAINT "meal_preset_foods_preset_id_fkey" FOREIGN KEY (preset_id) REFERENCES meal_presets(id) ON DELETE CASCADE,
   CONSTRAINT "meal_preset_foods_pkey" PRIMARY KEY (id)
 );
 
@@ -616,9 +585,6 @@ CREATE TABLE IF NOT EXISTS "public"."meals" (
   "substitution_items" jsonb DEFAULT '[]'::jsonb NOT NULL,
   "alternative_meals" jsonb DEFAULT '[]'::jsonb,
   "workspace_id" uuid,
-  CONSTRAINT "meals_plan_id_fkey" FOREIGN KEY (plan_id) REFERENCES meal_plans(id) ON DELETE CASCADE,
-  CONSTRAINT "meals_workspace_id_fkey" FOREIGN KEY (workspace_id) REFERENCES workspaces(id) NOT VALID,
-  CONSTRAINT "meals_workspace_plan_fkey" FOREIGN KEY (workspace_id, plan_id) REFERENCES meal_plans(workspace_id, id) NOT VALID,
   CONSTRAINT "meals_pkey" PRIMARY KEY (id)
 );
 
@@ -672,8 +638,6 @@ CREATE TABLE IF NOT EXISTS "public"."measurements" (
   CONSTRAINT "measurements_biepicondylar_femur_diameter_mm_check" CHECK (biepicondylar_femur_diameter_mm IS NULL OR biepicondylar_femur_diameter_mm >= 50::numeric AND biepicondylar_femur_diameter_mm <= 150::numeric),
   CONSTRAINT "measurements_biestyloid_diameter_mm_check" CHECK (biestyloid_diameter_mm IS NULL OR biestyloid_diameter_mm >= 30::numeric AND biestyloid_diameter_mm <= 100::numeric),
   CONSTRAINT "measurements_four_component_reference_check" CHECK (four_component_reference IS NULL OR (four_component_reference = ANY (ARRAY['M'::text, 'F'::text]))),
-  CONSTRAINT "measurements_patient_id_fkey" FOREIGN KEY (patient_id) REFERENCES patients(id) ON DELETE CASCADE,
-  CONSTRAINT "measurements_workspace_patient_fkey" FOREIGN KEY (workspace_id, patient_id) REFERENCES patients(workspace_id, id) NOT VALID,
   CONSTRAINT "measurements_pkey" PRIMARY KEY (id)
 );
 
@@ -693,8 +657,6 @@ CREATE TABLE IF NOT EXISTS "public"."patient_audit_logs" (
   "created_at" timestamp with time zone DEFAULT now() NOT NULL,
   "workspace_id" uuid,
   CONSTRAINT "patient_audit_logs_action_check" CHECK (action = ANY (ARRAY['create'::text, 'update'::text, 'delete'::text])),
-  CONSTRAINT "patient_audit_logs_patient_id_fkey" FOREIGN KEY (patient_id) REFERENCES patients(id) ON DELETE SET NULL,
-  CONSTRAINT "patient_audit_logs_workspace_patient_fkey" FOREIGN KEY (workspace_id, patient_id) REFERENCES patients(workspace_id, id) ON DELETE SET NULL (patient_id) NOT VALID,
   CONSTRAINT "patient_audit_logs_pkey" PRIMARY KEY (id)
 );
 
@@ -713,9 +675,6 @@ CREATE TABLE IF NOT EXISTS "public"."patient_exam_request_items" (
   "target_male_max" numeric(10,3),
   "target_female_min" numeric(10,3),
   "target_female_max" numeric(10,3),
-  CONSTRAINT "patient_exam_request_items_exam_id_fkey" FOREIGN KEY (exam_id) REFERENCES exams_catalog(id) ON DELETE CASCADE,
-  CONSTRAINT "patient_exam_request_items_global_exam_id_fkey" FOREIGN KEY (global_exam_id) REFERENCES global_exams_catalog(id) ON DELETE CASCADE,
-  CONSTRAINT "patient_exam_request_items_request_id_fkey" FOREIGN KEY (request_id) REFERENCES patient_exam_requests(id) ON DELETE CASCADE,
   CONSTRAINT "patient_exam_request_items_pkey" PRIMARY KEY (id),
   CONSTRAINT "patient_exam_request_items_request_global_exam_unique" UNIQUE (request_id, global_exam_id),
   CONSTRAINT "patient_exam_request_items_request_id_exam_id_key" UNIQUE (request_id, exam_id)
@@ -733,11 +692,6 @@ CREATE TABLE IF NOT EXISTS "public"."patient_exam_requests" (
   "workspace_id" uuid,
   CONSTRAINT "patient_exam_requests_status_check" CHECK (status = ANY (ARRAY['Pendente'::text, 'Concluído'::text])),
   CONSTRAINT "patient_exam_requests_status_key_check" CHECK (status_key = ANY (ARRAY['pending'::text, 'completed'::text])),
-  CONSTRAINT "patient_exam_requests_global_protocol_id_fkey" FOREIGN KEY (global_protocol_id) REFERENCES global_exam_protocols(id) ON DELETE SET NULL,
-  CONSTRAINT "patient_exam_requests_patient_id_fkey" FOREIGN KEY (patient_id) REFERENCES patients(id) ON DELETE CASCADE,
-  CONSTRAINT "patient_exam_requests_protocol_id_fkey" FOREIGN KEY (protocol_id) REFERENCES exam_protocols(id) ON DELETE SET NULL,
-  CONSTRAINT "patient_exam_requests_workspace_id_fkey" FOREIGN KEY (workspace_id) REFERENCES workspaces(id) NOT VALID,
-  CONSTRAINT "patient_exam_requests_workspace_patient_fkey" FOREIGN KEY (workspace_id, patient_id) REFERENCES patients(workspace_id, id) NOT VALID,
   CONSTRAINT "patient_exam_requests_pkey" PRIMARY KEY (id)
 );
 
@@ -750,9 +704,6 @@ CREATE TABLE IF NOT EXISTS "public"."patient_exam_results" (
   "notes" text,
   "created_at" timestamp with time zone DEFAULT now() NOT NULL,
   "global_exam_id" bigint,
-  CONSTRAINT "patient_exam_results_exam_id_fkey" FOREIGN KEY (exam_id) REFERENCES exams_catalog(id) ON DELETE CASCADE,
-  CONSTRAINT "patient_exam_results_global_exam_id_fkey" FOREIGN KEY (global_exam_id) REFERENCES global_exams_catalog(id) ON DELETE CASCADE,
-  CONSTRAINT "patient_exam_results_request_id_fkey" FOREIGN KEY (request_id) REFERENCES patient_exam_requests(id) ON DELETE CASCADE,
   CONSTRAINT "patient_exam_results_pkey" PRIMARY KEY (id),
   CONSTRAINT "patient_exam_results_request_global_exam_unique" UNIQUE (request_id, global_exam_id),
   CONSTRAINT "patient_exam_results_request_id_exam_id_key" UNIQUE (request_id, exam_id)
@@ -771,9 +722,6 @@ CREATE TABLE IF NOT EXISTS "public"."patient_photos" (
   "deletion_path" text,
   CONSTRAINT "patient_photos_deletion_state_check" CHECK (NOT deletion_pending AND deletion_path IS NULL OR deletion_pending AND url IS NULL AND storage_bucket IS NULL AND storage_path IS NULL AND workspace_id IS NOT NULL AND deletion_path ~* (((('^clinical/'::text || workspace_id::text) || '/patients/'::text) || patient_id::text) || '/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.jpg$'::text)),
   CONSTRAINT "patient_photos_storage_metadata_pair_check" CHECK (storage_bucket IS NULL AND storage_path IS NULL OR storage_bucket = 'clinical-patient-photos'::text AND workspace_id IS NOT NULL AND url IS NULL AND storage_path ~* (((('^clinical/'::text || workspace_id::text) || '/patients/'::text) || patient_id::text) || '/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.jpg$'::text)),
-  CONSTRAINT "patient_photos_patient_id_fkey" FOREIGN KEY (patient_id) REFERENCES patients(id) ON DELETE CASCADE,
-  CONSTRAINT "patient_photos_workspace_id_fkey" FOREIGN KEY (workspace_id) REFERENCES workspaces(id),
-  CONSTRAINT "patient_photos_workspace_patient_fkey" FOREIGN KEY (workspace_id, patient_id) REFERENCES patients(workspace_id, id) ON DELETE CASCADE,
   CONSTRAINT "patient_photos_pkey" PRIMARY KEY (id)
 );
 
@@ -790,7 +738,6 @@ CREATE TABLE IF NOT EXISTS "public"."patient_portal_accounts" (
   "created_at" timestamp with time zone DEFAULT now() NOT NULL,
   "updated_at" timestamp with time zone DEFAULT now() NOT NULL,
   "updated_by" text,
-  CONSTRAINT "patient_portal_accounts_patient_id_fkey" FOREIGN KEY (patient_id) REFERENCES patients(id) ON DELETE CASCADE,
   CONSTRAINT "patient_portal_accounts_pkey" PRIMARY KEY (id),
   CONSTRAINT "patient_portal_accounts_auth_email_key" UNIQUE (auth_email),
   CONSTRAINT "patient_portal_accounts_auth_user_id_key" UNIQUE (auth_user_id),
@@ -801,7 +748,6 @@ CREATE TABLE IF NOT EXISTS "public"."patient_portal_accounts" (
 CREATE TABLE IF NOT EXISTS "public"."patient_portal_link_identity_history" (
   "auth_user_id" uuid NOT NULL,
   "first_linked_at" timestamp with time zone DEFAULT now() NOT NULL,
-  CONSTRAINT "patient_portal_link_identity_history_auth_user_id_fkey" FOREIGN KEY (auth_user_id) REFERENCES auth.users(id) ON DELETE CASCADE,
   CONSTRAINT "patient_portal_link_identity_history_pkey" PRIMARY KEY (auth_user_id)
 );
 
@@ -822,8 +768,6 @@ CREATE TABLE IF NOT EXISTS "public"."patient_portal_link_invitations" (
   CONSTRAINT "patient_portal_link_invitations_expiry_check" CHECK (expires_at > created_at AND expires_at <= (created_at + '24:00:00'::interval)),
   CONSTRAINT "patient_portal_link_invitations_status_check" CHECK (status = 'pending'::text AND accepted_by IS NULL AND accepted_at IS NULL AND revoked_by IS NULL AND revoked_at IS NULL OR status = 'accepted'::text AND accepted_by IS NOT NULL AND accepted_at IS NOT NULL AND revoked_by IS NULL AND revoked_at IS NULL OR status = 'revoked'::text AND accepted_by IS NULL AND accepted_at IS NULL AND revoked_by IS NOT NULL AND revoked_at IS NOT NULL),
   CONSTRAINT "patient_portal_link_invitations_token_hash_check" CHECK (token_hash ~ '^[a-f0-9]{64}$'::text),
-  CONSTRAINT "patient_portal_link_invitations_patient_workspace_fkey" FOREIGN KEY (workspace_id, patient_id) REFERENCES patients(workspace_id, id) ON DELETE CASCADE,
-  CONSTRAINT "patient_portal_link_invitations_workspace_id_fkey" FOREIGN KEY (workspace_id) REFERENCES workspaces(id),
   CONSTRAINT "patient_portal_link_invitations_pkey" PRIMARY KEY (id),
   CONSTRAINT "patient_portal_link_invitations_token_hash_key" UNIQUE (token_hash)
 );
@@ -847,9 +791,6 @@ CREATE TABLE IF NOT EXISTS "public"."patient_portal_workspace_links" (
   "revoked_at" timestamp with time zone,
   CONSTRAINT "patient_portal_workspace_links_status_check" CHECK (status = ANY (ARRAY['active'::text, 'revoked'::text])),
   CONSTRAINT "patient_portal_workspace_links_status_timestamp_check" CHECK (status = 'active'::text AND revoked_at IS NULL OR status = 'revoked'::text AND revoked_at IS NOT NULL),
-  CONSTRAINT "patient_portal_workspace_links_auth_user_id_fkey" FOREIGN KEY (auth_user_id) REFERENCES auth.users(id) ON DELETE CASCADE,
-  CONSTRAINT "patient_portal_workspace_links_patient_workspace_fkey" FOREIGN KEY (workspace_id, patient_id) REFERENCES patients(workspace_id, id) ON DELETE CASCADE,
-  CONSTRAINT "patient_portal_workspace_links_workspace_id_fkey" FOREIGN KEY (workspace_id) REFERENCES workspaces(id),
   CONSTRAINT "patient_portal_workspace_links_pkey" PRIMARY KEY (auth_user_id, workspace_id, patient_id)
 );
 
@@ -862,8 +803,6 @@ CREATE TABLE IF NOT EXISTS "public"."patient_reports" (
   "created_at" timestamp with time zone DEFAULT now() NOT NULL,
   "updated_at" timestamp with time zone DEFAULT now() NOT NULL,
   "workspace_id" uuid,
-  CONSTRAINT "patient_reports_patient_id_fkey" FOREIGN KEY (patient_id) REFERENCES patients(id) ON DELETE CASCADE,
-  CONSTRAINT "patient_reports_workspace_patient_fkey" FOREIGN KEY (workspace_id, patient_id) REFERENCES patients(workspace_id, id) NOT VALID,
   CONSTRAINT "patient_reports_pkey" PRIMARY KEY (id)
 );
 
@@ -883,7 +822,6 @@ CREATE TABLE IF NOT EXISTS "public"."patients" (
   "workspace_id" uuid,
   "archived_at" timestamp with time zone,
   CONSTRAINT "patients_gender_check" CHECK (gender = ANY (ARRAY['M'::text, 'F'::text, 'outro'::text])),
-  CONSTRAINT "patients_workspace_id_fkey" FOREIGN KEY (workspace_id) REFERENCES workspaces(id) NOT VALID,
   CONSTRAINT "patients_pkey" PRIMARY KEY (id)
 );
 
@@ -948,8 +886,6 @@ CREATE TABLE IF NOT EXISTS "public"."prescription_block_items" (
   "unit" text DEFAULT 'mg'::text NOT NULL,
   "sort_order" smallint DEFAULT 0 NOT NULL,
   "workspace_id" uuid,
-  CONSTRAINT "prescription_block_items_block_id_fkey" FOREIGN KEY (block_id) REFERENCES prescription_blocks(id) ON DELETE CASCADE,
-  CONSTRAINT "prescription_block_items_substrate_id_fkey" FOREIGN KEY (substrate_id) REFERENCES substrates(id) ON DELETE SET NULL,
   CONSTRAINT "prescription_block_items_pkey" PRIMARY KEY (id)
 );
 
@@ -961,7 +897,6 @@ CREATE TABLE IF NOT EXISTS "public"."prescription_blocks" (
   "posology" text,
   "sort_order" smallint DEFAULT 0 NOT NULL,
   "workspace_id" uuid,
-  CONSTRAINT "prescription_blocks_prescription_id_fkey" FOREIGN KEY (prescription_id) REFERENCES prescriptions(id) ON DELETE CASCADE,
   CONSTRAINT "prescription_blocks_pkey" PRIMARY KEY (id)
 );
 
@@ -971,8 +906,6 @@ CREATE TABLE IF NOT EXISTS "public"."prescriptions" (
   "notes" text,
   "created_at" timestamp with time zone DEFAULT now() NOT NULL,
   "workspace_id" uuid,
-  CONSTRAINT "prescriptions_patient_id_fkey" FOREIGN KEY (patient_id) REFERENCES patients(id) ON DELETE CASCADE,
-  CONSTRAINT "prescriptions_workspace_patient_fkey" FOREIGN KEY (workspace_id, patient_id) REFERENCES patients(workspace_id, id) NOT VALID,
   CONSTRAINT "prescriptions_pkey" PRIMARY KEY (id)
 );
 
@@ -981,8 +914,6 @@ CREATE TABLE IF NOT EXISTS "public"."protocol_exams" (
   "protocol_id" bigint NOT NULL,
   "exam_id" bigint NOT NULL,
   "sort_order" smallint DEFAULT 0 NOT NULL,
-  CONSTRAINT "protocol_exams_exam_id_fkey" FOREIGN KEY (exam_id) REFERENCES exams_catalog(id) ON DELETE CASCADE,
-  CONSTRAINT "protocol_exams_protocol_id_fkey" FOREIGN KEY (protocol_id) REFERENCES exam_protocols(id) ON DELETE CASCADE,
   CONSTRAINT "protocol_exams_pkey" PRIMARY KEY (id),
   CONSTRAINT "protocol_exams_protocol_id_exam_id_key" UNIQUE (protocol_id, exam_id)
 );
@@ -999,8 +930,6 @@ CREATE TABLE IF NOT EXISTS "public"."public_booking_checkout_capabilities" (
   "guard_version" bigint DEFAULT 0 NOT NULL,
   CONSTRAINT "public_booking_checkout_capabilities_group_check" CHECK (char_length(btrim(booking_group_id)) >= 8 AND char_length(btrim(booking_group_id)) <= 120),
   CONSTRAINT "public_booking_checkout_capabilities_hash_check" CHECK (capability_hash ~ '^[a-f0-9]{64}$'::text),
-  CONSTRAINT "public_booking_checkout_capabilities_payment_intent_id_fkey" FOREIGN KEY (payment_intent_id) REFERENCES consultation_payment_intents(id) ON DELETE SET NULL,
-  CONSTRAINT "public_booking_checkout_capabilities_workspace_id_fkey" FOREIGN KEY (workspace_id) REFERENCES workspaces(id),
   CONSTRAINT "public_booking_checkout_capabilities_pkey" PRIMARY KEY (id),
   CONSTRAINT "public_booking_checkout_capabilities_hash_key" UNIQUE (capability_hash)
 );
@@ -1015,7 +944,6 @@ CREATE TABLE IF NOT EXISTS "public"."public_booking_entitlements" (
   "booking_group_id" text,
   CONSTRAINT "public_booking_entitlements_customer_cpf_hash_check" CHECK (customer_cpf_hash ~ '^[a-f0-9]{64}$'::text),
   CONSTRAINT "public_booking_entitlements_token_hash_check" CHECK (token_hash ~ '^[a-f0-9]{64}$'::text),
-  CONSTRAINT "public_booking_entitlements_payment_id_fkey" FOREIGN KEY (payment_id) REFERENCES payment_logs(payment_id) ON DELETE CASCADE,
   CONSTRAINT "public_booking_entitlements_pkey" PRIMARY KEY (payment_id),
   CONSTRAINT "public_booking_entitlements_booking_group_id_key" UNIQUE (booking_group_id),
   CONSTRAINT "public_booking_entitlements_token_hash_key" UNIQUE (token_hash)
@@ -1090,8 +1018,6 @@ CREATE TABLE IF NOT EXISTS "public"."workout_exercise_catalog" (
   "updated_at" timestamp with time zone DEFAULT now() NOT NULL,
   CONSTRAINT "workout_exercise_catalog_name_check" CHECK (char_length(btrim(name)) >= 1 AND char_length(btrim(name)) <= 160),
   CONSTRAINT "workout_exercise_catalog_search_aliases_check" CHECK (array_position(search_aliases, NULL::text) IS NULL),
-  CONSTRAINT "workout_exercise_catalog_created_by_fkey" FOREIGN KEY (created_by) REFERENCES auth.users(id) ON DELETE SET NULL,
-  CONSTRAINT "workout_exercise_catalog_workspace_id_fkey" FOREIGN KEY (workspace_id) REFERENCES workspaces(id) ON DELETE CASCADE,
   CONSTRAINT "workout_exercise_catalog_pkey" PRIMARY KEY (id)
 );
 
@@ -1100,8 +1026,6 @@ CREATE TABLE IF NOT EXISTS "public"."workout_exercise_favorites" (
   "user_id" uuid DEFAULT auth.uid() NOT NULL,
   "exercise_id" bigint NOT NULL,
   "created_at" timestamp with time zone DEFAULT now() NOT NULL,
-  CONSTRAINT "workout_exercise_favorites_exercise_id_fkey" FOREIGN KEY (exercise_id) REFERENCES workout_exercise_catalog(id) ON DELETE CASCADE,
-  CONSTRAINT "workout_exercise_favorites_workspace_id_user_id_fkey" FOREIGN KEY (workspace_id, user_id) REFERENCES workspace_members(workspace_id, user_id) ON DELETE CASCADE,
   CONSTRAINT "workout_exercise_favorites_pkey" PRIMARY KEY (workspace_id, user_id, exercise_id)
 );
 
@@ -1112,8 +1036,6 @@ CREATE TABLE IF NOT EXISTS "public"."workout_exercise_logs" (
   "exercise_name" text NOT NULL,
   "load_used" text DEFAULT ''::text NOT NULL,
   "notes" text DEFAULT ''::text NOT NULL,
-  CONSTRAINT "workout_exercise_logs_exercise_id_fkey" FOREIGN KEY (exercise_id) REFERENCES workout_plan_exercises(id),
-  CONSTRAINT "workout_exercise_logs_session_log_id_fkey" FOREIGN KEY (session_log_id) REFERENCES workout_session_logs(id) ON DELETE CASCADE,
   CONSTRAINT "workout_exercise_logs_pkey" PRIMARY KEY (id)
 );
 
@@ -1135,9 +1057,6 @@ CREATE TABLE IF NOT EXISTS "public"."workout_exercise_presets" (
   "archived_at" timestamp with time zone,
   CONSTRAINT "workout_exercise_presets_name_check" CHECK (char_length(btrim(name)) >= 1 AND char_length(btrim(name)) <= 160),
   CONSTRAINT "workout_exercise_presets_search_aliases_check" CHECK (array_position(search_aliases, NULL::text) IS NULL),
-  CONSTRAINT "workout_exercise_presets_catalog_exercise_id_fkey" FOREIGN KEY (catalog_exercise_id) REFERENCES workout_exercise_catalog(id) ON DELETE RESTRICT,
-  CONSTRAINT "workout_exercise_presets_created_by_fkey" FOREIGN KEY (created_by) REFERENCES auth.users(id) ON DELETE SET NULL,
-  CONSTRAINT "workout_exercise_presets_workspace_id_fkey" FOREIGN KEY (workspace_id) REFERENCES workspaces(id) ON DELETE RESTRICT,
   CONSTRAINT "workout_exercise_presets_pkey" PRIMARY KEY (id)
 );
 
@@ -1152,7 +1071,6 @@ CREATE TABLE IF NOT EXISTS "public"."workout_library_audit_logs" (
   "changed_fields" text[] DEFAULT '{}'::text[] NOT NULL,
   "created_at" timestamp with time zone DEFAULT now() NOT NULL,
   CONSTRAINT "workout_library_audit_logs_action_check" CHECK (action = ANY (ARRAY['create'::text, 'update'::text, 'delete'::text])),
-  CONSTRAINT "workout_library_audit_logs_workspace_id_fkey" FOREIGN KEY (workspace_id) REFERENCES workspaces(id) ON DELETE RESTRICT,
   CONSTRAINT "workout_library_audit_logs_pkey" PRIMARY KEY (id)
 );
 
@@ -1169,7 +1087,6 @@ CREATE TABLE IF NOT EXISTS "public"."workout_plan_exercises" (
   "demo_url" text DEFAULT ''::text NOT NULL,
   "sort_order" integer DEFAULT 0 NOT NULL,
   CONSTRAINT "workout_plan_exercises_name_check" CHECK (char_length(btrim(name)) >= 1 AND char_length(btrim(name)) <= 160),
-  CONSTRAINT "workout_plan_exercises_workspace_id_session_id_fkey" FOREIGN KEY (workspace_id, session_id) REFERENCES workout_sessions(workspace_id, id) ON DELETE CASCADE,
   CONSTRAINT "workout_plan_exercises_pkey" PRIMARY KEY (id),
   CONSTRAINT "workout_plan_exercises_workspace_id_id_key" UNIQUE (workspace_id, id)
 );
@@ -1198,9 +1115,6 @@ CREATE TABLE IF NOT EXISTS "public"."workout_plan_versions" (
   CONSTRAINT "workout_plan_versions_status_check" CHECK (status = ANY (ARRAY['draft'::text, 'published'::text, 'archived'::text])),
   CONSTRAINT "workout_plan_versions_title_check" CHECK (char_length(btrim(title)) >= 1 AND char_length(btrim(title)) <= 160),
   CONSTRAINT "workout_plan_versions_version_check" CHECK (version > 0),
-  CONSTRAINT "workout_plan_versions_parent_version_id_fkey" FOREIGN KEY (parent_version_id) REFERENCES workout_plan_versions(id) ON DELETE RESTRICT,
-  CONSTRAINT "workout_plan_versions_source_preset_version_id_fkey" FOREIGN KEY (source_preset_version_id) REFERENCES workout_preset_versions(id) ON DELETE RESTRICT,
-  CONSTRAINT "workout_plan_versions_workspace_id_workout_plan_id_fkey" FOREIGN KEY (workspace_id, workout_plan_id) REFERENCES workout_plans(workspace_id, id),
   CONSTRAINT "workout_plan_versions_pkey" PRIMARY KEY (id),
   CONSTRAINT "workout_plan_versions_workout_plan_id_version_key" UNIQUE (workout_plan_id, version),
   CONSTRAINT "workout_plan_versions_workspace_id_id_key" UNIQUE (workspace_id, id)
@@ -1211,7 +1125,6 @@ CREATE TABLE IF NOT EXISTS "public"."workout_plans" (
   "patient_id" bigint NOT NULL,
   "workspace_id" uuid,
   "created_at" timestamp with time zone DEFAULT now() NOT NULL,
-  CONSTRAINT "workout_plans_patient_workspace_fkey" FOREIGN KEY (workspace_id, patient_id) REFERENCES patients(workspace_id, id),
   CONSTRAINT "workout_plans_pkey" PRIMARY KEY (id),
   CONSTRAINT "workout_plans_workspace_id_id_key" UNIQUE (workspace_id, id)
 );
@@ -1230,8 +1143,6 @@ CREATE TABLE IF NOT EXISTS "public"."workout_preset_exercises" (
   "demo_url" text DEFAULT ''::text NOT NULL,
   "sort_order" integer DEFAULT 0 NOT NULL,
   CONSTRAINT "workout_preset_exercises_name_check" CHECK (char_length(btrim(name)) >= 1 AND char_length(btrim(name)) <= 160),
-  CONSTRAINT "workout_preset_exercises_catalog_exercise_id_fkey" FOREIGN KEY (catalog_exercise_id) REFERENCES workout_exercise_catalog(id) ON DELETE RESTRICT,
-  CONSTRAINT "workout_preset_exercises_workspace_id_session_id_fkey" FOREIGN KEY (workspace_id, session_id) REFERENCES workout_preset_sessions(workspace_id, id) ON DELETE CASCADE,
   CONSTRAINT "workout_preset_exercises_pkey" PRIMARY KEY (id),
   CONSTRAINT "workout_preset_exercises_workspace_id_id_key" UNIQUE (workspace_id, id)
 );
@@ -1241,8 +1152,6 @@ CREATE TABLE IF NOT EXISTS "public"."workout_preset_favorites" (
   "user_id" uuid DEFAULT auth.uid() NOT NULL,
   "preset_id" bigint NOT NULL,
   "created_at" timestamp with time zone DEFAULT now() NOT NULL,
-  CONSTRAINT "workout_preset_favorites_workspace_id_preset_id_fkey" FOREIGN KEY (workspace_id, preset_id) REFERENCES workout_presets(workspace_id, id) ON DELETE CASCADE,
-  CONSTRAINT "workout_preset_favorites_workspace_id_user_id_fkey" FOREIGN KEY (workspace_id, user_id) REFERENCES workspace_members(workspace_id, user_id) ON DELETE CASCADE,
   CONSTRAINT "workout_preset_favorites_pkey" PRIMARY KEY (workspace_id, user_id, preset_id)
 );
 
@@ -1254,7 +1163,6 @@ CREATE TABLE IF NOT EXISTS "public"."workout_preset_sessions" (
   "notes" text DEFAULT ''::text NOT NULL,
   "sort_order" integer DEFAULT 0 NOT NULL,
   CONSTRAINT "workout_preset_sessions_title_check" CHECK (char_length(btrim(title)) >= 1 AND char_length(btrim(title)) <= 120),
-  CONSTRAINT "workout_preset_sessions_workspace_id_version_id_fkey" FOREIGN KEY (workspace_id, version_id) REFERENCES workout_preset_versions(workspace_id, id) ON DELETE RESTRICT,
   CONSTRAINT "workout_preset_sessions_pkey" PRIMARY KEY (id),
   CONSTRAINT "workout_preset_sessions_workspace_id_id_key" UNIQUE (workspace_id, id)
 );
@@ -1281,10 +1189,6 @@ CREATE TABLE IF NOT EXISTS "public"."workout_preset_versions" (
   CONSTRAINT "workout_preset_versions_status_check" CHECK (status = ANY (ARRAY['draft'::text, 'published'::text, 'archived'::text])),
   CONSTRAINT "workout_preset_versions_title_check" CHECK (char_length(btrim(title)) >= 1 AND char_length(btrim(title)) <= 160),
   CONSTRAINT "workout_preset_versions_version_check" CHECK (version > 0),
-  CONSTRAINT "workout_preset_versions_created_by_fkey" FOREIGN KEY (created_by) REFERENCES auth.users(id) ON DELETE SET NULL,
-  CONSTRAINT "workout_preset_versions_source_plan_version_id_fkey" FOREIGN KEY (source_plan_version_id) REFERENCES workout_plan_versions(id) ON DELETE RESTRICT,
-  CONSTRAINT "workout_preset_versions_workspace_id_preset_id_fkey" FOREIGN KEY (workspace_id, preset_id) REFERENCES workout_presets(workspace_id, id) ON DELETE RESTRICT,
-  CONSTRAINT "workout_preset_versions_workspace_id_preset_id_parent_vers_fkey" FOREIGN KEY (workspace_id, preset_id, parent_version_id) REFERENCES workout_preset_versions(workspace_id, preset_id, id) ON DELETE RESTRICT,
   CONSTRAINT "workout_preset_versions_pkey" PRIMARY KEY (id),
   CONSTRAINT "workout_preset_versions_preset_id_version_key" UNIQUE (preset_id, version),
   CONSTRAINT "workout_preset_versions_workspace_id_id_key" UNIQUE (workspace_id, id),
@@ -1301,8 +1205,6 @@ CREATE TABLE IF NOT EXISTS "public"."workout_presets" (
   "updated_at" timestamp with time zone DEFAULT now() NOT NULL,
   "archived_at" timestamp with time zone,
   CONSTRAINT "workout_presets_name_check" CHECK (char_length(btrim(name)) >= 1 AND char_length(btrim(name)) <= 160),
-  CONSTRAINT "workout_presets_created_by_fkey" FOREIGN KEY (created_by) REFERENCES auth.users(id) ON DELETE SET NULL,
-  CONSTRAINT "workout_presets_workspace_id_fkey" FOREIGN KEY (workspace_id) REFERENCES workspaces(id) ON DELETE RESTRICT,
   CONSTRAINT "workout_presets_pkey" PRIMARY KEY (id),
   CONSTRAINT "workout_presets_workspace_id_id_key" UNIQUE (workspace_id, id)
 );
@@ -1321,10 +1223,6 @@ CREATE TABLE IF NOT EXISTS "public"."workout_session_logs" (
   "request_id" uuid,
   "request_fingerprint" text,
   CONSTRAINT "workout_session_logs_perceived_difficulty_check" CHECK (perceived_difficulty >= 1 AND perceived_difficulty <= 10),
-  CONSTRAINT "workout_session_logs_version_id_workout_session_id_fkey" FOREIGN KEY (version_id, workout_session_id) REFERENCES workout_sessions(version_id, id),
-  CONSTRAINT "workout_session_logs_workspace_id_patient_id_fkey" FOREIGN KEY (workspace_id, patient_id) REFERENCES patients(workspace_id, id),
-  CONSTRAINT "workout_session_logs_workspace_id_version_id_fkey" FOREIGN KEY (workspace_id, version_id) REFERENCES workout_plan_versions(workspace_id, id),
-  CONSTRAINT "workout_session_logs_workspace_id_workout_session_id_fkey" FOREIGN KEY (workspace_id, workout_session_id) REFERENCES workout_sessions(workspace_id, id),
   CONSTRAINT "workout_session_logs_pkey" PRIMARY KEY (id)
 );
 
@@ -1336,7 +1234,6 @@ CREATE TABLE IF NOT EXISTS "public"."workout_sessions" (
   "notes" text DEFAULT ''::text NOT NULL,
   "sort_order" integer DEFAULT 0 NOT NULL,
   CONSTRAINT "workout_sessions_title_check" CHECK (char_length(btrim(title)) >= 1 AND char_length(btrim(title)) <= 120),
-  CONSTRAINT "workout_sessions_workspace_id_version_id_fkey" FOREIGN KEY (workspace_id, version_id) REFERENCES workout_plan_versions(workspace_id, id) ON DELETE CASCADE,
   CONSTRAINT "workout_sessions_pkey" PRIMARY KEY (id),
   CONSTRAINT "workout_sessions_version_id_id_key" UNIQUE (version_id, id),
   CONSTRAINT "workout_sessions_workspace_id_id_key" UNIQUE (workspace_id, id)
@@ -1351,7 +1248,6 @@ CREATE TABLE IF NOT EXISTS "public"."workspace_booking_availability" (
   "active" boolean DEFAULT true NOT NULL,
   "sort_order" integer DEFAULT 0 NOT NULL,
   CONSTRAINT "workspace_booking_availability_day_of_week_check" CHECK (day_of_week >= 0 AND day_of_week <= 6),
-  CONSTRAINT "workspace_booking_availability_workspace_id_fkey" FOREIGN KEY (workspace_id) REFERENCES workspaces(id) ON DELETE CASCADE,
   CONSTRAINT "workspace_booking_availability_pkey" PRIMARY KEY (id)
 );
 
@@ -1361,7 +1257,6 @@ CREATE TABLE IF NOT EXISTS "public"."workspace_booking_blocked_dates" (
   "blocked_date" date NOT NULL,
   "reason" text,
   "created_at" timestamp with time zone DEFAULT now() NOT NULL,
-  CONSTRAINT "workspace_booking_blocked_dates_workspace_id_fkey" FOREIGN KEY (workspace_id) REFERENCES workspaces(id) ON DELETE CASCADE,
   CONSTRAINT "workspace_booking_blocked_dates_pkey" PRIMARY KEY (id),
   CONSTRAINT "workspace_booking_blocked_dates_workspace_id_blocked_date_key" UNIQUE (workspace_id, blocked_date)
 );
@@ -1378,7 +1273,6 @@ CREATE TABLE IF NOT EXISTS "public"."workspace_booking_services" (
   "created_at" timestamp with time zone DEFAULT now() NOT NULL,
   CONSTRAINT "workspace_booking_services_duration_min_check" CHECK (duration_min > 0),
   CONSTRAINT "workspace_booking_services_price_cents_check" CHECK (price_cents > 0),
-  CONSTRAINT "workspace_booking_services_workspace_id_fkey" FOREIGN KEY (workspace_id) REFERENCES workspaces(id) ON DELETE CASCADE,
   CONSTRAINT "workspace_booking_services_pkey" PRIMARY KEY (id)
 );
 
@@ -1397,7 +1291,6 @@ CREATE TABLE IF NOT EXISTS "public"."workspace_booking_settings" (
   "min_notice_hours" integer DEFAULT 2 NOT NULL,
   "max_advance_days" integer DEFAULT 60 NOT NULL,
   "slot_interval_min" integer DEFAULT 30 NOT NULL,
-  CONSTRAINT "workspace_booking_settings_workspace_id_fkey" FOREIGN KEY (workspace_id) REFERENCES workspaces(id) ON DELETE CASCADE,
   CONSTRAINT "workspace_booking_settings_pkey" PRIMARY KEY (id),
   CONSTRAINT "workspace_booking_settings_slug_key" UNIQUE (slug),
   CONSTRAINT "workspace_booking_settings_workspace_id_key" UNIQUE (workspace_id)
@@ -1424,8 +1317,6 @@ CREATE TABLE IF NOT EXISTS "public"."workspace_bookings" (
   "created_at" timestamp with time zone DEFAULT now() NOT NULL,
   "updated_at" timestamp with time zone DEFAULT now() NOT NULL,
   "service_duration_min" integer DEFAULT 60 NOT NULL,
-  CONSTRAINT "workspace_bookings_service_id_fkey" FOREIGN KEY (service_id) REFERENCES workspace_booking_services(id),
-  CONSTRAINT "workspace_bookings_workspace_id_fkey" FOREIGN KEY (workspace_id) REFERENCES workspaces(id) ON DELETE CASCADE,
   CONSTRAINT "workspace_bookings_pkey" PRIMARY KEY (id)
 );
 
@@ -1443,8 +1334,6 @@ CREATE TABLE IF NOT EXISTS "public"."workspace_consultations" (
   CONSTRAINT "workspace_consultations_duration_min_check" CHECK (duration_min IS NULL OR duration_min > 0),
   CONSTRAINT "workspace_consultations_status_check" CHECK (status = ANY (ARRAY['agendada'::text, 'realizada'::text, 'cancelada'::text])),
   CONSTRAINT "workspace_consultations_type_check" CHECK (type = ANY (ARRAY['inicial'::text, 'retorno'::text, 'avaliacao'::text, 'outro'::text])),
-  CONSTRAINT "workspace_consultations_patient_id_fkey" FOREIGN KEY (patient_id) REFERENCES patients(id) ON DELETE CASCADE,
-  CONSTRAINT "workspace_consultations_workspace_id_fkey" FOREIGN KEY (workspace_id) REFERENCES workspaces(id) ON DELETE CASCADE,
   CONSTRAINT "workspace_consultations_pkey" PRIMARY KEY (id)
 );
 
@@ -1460,8 +1349,6 @@ CREATE TABLE IF NOT EXISTS "public"."workspace_dietary_recalls" (
   "total_fat_g" numeric(8,1),
   "notes" text,
   "created_at" timestamp with time zone DEFAULT now() NOT NULL,
-  CONSTRAINT "workspace_dietary_recalls_patient_id_fkey" FOREIGN KEY (patient_id) REFERENCES patients(id) ON DELETE CASCADE,
-  CONSTRAINT "workspace_dietary_recalls_workspace_id_fkey" FOREIGN KEY (workspace_id) REFERENCES workspaces(id) ON DELETE CASCADE,
   CONSTRAINT "workspace_dietary_recalls_pkey" PRIMARY KEY (id)
 );
 
@@ -1481,8 +1368,6 @@ CREATE TABLE IF NOT EXISTS "public"."workspace_invitations" (
   CONSTRAINT "workspace_invitations_status_check" CHECK (status = ANY (ARRAY['pending'::text, 'accepted'::text, 'revoked'::text])),
   CONSTRAINT "workspace_invitations_token_hash_check" CHECK (token_hash ~ '^[a-f0-9]{64}$'::text),
   CONSTRAINT "workspace_invitations_workspace_name_check" CHECK (char_length(btrim(workspace_name)) >= 1 AND char_length(btrim(workspace_name)) <= 120),
-  CONSTRAINT "workspace_invitations_accepted_by_fkey" FOREIGN KEY (accepted_by) REFERENCES auth.users(id) ON DELETE CASCADE,
-  CONSTRAINT "workspace_invitations_workspace_id_fkey" FOREIGN KEY (workspace_id) REFERENCES workspaces(id) ON DELETE CASCADE,
   CONSTRAINT "workspace_invitations_pkey" PRIMARY KEY (id),
   CONSTRAINT "workspace_invitations_token_hash_key" UNIQUE (token_hash)
 );
@@ -1495,8 +1380,6 @@ CREATE TABLE IF NOT EXISTS "public"."workspace_members" (
   "created_at" timestamp with time zone DEFAULT now() NOT NULL,
   CONSTRAINT "workspace_members_role_check" CHECK (role = ANY (ARRAY['owner'::text, 'nutritionist'::text, 'assistant'::text])),
   CONSTRAINT "workspace_members_status_check" CHECK (status = ANY (ARRAY['invited'::text, 'active'::text, 'suspended'::text])),
-  CONSTRAINT "workspace_members_user_id_fkey" FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE,
-  CONSTRAINT "workspace_members_workspace_id_fkey" FOREIGN KEY (workspace_id) REFERENCES workspaces(id) ON DELETE CASCADE,
   CONSTRAINT "workspace_members_pkey" PRIMARY KEY (workspace_id, user_id)
 );
 
@@ -1512,7 +1395,6 @@ CREATE TABLE IF NOT EXISTS "public"."workspace_subscriptions" (
   "updated_at" timestamp with time zone DEFAULT now() NOT NULL,
   CONSTRAINT "workspace_subscriptions_plan_check" CHECK (plan = 'starter'::text),
   CONSTRAINT "workspace_subscriptions_status_check" CHECK (status = ANY (ARRAY['trialing'::text, 'active'::text, 'past_due'::text, 'canceled'::text, 'suspended'::text])),
-  CONSTRAINT "workspace_subscriptions_workspace_id_fkey" FOREIGN KEY (workspace_id) REFERENCES workspaces(id) ON DELETE CASCADE,
   CONSTRAINT "workspace_subscriptions_pkey" PRIMARY KEY (workspace_id),
   CONSTRAINT "workspace_subscriptions_mp_preapproval_id_key" UNIQUE (mp_preapproval_id)
 );
@@ -1530,8 +1412,6 @@ CREATE TABLE IF NOT EXISTS "public"."workspace_training_exercises" (
   "notes" text,
   "position" smallint DEFAULT 0 NOT NULL,
   "updated_at" timestamp with time zone DEFAULT now() NOT NULL,
-  CONSTRAINT "workspace_training_exercises_plan_id_fkey" FOREIGN KEY (plan_id) REFERENCES workspace_training_plans(id) ON DELETE CASCADE,
-  CONSTRAINT "workspace_training_exercises_workspace_id_fkey" FOREIGN KEY (workspace_id) REFERENCES workspaces(id) ON DELETE CASCADE,
   CONSTRAINT "workspace_training_exercises_pkey" PRIMARY KEY (id)
 );
 
@@ -1552,9 +1432,6 @@ CREATE TABLE IF NOT EXISTS "public"."workspace_training_plans" (
   CONSTRAINT "workspace_training_plans_frequency_per_week_check" CHECK (frequency_per_week >= 1 AND frequency_per_week <= 7),
   CONSTRAINT "workspace_training_plans_goal_check" CHECK (goal = ANY (ARRAY['hipertrofia'::text, 'emagrecimento'::text, 'condicionamento'::text, 'saude'::text, 'forca'::text, 'reabilitacao'::text, 'outro'::text])),
   CONSTRAINT "workspace_training_plans_status_check" CHECK (status = ANY (ARRAY['active'::text, 'paused'::text, 'completed'::text])),
-  CONSTRAINT "workspace_training_plans_patient_id_fkey" FOREIGN KEY (patient_id) REFERENCES patients(id) ON DELETE CASCADE,
-  CONSTRAINT "workspace_training_plans_published_workout_plan_fkey" FOREIGN KEY (published_workout_plan_id) REFERENCES workout_plans(id) ON DELETE SET NULL,
-  CONSTRAINT "workspace_training_plans_workspace_id_fkey" FOREIGN KEY (workspace_id) REFERENCES workspaces(id) ON DELETE CASCADE,
   CONSTRAINT "workspace_training_plans_pkey" PRIMARY KEY (id)
 );
 
@@ -8015,6 +7892,133 @@ CREATE OR REPLACE TRIGGER workout_sessions_immutable BEFORE INSERT OR DELETE OR 
 CREATE OR REPLACE TRIGGER workout_sessions_workspace BEFORE INSERT OR UPDATE ON workout_sessions FOR EACH ROW EXECUTE FUNCTION derive_workout_workspace();
 
 -- ================================================================
+-- FOREIGN KEY CONSTRAINTS (public + private)
+-- ================================================================
+ALTER TABLE "private"."workspace_consultation_completion_requests" ADD CONSTRAINT "workspace_consultation_completion_booking_fk" FOREIGN KEY (workspace_id, booking_id) REFERENCES bookings(workspace_id, id) ON DELETE RESTRICT;
+ALTER TABLE "private"."workspace_consultation_completion_requests" ADD CONSTRAINT "workspace_consultation_completion_r_consultation_record_id_fkey" FOREIGN KEY (consultation_record_id) REFERENCES consultation_records(id) ON DELETE RESTRICT;
+ALTER TABLE "private"."workspace_consultation_completion_requests" ADD CONSTRAINT "workspace_consultation_completion_requests_workspace_id_fkey" FOREIGN KEY (workspace_id) REFERENCES workspaces(id) ON DELETE RESTRICT;
+ALTER TABLE "public"."anamnesis" ADD CONSTRAINT "anamnesis_patient_id_fkey" FOREIGN KEY (patient_id) REFERENCES patients(id) ON DELETE CASCADE;
+ALTER TABLE "public"."anamnesis" ADD CONSTRAINT "anamnesis_workspace_patient_fkey" FOREIGN KEY (workspace_id, patient_id) REFERENCES patients(workspace_id, id) ON DELETE CASCADE NOT VALID;
+ALTER TABLE "public"."bookings" ADD CONSTRAINT "bookings_patient_id_fkey" FOREIGN KEY (patient_id) REFERENCES patients(id) ON DELETE SET NULL;
+ALTER TABLE "public"."bookings" ADD CONSTRAINT "bookings_workspace_id_fkey" FOREIGN KEY (workspace_id) REFERENCES workspaces(id) NOT VALID;
+ALTER TABLE "public"."bookings" ADD CONSTRAINT "bookings_workspace_patient_fkey" FOREIGN KEY (workspace_id, patient_id) REFERENCES patients(workspace_id, id) NOT VALID;
+ALTER TABLE "public"."consultation_payment_intents" ADD CONSTRAINT "consultation_payment_intents_workspace_id_fkey" FOREIGN KEY (workspace_id) REFERENCES workspaces(id);
+ALTER TABLE "public"."consultation_provider_observations" ADD CONSTRAINT "consultation_provider_observations_intent_id_fkey" FOREIGN KEY (intent_id) REFERENCES consultation_payment_intents(id) ON DELETE RESTRICT;
+ALTER TABLE "public"."consultation_records" ADD CONSTRAINT "consultation_records_booking_id_fkey" FOREIGN KEY (booking_id) REFERENCES bookings(id) ON DELETE RESTRICT;
+ALTER TABLE "public"."consultation_records" ADD CONSTRAINT "consultation_records_workspace_id_fkey" FOREIGN KEY (workspace_id) REFERENCES workspaces(id) NOT VALID;
+ALTER TABLE "public"."diet_template_foods" ADD CONSTRAINT "diet_template_foods_template_meal_id_fkey" FOREIGN KEY (template_meal_id) REFERENCES diet_template_meals(id) ON DELETE CASCADE;
+ALTER TABLE "public"."diet_template_meals" ADD CONSTRAINT "diet_template_meals_is_substitution_of_fkey" FOREIGN KEY (is_substitution_of) REFERENCES diet_template_meals(id) ON DELETE CASCADE;
+ALTER TABLE "public"."diet_template_meals" ADD CONSTRAINT "diet_template_meals_template_id_fkey" FOREIGN KEY (template_id) REFERENCES diet_templates(id) ON DELETE CASCADE;
+ALTER TABLE "public"."diet_templates" ADD CONSTRAINT "diet_templates_workspace_id_fkey" FOREIGN KEY (workspace_id) REFERENCES workspaces(id) ON DELETE CASCADE;
+ALTER TABLE "public"."formula_items" ADD CONSTRAINT "formula_items_formula_id_fkey" FOREIGN KEY (formula_id) REFERENCES ready_formulas(id) ON DELETE CASCADE;
+ALTER TABLE "public"."formula_items" ADD CONSTRAINT "formula_items_substrate_id_fkey" FOREIGN KEY (substrate_id) REFERENCES substrates(id) ON DELETE CASCADE;
+ALTER TABLE "public"."global_protocol_items" ADD CONSTRAINT "global_protocol_items_exam_id_fkey" FOREIGN KEY (exam_id) REFERENCES global_exams_catalog(id) ON DELETE CASCADE;
+ALTER TABLE "public"."global_protocol_items" ADD CONSTRAINT "global_protocol_items_protocol_id_fkey" FOREIGN KEY (protocol_id) REFERENCES global_exam_protocols(id) ON DELETE CASCADE;
+ALTER TABLE "public"."lab_exams" ADD CONSTRAINT "lab_exams_patient_id_fkey" FOREIGN KEY (patient_id) REFERENCES patients(id) ON DELETE CASCADE;
+ALTER TABLE "public"."lab_results" ADD CONSTRAINT "lab_results_exam_id_fkey" FOREIGN KEY (exam_id) REFERENCES lab_exams(id) ON DELETE CASCADE;
+ALTER TABLE "public"."meal_foods" ADD CONSTRAINT "meal_foods_meal_id_fkey" FOREIGN KEY (meal_id) REFERENCES meals(id) ON DELETE CASCADE;
+ALTER TABLE "public"."meal_foods" ADD CONSTRAINT "meal_foods_workspace_id_fkey" FOREIGN KEY (workspace_id) REFERENCES workspaces(id) NOT VALID;
+ALTER TABLE "public"."meal_foods" ADD CONSTRAINT "meal_foods_workspace_meal_fkey" FOREIGN KEY (workspace_id, meal_id) REFERENCES meals(workspace_id, id) NOT VALID;
+ALTER TABLE "public"."meal_plans" ADD CONSTRAINT "meal_plans_measurement_id_fkey" FOREIGN KEY (measurement_id) REFERENCES measurements(id) ON DELETE SET NULL;
+ALTER TABLE "public"."meal_plans" ADD CONSTRAINT "meal_plans_patient_id_fkey" FOREIGN KEY (patient_id) REFERENCES patients(id) ON DELETE CASCADE;
+ALTER TABLE "public"."meal_plans" ADD CONSTRAINT "meal_plans_workspace_id_fkey" FOREIGN KEY (workspace_id) REFERENCES workspaces(id) NOT VALID;
+ALTER TABLE "public"."meal_plans" ADD CONSTRAINT "meal_plans_workspace_measurement_fkey" FOREIGN KEY (workspace_id, patient_id, measurement_id) REFERENCES measurements(workspace_id, patient_id, id) NOT VALID;
+ALTER TABLE "public"."meal_plans" ADD CONSTRAINT "meal_plans_workspace_patient_fkey" FOREIGN KEY (workspace_id, patient_id) REFERENCES patients(workspace_id, id) NOT VALID;
+ALTER TABLE "public"."meal_preset_foods" ADD CONSTRAINT "meal_preset_foods_preset_id_fkey" FOREIGN KEY (preset_id) REFERENCES meal_presets(id) ON DELETE CASCADE;
+ALTER TABLE "public"."meals" ADD CONSTRAINT "meals_plan_id_fkey" FOREIGN KEY (plan_id) REFERENCES meal_plans(id) ON DELETE CASCADE;
+ALTER TABLE "public"."meals" ADD CONSTRAINT "meals_workspace_id_fkey" FOREIGN KEY (workspace_id) REFERENCES workspaces(id) NOT VALID;
+ALTER TABLE "public"."meals" ADD CONSTRAINT "meals_workspace_plan_fkey" FOREIGN KEY (workspace_id, plan_id) REFERENCES meal_plans(workspace_id, id) NOT VALID;
+ALTER TABLE "public"."measurements" ADD CONSTRAINT "measurements_patient_id_fkey" FOREIGN KEY (patient_id) REFERENCES patients(id) ON DELETE CASCADE;
+ALTER TABLE "public"."measurements" ADD CONSTRAINT "measurements_workspace_patient_fkey" FOREIGN KEY (workspace_id, patient_id) REFERENCES patients(workspace_id, id) NOT VALID;
+ALTER TABLE "public"."patient_audit_logs" ADD CONSTRAINT "patient_audit_logs_patient_id_fkey" FOREIGN KEY (patient_id) REFERENCES patients(id) ON DELETE SET NULL;
+ALTER TABLE "public"."patient_audit_logs" ADD CONSTRAINT "patient_audit_logs_workspace_patient_fkey" FOREIGN KEY (workspace_id, patient_id) REFERENCES patients(workspace_id, id) ON DELETE SET NULL (patient_id) NOT VALID;
+ALTER TABLE "public"."patient_exam_request_items" ADD CONSTRAINT "patient_exam_request_items_exam_id_fkey" FOREIGN KEY (exam_id) REFERENCES exams_catalog(id) ON DELETE CASCADE;
+ALTER TABLE "public"."patient_exam_request_items" ADD CONSTRAINT "patient_exam_request_items_global_exam_id_fkey" FOREIGN KEY (global_exam_id) REFERENCES global_exams_catalog(id) ON DELETE CASCADE;
+ALTER TABLE "public"."patient_exam_request_items" ADD CONSTRAINT "patient_exam_request_items_request_id_fkey" FOREIGN KEY (request_id) REFERENCES patient_exam_requests(id) ON DELETE CASCADE;
+ALTER TABLE "public"."patient_exam_requests" ADD CONSTRAINT "patient_exam_requests_global_protocol_id_fkey" FOREIGN KEY (global_protocol_id) REFERENCES global_exam_protocols(id) ON DELETE SET NULL;
+ALTER TABLE "public"."patient_exam_requests" ADD CONSTRAINT "patient_exam_requests_patient_id_fkey" FOREIGN KEY (patient_id) REFERENCES patients(id) ON DELETE CASCADE;
+ALTER TABLE "public"."patient_exam_requests" ADD CONSTRAINT "patient_exam_requests_protocol_id_fkey" FOREIGN KEY (protocol_id) REFERENCES exam_protocols(id) ON DELETE SET NULL;
+ALTER TABLE "public"."patient_exam_requests" ADD CONSTRAINT "patient_exam_requests_workspace_id_fkey" FOREIGN KEY (workspace_id) REFERENCES workspaces(id) NOT VALID;
+ALTER TABLE "public"."patient_exam_requests" ADD CONSTRAINT "patient_exam_requests_workspace_patient_fkey" FOREIGN KEY (workspace_id, patient_id) REFERENCES patients(workspace_id, id) NOT VALID;
+ALTER TABLE "public"."patient_exam_results" ADD CONSTRAINT "patient_exam_results_exam_id_fkey" FOREIGN KEY (exam_id) REFERENCES exams_catalog(id) ON DELETE CASCADE;
+ALTER TABLE "public"."patient_exam_results" ADD CONSTRAINT "patient_exam_results_global_exam_id_fkey" FOREIGN KEY (global_exam_id) REFERENCES global_exams_catalog(id) ON DELETE CASCADE;
+ALTER TABLE "public"."patient_exam_results" ADD CONSTRAINT "patient_exam_results_request_id_fkey" FOREIGN KEY (request_id) REFERENCES patient_exam_requests(id) ON DELETE CASCADE;
+ALTER TABLE "public"."patient_photos" ADD CONSTRAINT "patient_photos_patient_id_fkey" FOREIGN KEY (patient_id) REFERENCES patients(id) ON DELETE CASCADE;
+ALTER TABLE "public"."patient_photos" ADD CONSTRAINT "patient_photos_workspace_id_fkey" FOREIGN KEY (workspace_id) REFERENCES workspaces(id);
+ALTER TABLE "public"."patient_photos" ADD CONSTRAINT "patient_photos_workspace_patient_fkey" FOREIGN KEY (workspace_id, patient_id) REFERENCES patients(workspace_id, id) ON DELETE CASCADE;
+ALTER TABLE "public"."patient_portal_accounts" ADD CONSTRAINT "patient_portal_accounts_patient_id_fkey" FOREIGN KEY (patient_id) REFERENCES patients(id) ON DELETE CASCADE;
+ALTER TABLE "public"."patient_portal_link_identity_history" ADD CONSTRAINT "patient_portal_link_identity_history_auth_user_id_fkey" FOREIGN KEY (auth_user_id) REFERENCES auth.users(id) ON DELETE CASCADE;
+ALTER TABLE "public"."patient_portal_link_invitations" ADD CONSTRAINT "patient_portal_link_invitations_patient_workspace_fkey" FOREIGN KEY (workspace_id, patient_id) REFERENCES patients(workspace_id, id) ON DELETE CASCADE;
+ALTER TABLE "public"."patient_portal_link_invitations" ADD CONSTRAINT "patient_portal_link_invitations_workspace_id_fkey" FOREIGN KEY (workspace_id) REFERENCES workspaces(id);
+ALTER TABLE "public"."patient_portal_workspace_links" ADD CONSTRAINT "patient_portal_workspace_links_auth_user_id_fkey" FOREIGN KEY (auth_user_id) REFERENCES auth.users(id) ON DELETE CASCADE;
+ALTER TABLE "public"."patient_portal_workspace_links" ADD CONSTRAINT "patient_portal_workspace_links_patient_workspace_fkey" FOREIGN KEY (workspace_id, patient_id) REFERENCES patients(workspace_id, id) ON DELETE CASCADE;
+ALTER TABLE "public"."patient_portal_workspace_links" ADD CONSTRAINT "patient_portal_workspace_links_workspace_id_fkey" FOREIGN KEY (workspace_id) REFERENCES workspaces(id);
+ALTER TABLE "public"."patient_reports" ADD CONSTRAINT "patient_reports_patient_id_fkey" FOREIGN KEY (patient_id) REFERENCES patients(id) ON DELETE CASCADE;
+ALTER TABLE "public"."patient_reports" ADD CONSTRAINT "patient_reports_workspace_patient_fkey" FOREIGN KEY (workspace_id, patient_id) REFERENCES patients(workspace_id, id) NOT VALID;
+ALTER TABLE "public"."patients" ADD CONSTRAINT "patients_workspace_id_fkey" FOREIGN KEY (workspace_id) REFERENCES workspaces(id) NOT VALID;
+ALTER TABLE "public"."prescription_block_items" ADD CONSTRAINT "prescription_block_items_block_id_fkey" FOREIGN KEY (block_id) REFERENCES prescription_blocks(id) ON DELETE CASCADE;
+ALTER TABLE "public"."prescription_block_items" ADD CONSTRAINT "prescription_block_items_substrate_id_fkey" FOREIGN KEY (substrate_id) REFERENCES substrates(id) ON DELETE SET NULL;
+ALTER TABLE "public"."prescription_blocks" ADD CONSTRAINT "prescription_blocks_prescription_id_fkey" FOREIGN KEY (prescription_id) REFERENCES prescriptions(id) ON DELETE CASCADE;
+ALTER TABLE "public"."prescriptions" ADD CONSTRAINT "prescriptions_patient_id_fkey" FOREIGN KEY (patient_id) REFERENCES patients(id) ON DELETE CASCADE;
+ALTER TABLE "public"."prescriptions" ADD CONSTRAINT "prescriptions_workspace_patient_fkey" FOREIGN KEY (workspace_id, patient_id) REFERENCES patients(workspace_id, id) NOT VALID;
+ALTER TABLE "public"."protocol_exams" ADD CONSTRAINT "protocol_exams_exam_id_fkey" FOREIGN KEY (exam_id) REFERENCES exams_catalog(id) ON DELETE CASCADE;
+ALTER TABLE "public"."protocol_exams" ADD CONSTRAINT "protocol_exams_protocol_id_fkey" FOREIGN KEY (protocol_id) REFERENCES exam_protocols(id) ON DELETE CASCADE;
+ALTER TABLE "public"."public_booking_checkout_capabilities" ADD CONSTRAINT "public_booking_checkout_capabilities_payment_intent_id_fkey" FOREIGN KEY (payment_intent_id) REFERENCES consultation_payment_intents(id) ON DELETE SET NULL;
+ALTER TABLE "public"."public_booking_checkout_capabilities" ADD CONSTRAINT "public_booking_checkout_capabilities_workspace_id_fkey" FOREIGN KEY (workspace_id) REFERENCES workspaces(id);
+ALTER TABLE "public"."public_booking_entitlements" ADD CONSTRAINT "public_booking_entitlements_payment_id_fkey" FOREIGN KEY (payment_id) REFERENCES payment_logs(payment_id) ON DELETE CASCADE;
+ALTER TABLE "public"."workout_exercise_catalog" ADD CONSTRAINT "workout_exercise_catalog_created_by_fkey" FOREIGN KEY (created_by) REFERENCES auth.users(id) ON DELETE SET NULL;
+ALTER TABLE "public"."workout_exercise_catalog" ADD CONSTRAINT "workout_exercise_catalog_workspace_id_fkey" FOREIGN KEY (workspace_id) REFERENCES workspaces(id) ON DELETE CASCADE;
+ALTER TABLE "public"."workout_exercise_favorites" ADD CONSTRAINT "workout_exercise_favorites_exercise_id_fkey" FOREIGN KEY (exercise_id) REFERENCES workout_exercise_catalog(id) ON DELETE CASCADE;
+ALTER TABLE "public"."workout_exercise_favorites" ADD CONSTRAINT "workout_exercise_favorites_workspace_id_user_id_fkey" FOREIGN KEY (workspace_id, user_id) REFERENCES workspace_members(workspace_id, user_id) ON DELETE CASCADE;
+ALTER TABLE "public"."workout_exercise_logs" ADD CONSTRAINT "workout_exercise_logs_exercise_id_fkey" FOREIGN KEY (exercise_id) REFERENCES workout_plan_exercises(id);
+ALTER TABLE "public"."workout_exercise_logs" ADD CONSTRAINT "workout_exercise_logs_session_log_id_fkey" FOREIGN KEY (session_log_id) REFERENCES workout_session_logs(id) ON DELETE CASCADE;
+ALTER TABLE "public"."workout_exercise_presets" ADD CONSTRAINT "workout_exercise_presets_catalog_exercise_id_fkey" FOREIGN KEY (catalog_exercise_id) REFERENCES workout_exercise_catalog(id) ON DELETE RESTRICT;
+ALTER TABLE "public"."workout_exercise_presets" ADD CONSTRAINT "workout_exercise_presets_created_by_fkey" FOREIGN KEY (created_by) REFERENCES auth.users(id) ON DELETE SET NULL;
+ALTER TABLE "public"."workout_exercise_presets" ADD CONSTRAINT "workout_exercise_presets_workspace_id_fkey" FOREIGN KEY (workspace_id) REFERENCES workspaces(id) ON DELETE RESTRICT;
+ALTER TABLE "public"."workout_library_audit_logs" ADD CONSTRAINT "workout_library_audit_logs_workspace_id_fkey" FOREIGN KEY (workspace_id) REFERENCES workspaces(id) ON DELETE RESTRICT;
+ALTER TABLE "public"."workout_plan_exercises" ADD CONSTRAINT "workout_plan_exercises_workspace_id_session_id_fkey" FOREIGN KEY (workspace_id, session_id) REFERENCES workout_sessions(workspace_id, id) ON DELETE CASCADE;
+ALTER TABLE "public"."workout_plan_versions" ADD CONSTRAINT "workout_plan_versions_parent_version_id_fkey" FOREIGN KEY (parent_version_id) REFERENCES workout_plan_versions(id) ON DELETE RESTRICT;
+ALTER TABLE "public"."workout_plan_versions" ADD CONSTRAINT "workout_plan_versions_source_preset_version_id_fkey" FOREIGN KEY (source_preset_version_id) REFERENCES workout_preset_versions(id) ON DELETE RESTRICT;
+ALTER TABLE "public"."workout_plan_versions" ADD CONSTRAINT "workout_plan_versions_workspace_id_workout_plan_id_fkey" FOREIGN KEY (workspace_id, workout_plan_id) REFERENCES workout_plans(workspace_id, id);
+ALTER TABLE "public"."workout_plans" ADD CONSTRAINT "workout_plans_patient_workspace_fkey" FOREIGN KEY (workspace_id, patient_id) REFERENCES patients(workspace_id, id);
+ALTER TABLE "public"."workout_preset_exercises" ADD CONSTRAINT "workout_preset_exercises_catalog_exercise_id_fkey" FOREIGN KEY (catalog_exercise_id) REFERENCES workout_exercise_catalog(id) ON DELETE RESTRICT;
+ALTER TABLE "public"."workout_preset_exercises" ADD CONSTRAINT "workout_preset_exercises_workspace_id_session_id_fkey" FOREIGN KEY (workspace_id, session_id) REFERENCES workout_preset_sessions(workspace_id, id) ON DELETE CASCADE;
+ALTER TABLE "public"."workout_preset_favorites" ADD CONSTRAINT "workout_preset_favorites_workspace_id_preset_id_fkey" FOREIGN KEY (workspace_id, preset_id) REFERENCES workout_presets(workspace_id, id) ON DELETE CASCADE;
+ALTER TABLE "public"."workout_preset_favorites" ADD CONSTRAINT "workout_preset_favorites_workspace_id_user_id_fkey" FOREIGN KEY (workspace_id, user_id) REFERENCES workspace_members(workspace_id, user_id) ON DELETE CASCADE;
+ALTER TABLE "public"."workout_preset_sessions" ADD CONSTRAINT "workout_preset_sessions_workspace_id_version_id_fkey" FOREIGN KEY (workspace_id, version_id) REFERENCES workout_preset_versions(workspace_id, id) ON DELETE RESTRICT;
+ALTER TABLE "public"."workout_preset_versions" ADD CONSTRAINT "workout_preset_versions_created_by_fkey" FOREIGN KEY (created_by) REFERENCES auth.users(id) ON DELETE SET NULL;
+ALTER TABLE "public"."workout_preset_versions" ADD CONSTRAINT "workout_preset_versions_source_plan_version_id_fkey" FOREIGN KEY (source_plan_version_id) REFERENCES workout_plan_versions(id) ON DELETE RESTRICT;
+ALTER TABLE "public"."workout_preset_versions" ADD CONSTRAINT "workout_preset_versions_workspace_id_preset_id_fkey" FOREIGN KEY (workspace_id, preset_id) REFERENCES workout_presets(workspace_id, id) ON DELETE RESTRICT;
+ALTER TABLE "public"."workout_preset_versions" ADD CONSTRAINT "workout_preset_versions_workspace_id_preset_id_parent_vers_fkey" FOREIGN KEY (workspace_id, preset_id, parent_version_id) REFERENCES workout_preset_versions(workspace_id, preset_id, id) ON DELETE RESTRICT;
+ALTER TABLE "public"."workout_presets" ADD CONSTRAINT "workout_presets_created_by_fkey" FOREIGN KEY (created_by) REFERENCES auth.users(id) ON DELETE SET NULL;
+ALTER TABLE "public"."workout_presets" ADD CONSTRAINT "workout_presets_workspace_id_fkey" FOREIGN KEY (workspace_id) REFERENCES workspaces(id) ON DELETE RESTRICT;
+ALTER TABLE "public"."workout_session_logs" ADD CONSTRAINT "workout_session_logs_version_id_workout_session_id_fkey" FOREIGN KEY (version_id, workout_session_id) REFERENCES workout_sessions(version_id, id);
+ALTER TABLE "public"."workout_session_logs" ADD CONSTRAINT "workout_session_logs_workspace_id_patient_id_fkey" FOREIGN KEY (workspace_id, patient_id) REFERENCES patients(workspace_id, id);
+ALTER TABLE "public"."workout_session_logs" ADD CONSTRAINT "workout_session_logs_workspace_id_version_id_fkey" FOREIGN KEY (workspace_id, version_id) REFERENCES workout_plan_versions(workspace_id, id);
+ALTER TABLE "public"."workout_session_logs" ADD CONSTRAINT "workout_session_logs_workspace_id_workout_session_id_fkey" FOREIGN KEY (workspace_id, workout_session_id) REFERENCES workout_sessions(workspace_id, id);
+ALTER TABLE "public"."workout_sessions" ADD CONSTRAINT "workout_sessions_workspace_id_version_id_fkey" FOREIGN KEY (workspace_id, version_id) REFERENCES workout_plan_versions(workspace_id, id) ON DELETE CASCADE;
+ALTER TABLE "public"."workspace_booking_availability" ADD CONSTRAINT "workspace_booking_availability_workspace_id_fkey" FOREIGN KEY (workspace_id) REFERENCES workspaces(id) ON DELETE CASCADE;
+ALTER TABLE "public"."workspace_booking_blocked_dates" ADD CONSTRAINT "workspace_booking_blocked_dates_workspace_id_fkey" FOREIGN KEY (workspace_id) REFERENCES workspaces(id) ON DELETE CASCADE;
+ALTER TABLE "public"."workspace_booking_services" ADD CONSTRAINT "workspace_booking_services_workspace_id_fkey" FOREIGN KEY (workspace_id) REFERENCES workspaces(id) ON DELETE CASCADE;
+ALTER TABLE "public"."workspace_booking_settings" ADD CONSTRAINT "workspace_booking_settings_workspace_id_fkey" FOREIGN KEY (workspace_id) REFERENCES workspaces(id) ON DELETE CASCADE;
+ALTER TABLE "public"."workspace_bookings" ADD CONSTRAINT "workspace_bookings_service_id_fkey" FOREIGN KEY (service_id) REFERENCES workspace_booking_services(id);
+ALTER TABLE "public"."workspace_bookings" ADD CONSTRAINT "workspace_bookings_workspace_id_fkey" FOREIGN KEY (workspace_id) REFERENCES workspaces(id) ON DELETE CASCADE;
+ALTER TABLE "public"."workspace_consultations" ADD CONSTRAINT "workspace_consultations_patient_id_fkey" FOREIGN KEY (patient_id) REFERENCES patients(id) ON DELETE CASCADE;
+ALTER TABLE "public"."workspace_consultations" ADD CONSTRAINT "workspace_consultations_workspace_id_fkey" FOREIGN KEY (workspace_id) REFERENCES workspaces(id) ON DELETE CASCADE;
+ALTER TABLE "public"."workspace_dietary_recalls" ADD CONSTRAINT "workspace_dietary_recalls_patient_id_fkey" FOREIGN KEY (patient_id) REFERENCES patients(id) ON DELETE CASCADE;
+ALTER TABLE "public"."workspace_dietary_recalls" ADD CONSTRAINT "workspace_dietary_recalls_workspace_id_fkey" FOREIGN KEY (workspace_id) REFERENCES workspaces(id) ON DELETE CASCADE;
+ALTER TABLE "public"."workspace_invitations" ADD CONSTRAINT "workspace_invitations_accepted_by_fkey" FOREIGN KEY (accepted_by) REFERENCES auth.users(id) ON DELETE CASCADE;
+ALTER TABLE "public"."workspace_invitations" ADD CONSTRAINT "workspace_invitations_workspace_id_fkey" FOREIGN KEY (workspace_id) REFERENCES workspaces(id) ON DELETE CASCADE;
+ALTER TABLE "public"."workspace_members" ADD CONSTRAINT "workspace_members_user_id_fkey" FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE;
+ALTER TABLE "public"."workspace_members" ADD CONSTRAINT "workspace_members_workspace_id_fkey" FOREIGN KEY (workspace_id) REFERENCES workspaces(id) ON DELETE CASCADE;
+ALTER TABLE "public"."workspace_subscriptions" ADD CONSTRAINT "workspace_subscriptions_workspace_id_fkey" FOREIGN KEY (workspace_id) REFERENCES workspaces(id) ON DELETE CASCADE;
+ALTER TABLE "public"."workspace_training_exercises" ADD CONSTRAINT "workspace_training_exercises_plan_id_fkey" FOREIGN KEY (plan_id) REFERENCES workspace_training_plans(id) ON DELETE CASCADE;
+ALTER TABLE "public"."workspace_training_exercises" ADD CONSTRAINT "workspace_training_exercises_workspace_id_fkey" FOREIGN KEY (workspace_id) REFERENCES workspaces(id) ON DELETE CASCADE;
+ALTER TABLE "public"."workspace_training_plans" ADD CONSTRAINT "workspace_training_plans_patient_id_fkey" FOREIGN KEY (patient_id) REFERENCES patients(id) ON DELETE CASCADE;
+ALTER TABLE "public"."workspace_training_plans" ADD CONSTRAINT "workspace_training_plans_published_workout_plan_fkey" FOREIGN KEY (published_workout_plan_id) REFERENCES workout_plans(id) ON DELETE SET NULL;
+ALTER TABLE "public"."workspace_training_plans" ADD CONSTRAINT "workspace_training_plans_workspace_id_fkey" FOREIGN KEY (workspace_id) REFERENCES workspaces(id) ON DELETE CASCADE;
+
+-- ================================================================
 -- ROW LEVEL SECURITY — ENABLE
 -- ================================================================
 ALTER TABLE "private"."legacy_booking_group_session_keys" ENABLE ROW LEVEL SECURITY;
@@ -8982,6 +8986,7 @@ GRANT DELETE, INSERT, MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE ON
 --   indexes               : 142
 --   functions             : 111
 --   triggers              : 41
+--   foreign_keys          : 123
 --   rls_tables            : 87
 --   policies              : 183
 --   grants                : 137
