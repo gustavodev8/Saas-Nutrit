@@ -1,14 +1,112 @@
 -- ================================================================
 -- Schema dump do Supabase Cloud (projeto qwwltjaoftnsuvpgrsmm)
+-- Schemas: public + private
 -- Apenas estrutura — sem dados
--- Gerado em: 2026-12-21T03:35:09.249Z
+-- Gerado em: 2026-12-21T04:27:25.282Z
 -- ================================================================
 
 SET check_function_bodies = off;
 SET client_min_messages = warning;
 
 -- ================================================================
--- TABLES
+-- SEQUENCES (public)
+-- ================================================================
+CREATE SEQUENCE IF NOT EXISTS "public"."anamnesis_id_seq" AS bigint INCREMENT BY 1 MINVALUE 1 MAXVALUE 9223372036854775807 START 1 NO CYCLE;
+CREATE SEQUENCE IF NOT EXISTS "public"."availability_slots_id_seq" AS bigint INCREMENT BY 1 MINVALUE 1 MAXVALUE 9223372036854775807 START 1 NO CYCLE;
+CREATE SEQUENCE IF NOT EXISTS "public"."blog_posts_id_seq" AS bigint INCREMENT BY 1 MINVALUE 1 MAXVALUE 9223372036854775807 START 1 NO CYCLE;
+CREATE SEQUENCE IF NOT EXISTS "public"."bookings_id_seq" AS bigint INCREMENT BY 1 MINVALUE 1 MAXVALUE 9223372036854775807 START 1 NO CYCLE;
+CREATE SEQUENCE IF NOT EXISTS "public"."catalog_alias_audit_logs_id_seq" AS bigint INCREMENT BY 1 MINVALUE 1 MAXVALUE 9223372036854775807 START 1 NO CYCLE;
+CREATE SEQUENCE IF NOT EXISTS "public"."consultation_provider_observations_id_seq" AS bigint INCREMENT BY 1 MINVALUE 1 MAXVALUE 9223372036854775807 START 1 NO CYCLE;
+CREATE SEQUENCE IF NOT EXISTS "public"."consultation_record_legacy_access_audit_id_seq" AS bigint INCREMENT BY 1 MINVALUE 1 MAXVALUE 9223372036854775807 START 1 NO CYCLE;
+CREATE SEQUENCE IF NOT EXISTS "public"."consultation_records_id_seq" AS integer INCREMENT BY 1 MINVALUE 1 MAXVALUE 2147483647 START 1 NO CYCLE;
+CREATE SEQUENCE IF NOT EXISTS "public"."diet_template_foods_id_seq" AS bigint INCREMENT BY 1 MINVALUE 1 MAXVALUE 9223372036854775807 START 1 NO CYCLE;
+CREATE SEQUENCE IF NOT EXISTS "public"."diet_template_meals_id_seq" AS bigint INCREMENT BY 1 MINVALUE 1 MAXVALUE 9223372036854775807 START 1 NO CYCLE;
+CREATE SEQUENCE IF NOT EXISTS "public"."diet_templates_id_seq" AS bigint INCREMENT BY 1 MINVALUE 1 MAXVALUE 9223372036854775807 START 1 NO CYCLE;
+CREATE SEQUENCE IF NOT EXISTS "public"."exam_protocols_id_seq" AS bigint INCREMENT BY 1 MINVALUE 1 MAXVALUE 9223372036854775807 START 1 NO CYCLE;
+CREATE SEQUENCE IF NOT EXISTS "public"."exams_catalog_id_seq" AS bigint INCREMENT BY 1 MINVALUE 1 MAXVALUE 9223372036854775807 START 1 NO CYCLE;
+CREATE SEQUENCE IF NOT EXISTS "public"."foods_id_seq" AS bigint INCREMENT BY 1 MINVALUE 1 MAXVALUE 9223372036854775807 START 1 NO CYCLE;
+CREATE SEQUENCE IF NOT EXISTS "public"."formula_items_id_seq" AS bigint INCREMENT BY 1 MINVALUE 1 MAXVALUE 9223372036854775807 START 1 NO CYCLE;
+CREATE SEQUENCE IF NOT EXISTS "public"."global_exam_protocols_id_seq" AS bigint INCREMENT BY 1 MINVALUE 1 MAXVALUE 9223372036854775807 START 1 NO CYCLE;
+CREATE SEQUENCE IF NOT EXISTS "public"."global_exams_catalog_id_seq" AS bigint INCREMENT BY 1 MINVALUE 1 MAXVALUE 9223372036854775807 START 1 NO CYCLE;
+CREATE SEQUENCE IF NOT EXISTS "public"."lab_exams_id_seq" AS bigint INCREMENT BY 1 MINVALUE 1 MAXVALUE 9223372036854775807 START 1 NO CYCLE;
+CREATE SEQUENCE IF NOT EXISTS "public"."lab_results_id_seq" AS bigint INCREMENT BY 1 MINVALUE 1 MAXVALUE 9223372036854775807 START 1 NO CYCLE;
+CREATE SEQUENCE IF NOT EXISTS "public"."leads_id_seq" AS bigint INCREMENT BY 1 MINVALUE 1 MAXVALUE 9223372036854775807 START 1 NO CYCLE;
+CREATE SEQUENCE IF NOT EXISTS "public"."master_foods_id_seq" AS bigint INCREMENT BY 1 MINVALUE 1 MAXVALUE 9223372036854775807 START 1 NO CYCLE;
+CREATE SEQUENCE IF NOT EXISTS "public"."meal_foods_id_seq" AS bigint INCREMENT BY 1 MINVALUE 1 MAXVALUE 9223372036854775807 START 1 NO CYCLE;
+CREATE SEQUENCE IF NOT EXISTS "public"."meal_plans_id_seq" AS bigint INCREMENT BY 1 MINVALUE 1 MAXVALUE 9223372036854775807 START 1 NO CYCLE;
+CREATE SEQUENCE IF NOT EXISTS "public"."meal_preset_foods_id_seq" AS bigint INCREMENT BY 1 MINVALUE 1 MAXVALUE 9223372036854775807 START 1 NO CYCLE;
+CREATE SEQUENCE IF NOT EXISTS "public"."meal_presets_id_seq" AS bigint INCREMENT BY 1 MINVALUE 1 MAXVALUE 9223372036854775807 START 1 NO CYCLE;
+CREATE SEQUENCE IF NOT EXISTS "public"."meals_id_seq" AS bigint INCREMENT BY 1 MINVALUE 1 MAXVALUE 9223372036854775807 START 1 NO CYCLE;
+CREATE SEQUENCE IF NOT EXISTS "public"."measurements_id_seq" AS bigint INCREMENT BY 1 MINVALUE 1 MAXVALUE 9223372036854775807 START 1 NO CYCLE;
+CREATE SEQUENCE IF NOT EXISTS "public"."patient_audit_logs_id_seq" AS bigint INCREMENT BY 1 MINVALUE 1 MAXVALUE 9223372036854775807 START 1 NO CYCLE;
+CREATE SEQUENCE IF NOT EXISTS "public"."patient_exam_request_items_id_seq" AS bigint INCREMENT BY 1 MINVALUE 1 MAXVALUE 9223372036854775807 START 1 NO CYCLE;
+CREATE SEQUENCE IF NOT EXISTS "public"."patient_exam_requests_id_seq" AS bigint INCREMENT BY 1 MINVALUE 1 MAXVALUE 9223372036854775807 START 1 NO CYCLE;
+CREATE SEQUENCE IF NOT EXISTS "public"."patient_exam_results_id_seq" AS bigint INCREMENT BY 1 MINVALUE 1 MAXVALUE 9223372036854775807 START 1 NO CYCLE;
+CREATE SEQUENCE IF NOT EXISTS "public"."patient_photos_id_seq" AS bigint INCREMENT BY 1 MINVALUE 1 MAXVALUE 9223372036854775807 START 1 NO CYCLE;
+CREATE SEQUENCE IF NOT EXISTS "public"."patient_portal_accounts_id_seq" AS bigint INCREMENT BY 1 MINVALUE 1 MAXVALUE 9223372036854775807 START 1 NO CYCLE;
+CREATE SEQUENCE IF NOT EXISTS "public"."patient_reports_id_seq" AS bigint INCREMENT BY 1 MINVALUE 1 MAXVALUE 9223372036854775807 START 1 NO CYCLE;
+CREATE SEQUENCE IF NOT EXISTS "public"."patients_id_seq" AS bigint INCREMENT BY 1 MINVALUE 1 MAXVALUE 9223372036854775807 START 1 NO CYCLE;
+CREATE SEQUENCE IF NOT EXISTS "public"."payment_logs_id_seq" AS bigint INCREMENT BY 1 MINVALUE 1 MAXVALUE 9223372036854775807 START 1 NO CYCLE;
+CREATE SEQUENCE IF NOT EXISTS "public"."prescription_block_items_id_seq" AS bigint INCREMENT BY 1 MINVALUE 1 MAXVALUE 9223372036854775807 START 1 NO CYCLE;
+CREATE SEQUENCE IF NOT EXISTS "public"."prescription_blocks_id_seq" AS bigint INCREMENT BY 1 MINVALUE 1 MAXVALUE 9223372036854775807 START 1 NO CYCLE;
+CREATE SEQUENCE IF NOT EXISTS "public"."prescriptions_id_seq" AS bigint INCREMENT BY 1 MINVALUE 1 MAXVALUE 9223372036854775807 START 1 NO CYCLE;
+CREATE SEQUENCE IF NOT EXISTS "public"."protocol_exams_id_seq" AS bigint INCREMENT BY 1 MINVALUE 1 MAXVALUE 9223372036854775807 START 1 NO CYCLE;
+CREATE SEQUENCE IF NOT EXISTS "public"."public_request_rate_limits_id_seq" AS bigint INCREMENT BY 1 MINVALUE 1 MAXVALUE 9223372036854775807 START 1 NO CYCLE;
+CREATE SEQUENCE IF NOT EXISTS "public"."ready_formulas_id_seq" AS bigint INCREMENT BY 1 MINVALUE 1 MAXVALUE 9223372036854775807 START 1 NO CYCLE;
+CREATE SEQUENCE IF NOT EXISTS "public"."smart_substitutions_id_seq" AS bigint INCREMENT BY 1 MINVALUE 1 MAXVALUE 9223372036854775807 START 1 NO CYCLE;
+CREATE SEQUENCE IF NOT EXISTS "public"."substrates_id_seq" AS bigint INCREMENT BY 1 MINVALUE 1 MAXVALUE 9223372036854775807 START 1 NO CYCLE;
+CREATE SEQUENCE IF NOT EXISTS "public"."workout_exercise_catalog_id_seq" AS bigint INCREMENT BY 1 MINVALUE 1 MAXVALUE 9223372036854775807 START 1 NO CYCLE;
+CREATE SEQUENCE IF NOT EXISTS "public"."workout_exercise_logs_id_seq" AS bigint INCREMENT BY 1 MINVALUE 1 MAXVALUE 9223372036854775807 START 1 NO CYCLE;
+CREATE SEQUENCE IF NOT EXISTS "public"."workout_exercise_presets_id_seq" AS bigint INCREMENT BY 1 MINVALUE 1 MAXVALUE 9223372036854775807 START 1 NO CYCLE;
+CREATE SEQUENCE IF NOT EXISTS "public"."workout_library_audit_logs_id_seq" AS bigint INCREMENT BY 1 MINVALUE 1 MAXVALUE 9223372036854775807 START 1 NO CYCLE;
+CREATE SEQUENCE IF NOT EXISTS "public"."workout_plan_exercises_id_seq" AS bigint INCREMENT BY 1 MINVALUE 1 MAXVALUE 9223372036854775807 START 1 NO CYCLE;
+CREATE SEQUENCE IF NOT EXISTS "public"."workout_plan_versions_id_seq" AS bigint INCREMENT BY 1 MINVALUE 1 MAXVALUE 9223372036854775807 START 1 NO CYCLE;
+CREATE SEQUENCE IF NOT EXISTS "public"."workout_plans_id_seq" AS bigint INCREMENT BY 1 MINVALUE 1 MAXVALUE 9223372036854775807 START 1 NO CYCLE;
+CREATE SEQUENCE IF NOT EXISTS "public"."workout_preset_exercises_id_seq" AS bigint INCREMENT BY 1 MINVALUE 1 MAXVALUE 9223372036854775807 START 1 NO CYCLE;
+CREATE SEQUENCE IF NOT EXISTS "public"."workout_preset_sessions_id_seq" AS bigint INCREMENT BY 1 MINVALUE 1 MAXVALUE 9223372036854775807 START 1 NO CYCLE;
+CREATE SEQUENCE IF NOT EXISTS "public"."workout_preset_versions_id_seq" AS bigint INCREMENT BY 1 MINVALUE 1 MAXVALUE 9223372036854775807 START 1 NO CYCLE;
+CREATE SEQUENCE IF NOT EXISTS "public"."workout_presets_id_seq" AS bigint INCREMENT BY 1 MINVALUE 1 MAXVALUE 9223372036854775807 START 1 NO CYCLE;
+CREATE SEQUENCE IF NOT EXISTS "public"."workout_session_logs_id_seq" AS bigint INCREMENT BY 1 MINVALUE 1 MAXVALUE 9223372036854775807 START 1 NO CYCLE;
+CREATE SEQUENCE IF NOT EXISTS "public"."workout_sessions_id_seq" AS bigint INCREMENT BY 1 MINVALUE 1 MAXVALUE 9223372036854775807 START 1 NO CYCLE;
+CREATE SEQUENCE IF NOT EXISTS "public"."workspace_consultations_id_seq" AS bigint INCREMENT BY 1 MINVALUE 1 MAXVALUE 9223372036854775807 START 1 NO CYCLE;
+CREATE SEQUENCE IF NOT EXISTS "public"."workspace_dietary_recalls_id_seq" AS bigint INCREMENT BY 1 MINVALUE 1 MAXVALUE 9223372036854775807 START 1 NO CYCLE;
+CREATE SEQUENCE IF NOT EXISTS "public"."workspace_training_exercises_id_seq" AS integer INCREMENT BY 1 MINVALUE 1 MAXVALUE 2147483647 START 1 NO CYCLE;
+CREATE SEQUENCE IF NOT EXISTS "public"."workspace_training_plans_id_seq" AS integer INCREMENT BY 1 MINVALUE 1 MAXVALUE 2147483647 START 1 NO CYCLE;
+
+-- ================================================================
+-- ENUM TYPES (public)
+-- ================================================================
+
+-- ================================================================
+-- TABLES (private schema)
+-- ================================================================
+
+CREATE TABLE IF NOT EXISTS "private"."legacy_booking_group_session_keys" (
+  "booking_group_id" text NOT NULL,
+  "session_number" integer NOT NULL,
+  "created_at" timestamp with time zone DEFAULT now() NOT NULL,
+  CONSTRAINT "legacy_booking_group_session_keys_pkey" PRIMARY KEY (booking_group_id, session_number)
+);
+
+CREATE TABLE IF NOT EXISTS "private"."workspace_consultation_completion_requests" (
+  "request_key" uuid NOT NULL,
+  "workspace_id" uuid NOT NULL,
+  "booking_id" bigint NOT NULL,
+  "actor_user_id" uuid NOT NULL,
+  "payload_hash" bytea NOT NULL,
+  "consultation_record_id" bigint NOT NULL,
+  "created_at" timestamp with time zone DEFAULT clock_timestamp() NOT NULL,
+  CONSTRAINT "workspace_consultation_completion_requests_payload_hash_check" CHECK (octet_length(payload_hash) = 32),
+  CONSTRAINT "workspace_consultation_completion_booking_fk" FOREIGN KEY (workspace_id, booking_id) REFERENCES bookings(workspace_id, id) ON DELETE RESTRICT,
+  CONSTRAINT "workspace_consultation_completion_r_consultation_record_id_fkey" FOREIGN KEY (consultation_record_id) REFERENCES consultation_records(id) ON DELETE RESTRICT,
+  CONSTRAINT "workspace_consultation_completion_requests_workspace_id_fkey" FOREIGN KEY (workspace_id) REFERENCES workspaces(id) ON DELETE RESTRICT,
+  CONSTRAINT "workspace_consultation_completion_requests_pkey" PRIMARY KEY (request_key),
+  CONSTRAINT "workspace_consultation_completion_re_consultation_record_id_key" UNIQUE (consultation_record_id),
+  CONSTRAINT "workspace_consultation_completion_workspace_booking_key" UNIQUE (workspace_id, booking_id)
+);
+
+-- ================================================================
+-- TABLES (public schema)
 -- ================================================================
 
 CREATE TABLE IF NOT EXISTS "public"."admin_emails" (
@@ -1484,7 +1582,50 @@ CREATE TABLE IF NOT EXISTS "public"."workspaces" (
 );
 
 -- ================================================================
--- INDEXES
+-- SEQUENCE OWNERSHIP
+-- ================================================================
+ALTER SEQUENCE "public"."availability_slots_id_seq" OWNED BY "public"."availability_slots"."id";
+ALTER SEQUENCE "public"."bookings_id_seq" OWNED BY "public"."bookings"."id";
+ALTER SEQUENCE "public"."catalog_alias_audit_logs_id_seq" OWNED BY "public"."catalog_alias_audit_logs"."id";
+ALTER SEQUENCE "public"."consultation_records_id_seq" OWNED BY "public"."consultation_records"."id";
+ALTER SEQUENCE "public"."diet_template_foods_id_seq" OWNED BY "public"."diet_template_foods"."id";
+ALTER SEQUENCE "public"."diet_template_meals_id_seq" OWNED BY "public"."diet_template_meals"."id";
+ALTER SEQUENCE "public"."diet_templates_id_seq" OWNED BY "public"."diet_templates"."id";
+ALTER SEQUENCE "public"."exam_protocols_id_seq" OWNED BY "public"."exam_protocols"."id";
+ALTER SEQUENCE "public"."exams_catalog_id_seq" OWNED BY "public"."exams_catalog"."id";
+ALTER SEQUENCE "public"."foods_id_seq" OWNED BY "public"."foods"."id";
+ALTER SEQUENCE "public"."formula_items_id_seq" OWNED BY "public"."formula_items"."id";
+ALTER SEQUENCE "public"."global_exam_protocols_id_seq" OWNED BY "public"."global_exam_protocols"."id";
+ALTER SEQUENCE "public"."global_exams_catalog_id_seq" OWNED BY "public"."global_exams_catalog"."id";
+ALTER SEQUENCE "public"."lab_exams_id_seq" OWNED BY "public"."lab_exams"."id";
+ALTER SEQUENCE "public"."lab_results_id_seq" OWNED BY "public"."lab_results"."id";
+ALTER SEQUENCE "public"."leads_id_seq" OWNED BY "public"."leads"."id";
+ALTER SEQUENCE "public"."master_foods_id_seq" OWNED BY "public"."master_foods"."id";
+ALTER SEQUENCE "public"."meal_preset_foods_id_seq" OWNED BY "public"."meal_preset_foods"."id";
+ALTER SEQUENCE "public"."meal_presets_id_seq" OWNED BY "public"."meal_presets"."id";
+ALTER SEQUENCE "public"."patient_audit_logs_id_seq" OWNED BY "public"."patient_audit_logs"."id";
+ALTER SEQUENCE "public"."patient_exam_request_items_id_seq" OWNED BY "public"."patient_exam_request_items"."id";
+ALTER SEQUENCE "public"."patient_exam_requests_id_seq" OWNED BY "public"."patient_exam_requests"."id";
+ALTER SEQUENCE "public"."patient_exam_results_id_seq" OWNED BY "public"."patient_exam_results"."id";
+ALTER SEQUENCE "public"."patient_photos_id_seq" OWNED BY "public"."patient_photos"."id";
+ALTER SEQUENCE "public"."patient_portal_accounts_id_seq" OWNED BY "public"."patient_portal_accounts"."id";
+ALTER SEQUENCE "public"."patient_reports_id_seq" OWNED BY "public"."patient_reports"."id";
+ALTER SEQUENCE "public"."payment_logs_id_seq" OWNED BY "public"."payment_logs"."id";
+ALTER SEQUENCE "public"."prescription_block_items_id_seq" OWNED BY "public"."prescription_block_items"."id";
+ALTER SEQUENCE "public"."prescription_blocks_id_seq" OWNED BY "public"."prescription_blocks"."id";
+ALTER SEQUENCE "public"."prescriptions_id_seq" OWNED BY "public"."prescriptions"."id";
+ALTER SEQUENCE "public"."protocol_exams_id_seq" OWNED BY "public"."protocol_exams"."id";
+ALTER SEQUENCE "public"."public_request_rate_limits_id_seq" OWNED BY "public"."public_request_rate_limits"."id";
+ALTER SEQUENCE "public"."ready_formulas_id_seq" OWNED BY "public"."ready_formulas"."id";
+ALTER SEQUENCE "public"."smart_substitutions_id_seq" OWNED BY "public"."smart_substitutions"."id";
+ALTER SEQUENCE "public"."substrates_id_seq" OWNED BY "public"."substrates"."id";
+ALTER SEQUENCE "public"."workspace_consultations_id_seq" OWNED BY "public"."workspace_consultations"."id";
+ALTER SEQUENCE "public"."workspace_dietary_recalls_id_seq" OWNED BY "public"."workspace_dietary_recalls"."id";
+ALTER SEQUENCE "public"."workspace_training_exercises_id_seq" OWNED BY "public"."workspace_training_exercises"."id";
+ALTER SEQUENCE "public"."workspace_training_plans_id_seq" OWNED BY "public"."workspace_training_plans"."id";
+
+-- ================================================================
+-- INDEXES (public)
 -- ================================================================
 CREATE UNIQUE INDEX IF NOT EXISTS anamnesis_patient_id_key ON public.anamnesis USING btree (patient_id);
 CREATE INDEX IF NOT EXISTS anamnesis_workspace_patient_idx ON public.anamnesis USING btree (workspace_id, patient_id) WHERE (workspace_id IS NOT NULL);
@@ -1630,8 +1771,122 @@ CREATE INDEX IF NOT EXISTS workspace_training_exercises_plan ON public.workspace
 CREATE INDEX IF NOT EXISTS workspace_training_plans_ws_patient ON public.workspace_training_plans USING btree (workspace_id, patient_id);
 
 -- ================================================================
--- FUNCTIONS
+-- FUNCTIONS (public + private)
 -- ================================================================
+
+CREATE OR REPLACE FUNCTION private.can_access_patient_photo_object(p_name text)
+ RETURNS boolean
+ LANGUAGE plpgsql
+ STABLE
+ SET search_path TO ''
+AS $function$
+DECLARE
+  path_parts text[];
+  target_workspace uuid;
+  target_patient_id bigint;
+BEGIN
+  IF p_name IS NULL OR p_name !~* (
+    '^clinical/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}'
+    || '/patients/[0-9]{1,18}/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.jpg$'
+  ) THEN
+    RETURN false;
+  END IF;
+
+  path_parts := string_to_array(p_name, '/');
+  target_workspace := path_parts[2]::uuid;
+  target_patient_id := path_parts[4]::bigint;
+
+  RETURN public.can_manage_clinical_patient_scope(target_patient_id, target_workspace);
+END
+$function$
+
+
+CREATE OR REPLACE FUNCTION private.can_read_workspace_consultation_record(p_booking_id bigint, p_record_workspace_id uuid)
+ RETURNS boolean
+ LANGUAGE sql
+ STABLE SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+  SELECT auth.role() = 'authenticated'
+    AND (SELECT auth.uid()) IS NOT NULL
+    AND p_booking_id IS NOT NULL
+    AND p_record_workspace_id IS NOT NULL
+    AND EXISTS (
+      SELECT 1
+      FROM public.bookings AS booking
+      JOIN public.patients AS patient
+        ON patient.id = booking.patient_id
+       AND patient.workspace_id = booking.workspace_id
+      JOIN public.patient_portal_workspace_links AS portal_link
+        ON portal_link.workspace_id = patient.workspace_id
+       AND portal_link.patient_id = patient.id
+      WHERE booking.id = p_booking_id
+        AND booking.workspace_id = p_record_workspace_id
+        AND portal_link.auth_user_id = (SELECT auth.uid())
+        AND portal_link.status = 'active'
+    )
+$function$
+
+
+CREATE OR REPLACE FUNCTION private.can_read_workspace_signature_object(p_name text)
+ RETURNS boolean
+ LANGUAGE plpgsql
+ STABLE
+ SET search_path TO ''
+AS $function$
+DECLARE
+  target_workspace uuid;
+BEGIN
+  target_workspace := private.workspace_signature_object_workspace(p_name);
+  IF target_workspace IS NULL THEN
+    RETURN false;
+  END IF;
+  RETURN public.can_manage_workspace_clinical(target_workspace);
+END
+$function$
+
+
+CREATE OR REPLACE FUNCTION private.can_write_workspace_signature_object(p_name text)
+ RETURNS boolean
+ LANGUAGE plpgsql
+ STABLE
+ SET search_path TO ''
+AS $function$
+DECLARE
+  target_workspace uuid;
+BEGIN
+  target_workspace := private.workspace_signature_object_workspace(p_name);
+  IF target_workspace IS NULL THEN
+    RETURN false;
+  END IF;
+  RETURN EXISTS (
+    SELECT 1 FROM public.workspace_members
+    WHERE workspace_id = target_workspace
+      AND user_id = auth.uid()
+      AND role = 'owner'
+      AND status = 'active'
+  );
+END
+$function$
+
+
+CREATE OR REPLACE FUNCTION private.workspace_signature_object_workspace(p_name text)
+ RETURNS uuid
+ LANGUAGE plpgsql
+ IMMUTABLE
+ SET search_path TO ''
+AS $function$
+BEGIN
+  IF p_name IS NULL OR p_name !~* (
+    '^signatures/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}'
+    || '/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.(png|jpe?g|webp)$'
+  ) THEN
+    RETURN NULL;
+  END IF;
+  RETURN (string_to_array(p_name, '/'))[2]::uuid;
+END
+$function$
+
 
 CREATE OR REPLACE FUNCTION public._public_booking_slot_is_available(p_date date, p_time text, p_type text, p_workspace_id uuid, p_group_id text, p_session_number integer, p_exclude_booking_id bigint)
  RETURNS boolean
@@ -7715,7 +7970,7 @@ $function$
 
 
 -- ================================================================
--- TRIGGERS
+-- TRIGGERS (public)
 -- ================================================================
 CREATE OR REPLACE TRIGGER bookings_guard_slot_before_insert BEFORE INSERT ON bookings FOR EACH ROW EXECUTE FUNCTION enforce_booking_slot_conflict();
 CREATE OR REPLACE TRIGGER bookings_guard_slot_before_update BEFORE UPDATE OF appointment_date, appointment_time, type, status, booking_group_id, session_number, workspace_id ON bookings FOR EACH ROW EXECUTE FUNCTION enforce_booking_slot_conflict();
@@ -7760,8 +8015,10 @@ CREATE OR REPLACE TRIGGER workout_sessions_immutable BEFORE INSERT OR DELETE OR 
 CREATE OR REPLACE TRIGGER workout_sessions_workspace BEFORE INSERT OR UPDATE ON workout_sessions FOR EACH ROW EXECUTE FUNCTION derive_workout_workspace();
 
 -- ================================================================
--- ROW LEVEL SECURITY
+-- ROW LEVEL SECURITY — ENABLE
 -- ================================================================
+ALTER TABLE "private"."legacy_booking_group_session_keys" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE "private"."workspace_consultation_completion_requests" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE "public"."admin_emails" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE "public"."anamnesis" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE "public"."availability_slots" ENABLE ROW LEVEL SECURITY;
@@ -7848,6 +8105,9 @@ ALTER TABLE "public"."workspace_training_exercises" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE "public"."workspace_training_plans" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE "public"."workspaces" ENABLE ROW LEVEL SECURITY;
 
+-- ================================================================
+-- POLICIES (public + private)
+-- ================================================================
 CREATE POLICY "admin_manage_admin_emails" ON "public"."admin_emails" FOR ALL TO authenticated
   USING (is_admin_email())
   WITH CHECK (is_admin_email());
@@ -8570,3 +8830,159 @@ CREATE POLICY "workspaces_select_active_member" ON "public"."workspaces" FOR SEL
   USING ((EXISTS ( SELECT 1
    FROM workspace_members member
   WHERE ((member.workspace_id = workspaces.id) AND (member.user_id = ( SELECT auth.uid() AS uid)) AND (member.status = 'active'::text)))));
+
+-- ================================================================
+-- GRANTS
+-- ================================================================
+GRANT DELETE, INSERT, MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE ON "public"."admin_emails" TO authenticated;
+GRANT DELETE, INSERT, MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE ON "public"."admin_emails" TO service_role;
+GRANT INSERT, SELECT, UPDATE ON "public"."anamnesis" TO authenticated;
+GRANT DELETE, INSERT, MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE ON "public"."anamnesis" TO service_role;
+GRANT SELECT ON "public"."availability_slots" TO anon;
+GRANT DELETE, INSERT, SELECT ON "public"."availability_slots" TO authenticated;
+GRANT MAINTAIN, SELECT ON "public"."blog_posts" TO anon;
+GRANT DELETE, INSERT, MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE ON "public"."blog_posts" TO authenticated;
+GRANT DELETE, INSERT, MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE ON "public"."blog_posts" TO service_role;
+GRANT DELETE, INSERT, SELECT, UPDATE ON "public"."bookings" TO authenticated;
+GRANT DELETE, INSERT, MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE ON "public"."bookings" TO service_role;
+GRANT SELECT ON "public"."catalog_alias_audit_logs" TO authenticated;
+GRANT DELETE, INSERT, MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE ON "public"."catalog_alias_audit_logs" TO service_role;
+GRANT INSERT, SELECT, UPDATE ON "public"."consultation_payment_intents" TO service_role;
+GRANT INSERT, SELECT ON "public"."consultation_provider_observations" TO service_role;
+GRANT DELETE, INSERT, SELECT, UPDATE ON "public"."consultation_records" TO authenticated;
+GRANT DELETE, INSERT, MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE ON "public"."consultation_records" TO service_role;
+GRANT DELETE, INSERT, MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE ON "public"."diet_template_foods" TO authenticated;
+GRANT DELETE, INSERT, MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE ON "public"."diet_template_foods" TO service_role;
+GRANT DELETE, INSERT, MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE ON "public"."diet_template_meals" TO authenticated;
+GRANT DELETE, INSERT, MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE ON "public"."diet_template_meals" TO service_role;
+GRANT DELETE, INSERT, MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE ON "public"."diet_templates" TO authenticated;
+GRANT DELETE, INSERT, MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE ON "public"."diet_templates" TO service_role;
+GRANT DELETE, INSERT, MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE ON "public"."exam_protocols" TO authenticated;
+GRANT DELETE, INSERT, MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE ON "public"."exam_protocols" TO service_role;
+GRANT DELETE, INSERT, MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE ON "public"."exams_catalog" TO authenticated;
+GRANT DELETE, INSERT, MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE ON "public"."exams_catalog" TO service_role;
+GRANT DELETE, INSERT, MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE ON "public"."foods" TO authenticated;
+GRANT DELETE, INSERT, MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE ON "public"."foods" TO service_role;
+GRANT DELETE, INSERT, MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE ON "public"."formula_items" TO authenticated;
+GRANT DELETE, INSERT, MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE ON "public"."formula_items" TO service_role;
+GRANT DELETE, INSERT, MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE ON "public"."global_exam_protocols" TO authenticated;
+GRANT DELETE, INSERT, MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE ON "public"."global_exam_protocols" TO service_role;
+GRANT DELETE, INSERT, MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE ON "public"."global_exams_catalog" TO authenticated;
+GRANT DELETE, INSERT, MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE ON "public"."global_exams_catalog" TO service_role;
+GRANT DELETE, INSERT, MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE ON "public"."global_protocol_items" TO authenticated;
+GRANT DELETE, INSERT, MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE ON "public"."global_protocol_items" TO service_role;
+GRANT DELETE, INSERT, MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE ON "public"."lab_exams" TO authenticated;
+GRANT DELETE, INSERT, MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE ON "public"."lab_exams" TO service_role;
+GRANT DELETE, INSERT, MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE ON "public"."lab_results" TO authenticated;
+GRANT DELETE, INSERT, MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE ON "public"."lab_results" TO service_role;
+GRANT DELETE, SELECT ON "public"."leads" TO authenticated;
+GRANT DELETE, INSERT, MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE ON "public"."master_foods" TO authenticated;
+GRANT DELETE, INSERT, MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE ON "public"."master_foods" TO service_role;
+GRANT DELETE, INSERT, SELECT, UPDATE ON "public"."meal_foods" TO authenticated;
+GRANT DELETE, INSERT, MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE ON "public"."meal_foods" TO service_role;
+GRANT DELETE, INSERT, SELECT, UPDATE ON "public"."meal_plans" TO authenticated;
+GRANT DELETE, INSERT, MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE ON "public"."meal_plans" TO service_role;
+GRANT DELETE, INSERT, MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE ON "public"."meal_preset_foods" TO authenticated;
+GRANT DELETE, INSERT, MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE ON "public"."meal_preset_foods" TO service_role;
+GRANT DELETE, INSERT, MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE ON "public"."meal_presets" TO authenticated;
+GRANT DELETE, INSERT, MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE ON "public"."meal_presets" TO service_role;
+GRANT DELETE, INSERT, SELECT, UPDATE ON "public"."meals" TO authenticated;
+GRANT DELETE, INSERT, MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE ON "public"."meals" TO service_role;
+GRANT DELETE, INSERT, SELECT, UPDATE ON "public"."measurements" TO authenticated;
+GRANT DELETE, INSERT, MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE ON "public"."measurements" TO service_role;
+GRANT DELETE, INSERT, SELECT, UPDATE ON "public"."patient_audit_logs" TO authenticated;
+GRANT DELETE, INSERT, MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE ON "public"."patient_audit_logs" TO service_role;
+GRANT DELETE, INSERT, MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE ON "public"."patient_exam_request_items" TO authenticated;
+GRANT DELETE, INSERT, MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE ON "public"."patient_exam_request_items" TO service_role;
+GRANT DELETE, INSERT, MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE ON "public"."patient_exam_requests" TO authenticated;
+GRANT DELETE, INSERT, MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE ON "public"."patient_exam_requests" TO service_role;
+GRANT DELETE, INSERT, MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE ON "public"."patient_exam_results" TO authenticated;
+GRANT DELETE, INSERT, MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE ON "public"."patient_exam_results" TO service_role;
+GRANT DELETE, INSERT, MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE ON "public"."patient_photos" TO authenticated;
+GRANT DELETE, INSERT, MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE ON "public"."patient_photos" TO service_role;
+GRANT DELETE, INSERT, MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE ON "public"."patient_portal_accounts" TO authenticated;
+GRANT DELETE, INSERT, MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE ON "public"."patient_portal_accounts" TO service_role;
+GRANT DELETE, INSERT, MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE ON "public"."patient_portal_settings" TO authenticated;
+GRANT DELETE, INSERT, MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE ON "public"."patient_portal_settings" TO service_role;
+GRANT SELECT ON "public"."patient_portal_workspace_links" TO authenticated;
+GRANT DELETE, INSERT, MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE ON "public"."patient_reports" TO authenticated;
+GRANT DELETE, INSERT, MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE ON "public"."patient_reports" TO service_role;
+GRANT DELETE, INSERT, SELECT, UPDATE ON "public"."patients" TO authenticated;
+GRANT DELETE, INSERT, MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE ON "public"."patients" TO service_role;
+GRANT DELETE, INSERT, MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE ON "public"."prescription_block_items" TO authenticated;
+GRANT DELETE, INSERT, MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE ON "public"."prescription_block_items" TO service_role;
+GRANT DELETE, INSERT, MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE ON "public"."prescription_blocks" TO authenticated;
+GRANT DELETE, INSERT, MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE ON "public"."prescription_blocks" TO service_role;
+GRANT DELETE, INSERT, MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE ON "public"."prescriptions" TO authenticated;
+GRANT DELETE, INSERT, MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE ON "public"."prescriptions" TO service_role;
+GRANT DELETE, INSERT, MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE ON "public"."protocol_exams" TO authenticated;
+GRANT DELETE, INSERT, MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE ON "public"."protocol_exams" TO service_role;
+GRANT INSERT, SELECT, UPDATE ON "public"."public_booking_checkout_capabilities" TO service_role;
+GRANT DELETE, INSERT, MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE ON "public"."public_request_rate_limits" TO service_role;
+GRANT DELETE, INSERT, MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE ON "public"."ready_formulas" TO authenticated;
+GRANT DELETE, INSERT, MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE ON "public"."ready_formulas" TO service_role;
+GRANT MAINTAIN, SELECT ON "public"."site_content" TO anon;
+GRANT DELETE, INSERT, MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE ON "public"."site_content" TO authenticated;
+GRANT DELETE, INSERT, MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE ON "public"."site_content" TO service_role;
+GRANT DELETE, INSERT, MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE ON "public"."smart_substitutions" TO authenticated;
+GRANT DELETE, INSERT, MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE ON "public"."smart_substitutions" TO service_role;
+GRANT DELETE, INSERT, MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE ON "public"."substrates" TO authenticated;
+GRANT DELETE, INSERT, MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE ON "public"."substrates" TO service_role;
+GRANT DELETE, INSERT, SELECT, UPDATE ON "public"."workout_exercise_catalog" TO authenticated;
+GRANT DELETE, INSERT, SELECT ON "public"."workout_exercise_favorites" TO authenticated;
+GRANT INSERT, SELECT ON "public"."workout_exercise_logs" TO authenticated;
+GRANT INSERT, SELECT, UPDATE ON "public"."workout_exercise_presets" TO authenticated;
+GRANT SELECT ON "public"."workout_library_audit_logs" TO authenticated;
+GRANT DELETE, INSERT, SELECT, UPDATE ON "public"."workout_plan_exercises" TO authenticated;
+GRANT DELETE, INSERT, SELECT, UPDATE ON "public"."workout_plan_versions" TO authenticated;
+GRANT DELETE, INSERT, SELECT, UPDATE ON "public"."workout_plans" TO authenticated;
+GRANT DELETE, INSERT, SELECT, UPDATE ON "public"."workout_preset_exercises" TO authenticated;
+GRANT DELETE, INSERT, SELECT ON "public"."workout_preset_favorites" TO authenticated;
+GRANT DELETE, INSERT, SELECT, UPDATE ON "public"."workout_preset_sessions" TO authenticated;
+GRANT INSERT, SELECT, UPDATE ON "public"."workout_preset_versions" TO authenticated;
+GRANT INSERT, SELECT, UPDATE ON "public"."workout_presets" TO authenticated;
+GRANT INSERT, SELECT ON "public"."workout_session_logs" TO authenticated;
+GRANT DELETE, INSERT, SELECT, UPDATE ON "public"."workout_sessions" TO authenticated;
+GRANT DELETE, INSERT, MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE ON "public"."workspace_booking_availability" TO authenticated;
+GRANT DELETE, INSERT, MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE ON "public"."workspace_booking_availability" TO service_role;
+GRANT DELETE, INSERT, MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE ON "public"."workspace_booking_blocked_dates" TO authenticated;
+GRANT DELETE, INSERT, MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE ON "public"."workspace_booking_blocked_dates" TO service_role;
+GRANT DELETE, INSERT, MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE ON "public"."workspace_booking_services" TO authenticated;
+GRANT DELETE, INSERT, MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE ON "public"."workspace_booking_services" TO service_role;
+GRANT DELETE, INSERT, MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE ON "public"."workspace_booking_settings" TO authenticated;
+GRANT DELETE, INSERT, MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE ON "public"."workspace_booking_settings" TO service_role;
+GRANT DELETE, INSERT, MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE ON "public"."workspace_bookings" TO authenticated;
+GRANT DELETE, INSERT, MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE ON "public"."workspace_bookings" TO service_role;
+GRANT MAINTAIN, SELECT ON "public"."workspace_consultations" TO anon;
+GRANT DELETE, INSERT, MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE ON "public"."workspace_consultations" TO authenticated;
+GRANT DELETE, INSERT, MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE ON "public"."workspace_consultations" TO service_role;
+GRANT MAINTAIN, SELECT ON "public"."workspace_dietary_recalls" TO anon;
+GRANT DELETE, INSERT, MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE ON "public"."workspace_dietary_recalls" TO authenticated;
+GRANT DELETE, INSERT, MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE ON "public"."workspace_dietary_recalls" TO service_role;
+GRANT SELECT ON "public"."workspace_members" TO authenticated;
+GRANT DELETE, INSERT, MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE ON "public"."workspace_members" TO service_role;
+GRANT SELECT ON "public"."workspace_subscriptions" TO authenticated;
+GRANT DELETE, INSERT, MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE ON "public"."workspace_subscriptions" TO service_role;
+GRANT MAINTAIN, SELECT ON "public"."workspace_training_exercises" TO anon;
+GRANT DELETE, INSERT, MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE ON "public"."workspace_training_exercises" TO authenticated;
+GRANT DELETE, INSERT, MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE ON "public"."workspace_training_exercises" TO service_role;
+GRANT MAINTAIN, SELECT ON "public"."workspace_training_plans" TO anon;
+GRANT DELETE, INSERT, MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE ON "public"."workspace_training_plans" TO authenticated;
+GRANT DELETE, INSERT, MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE ON "public"."workspace_training_plans" TO service_role;
+GRANT SELECT ON "public"."workspaces" TO authenticated;
+GRANT DELETE, INSERT, MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE ON "public"."workspaces" TO service_role;
+
+-- ================================================================
+-- CONTAGENS (banco fonte qwwltjaoftnsuvpgrsmm):
+--   sequences             : 61
+--   enums                 : 0
+--   tables_private        : 2
+--   tables_public         : 85
+--   seq_owned_by          : 39
+--   indexes               : 142
+--   functions             : 111
+--   triggers              : 41
+--   rls_tables            : 87
+--   policies              : 183
+--   grants                : 137
+-- ================================================================
