@@ -10,36 +10,33 @@ vi.mock("@/lib/workspaceAccessRequests", () => ({
 }));
 
 describe("PublicSaaSLandingPage", () => {
-  it("keeps public signup and current pricing visible without collecting access requests by default", () => {
+  it("points login and trial buttons to the real routes and shows the current pricing", () => {
     render(<MemoryRouter><PublicSaaSLandingPage /></MemoryRouter>);
 
-    expect(screen.getByRole("link", { name: "Entrar" })).toHaveAttribute("href", "/workspace/login");
-    expect(screen.getByRole("link", { name: "Criar workspace grátis" })).toHaveAttribute("href", "/workspace/signup");
-    expect(screen.getByRole("heading", { level: 1, name: "Nutrit" })).toBeInTheDocument();
-    expect(screen.getByText(/Sua prática nutricional, em um só lugar/)).toBeInTheDocument();
-    expect(screen.getByLabelText("Prévia ilustrativa do painel")).toBeInTheDocument();
-    expect(screen.getByText("Prévia ilustrativa · dados fictícios")).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: "Do cadastro ao acompanhamento" })).toBeInTheDocument();
-    expect(screen.getByText(/30 dias grátis após confirmar o e-mail/)).toBeInTheDocument();
-    expect(screen.getAllByText(/R\$79,90/)).toHaveLength(2);
+    for (const link of screen.getAllByRole("link", { name: /^Entrar/ })) {
+      expect(link).toHaveAttribute("href", "/workspace/login");
+    }
+    const trialLinks = screen.getAllByRole("link", { name: /teste grátis|Criar meu workspace|Quero minha agenda/i });
+    expect(trialLinks.length).toBeGreaterThan(3);
+    for (const link of trialLinks) expect(link).toHaveAttribute("href", "/workspace/signup");
+
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(/Seu consultório de nutrição/);
+    expect(screen.getAllByLabelText(/Prévia ilustrativa do painel/).length).toBeGreaterThan(0);
+    expect(screen.getByText("R$79,90")).toBeInTheDocument();
+    expect(screen.getAllByText(/30 dias grátis/).length).toBeGreaterThan(0);
+    expect(screen.getByRole("link", { name: "Política de privacidade" })).toHaveAttribute("href", "/privacidade");
     expect(screen.queryByLabelText("Nome")).not.toBeInTheDocument();
-    expect(screen.queryByText(/acesso por convite|solicitações públicas estão temporariamente fechadas/i)).not.toBeInTheDocument();
     expect(submitWorkspaceAccessRequest).not.toHaveBeenCalled();
   });
 
   it("keeps optional contact requests secondary to public signup", () => {
     render(<MemoryRouter><PublicSaaSLandingPage accessRequestsEnabled /></MemoryRouter>);
 
-    expect(screen.getByRole("heading", { level: 1, name: "Nutrit" })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Entrar" })).toHaveAttribute("href", "/workspace/login");
-    expect(screen.getByRole("link", { name: "Criar workspace grátis" })).toHaveAttribute("href", "/workspace/signup");
     expect(screen.getByRole("button", { name: "Solicitar acesso" })).toBeInTheDocument();
     expect(screen.getByText(/pedido não cria usuário nem workspace/i)).toBeInTheDocument();
     expect(screen.getByRole("checkbox", { name: /Autorizo o uso dos dados profissionais/ })).toBeRequired();
     expect(screen.getByLabelText("Nome")).toBeInTheDocument();
-    expect(screen.getByLabelText("Prévia ilustrativa do painel")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Contato para privacidade" })).toHaveAttribute("href", "mailto:gustavu.dev@gmail.com");
-    expect(screen.getAllByText(/R\$79,90/)).toHaveLength(2);
   });
 
   it("maps the form fields to the access-request endpoint contract", async () => {
@@ -59,5 +56,12 @@ describe("PublicSaaSLandingPage", () => {
       consent: true,
       website: "",
     }));
+  });
+
+  it("scopes the dark theme to the landing wrapper instead of the whole document", () => {
+    const { container } = render(<MemoryRouter><PublicSaaSLandingPage /></MemoryRouter>);
+    fireEvent.click(screen.getByRole("button", { name: "Ativar modo escuro" }));
+    expect(container.querySelector(".nl")).toHaveClass("dark");
+    expect(document.documentElement).not.toHaveClass("dark");
   });
 });

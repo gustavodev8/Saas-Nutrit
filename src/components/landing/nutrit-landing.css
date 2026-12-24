@@ -1,0 +1,435 @@
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&display=swap');
+/*
+ * Landing de vendas do Nutrit (referência gerada no Lovable).
+ * Todo o CSS fica sob `.nl` para não vazar para o resto do sistema
+ * (o app usa Tailwind v3 + tokens shadcn; a referência usa tokens próprios em oklch).
+ */
+.nl{--radius:.8rem;--background:oklch(.994 .002 110);--foreground:oklch(.255 .039 160);--card:oklch(1 0 0);--primary:oklch(.43 .086 158);--primary-foreground:oklch(.99 .005 130);--secondary:oklch(.96 .021 140);--muted:oklch(.969 .008 135);--muted-foreground:oklch(.48 .022 158);--accent:oklch(.93 .026 140);--coral:oklch(.75 .123 37);--coral-foreground:oklch(.245 .043 28);--soft-green:oklch(.967 .021 133);--warm:oklch(.977 .017 67);--border:oklch(.912 .013 145);--ring:var(--primary);--destructive:oklch(.51 .17 28);--shadow-color:oklch(.35 .045 155 / .1);background:var(--background);color:var(--foreground);font-family:"Inter",system-ui,sans-serif;min-height:100vh;}
+.nl.dark{color-scheme:dark;--background:oklch(.19 .021 157);--foreground:oklch(.94 .01 135);--card:oklch(.23 .025 157);--primary:oklch(.77 .10 149);--primary-foreground:oklch(.2 .03 160);--secondary:oklch(.29 .035 155);--muted:oklch(.25 .023 153);--muted-foreground:oklch(.74 .017 148);--accent:oklch(.31 .038 155);--soft-green:oklch(.215 .028 145);--warm:oklch(.235 .021 65);--border:oklch(.35 .02 152);--shadow-color:oklch(.08 .01 155 / .25);}
+.nl *{border-color:var(--border);}
+.nl [id]{scroll-margin-top:100px;}
+.nl button,.nl a{-webkit-tap-highlight-color:transparent;}
+.nl button{cursor:pointer;}
+.nl a{text-decoration:none;color:inherit;}
+.nl button:focus-visible,.nl a:focus-visible{outline:3px solid var(--ring);outline-offset:5px;}
+.nl ::selection{background:var(--accent);color:var(--foreground);}
+.nl h1,.nl h2,.nl h3{font-family:"Plus Jakarta Sans","Inter",sans-serif;margin:0;}
+.nl p{margin:0;}
+.nl img{display:inline-block;}
+.nl .cta-button{color:var(--coral-foreground);}
+.nl .pricing-card .cta-button{color:var(--foreground);}
+.nl .pricing-card.featured .cta-button{color:var(--coral-foreground);}
+.nl .brand{color:var(--primary);}
+.nl .final-banner a.cta-button{color:var(--coral-foreground);}
+.nl .skip-link{color:var(--primary-foreground);}
+.nl .container{max-width:1180px;margin:0 auto;padding:0 32px;}
+.nl .site-header{height:86px;position:sticky;top:0;z-index:50;background:color-mix(in oklch,var(--background) 94%,transparent);backdrop-filter:blur(16px);border-bottom:1px solid color-mix(in oklch,var(--border) 70%,transparent);}
+.nl .header-inner{height:100%;display:flex;align-items:center;justify-content:space-between;gap:22px;}
+.nl .brand{display:inline-flex;align-items:center;font-size:30px;font-weight:750;letter-spacing:-1.7px;color:var(--primary);font-family:"Plus Jakarta Sans",sans-serif;gap:8px;}
+.nl .brand-symbol{height:33px;width:33px;border-radius:11px 11px 11px 3px;background:var(--primary);color:var(--primary-foreground);display:grid;place-items:center;transform:rotate(-7deg);}
+.nl .brand-symbol svg{width:22px;height:22px;transform:rotate(7deg);}
+.nl .brand-dot{color:var(--coral);margin-left:-8px;}
+.nl .desktop-nav{display:flex;gap:32px;font-size:13px;font-weight:500;}
+.nl .desktop-nav a,.nl .login-link{transition:color .2s;}
+.nl .desktop-nav a:hover,.nl .login-link:hover{color:var(--primary);}
+.nl .header-actions{display:flex;align-items:center;gap:22px;}
+.nl .login-link{display:flex;gap:5px;align-items:center;font-size:13px;font-weight:600;}
+.nl .theme-button{width:30px;height:30px;display:grid;place-items:center;color:var(--muted-foreground);border:0;border-radius:50%;background:transparent;}
+.nl .theme-button:hover{background:var(--secondary);}
+.nl .cta-button{display:inline-flex;align-items:center;justify-content:center;gap:14px;border:1px solid transparent;background:var(--coral);color:var(--coral-foreground);padding:17px 22px;border-radius:9px;font-weight:650;font-size:13px;box-shadow:0 4px 9px color-mix(in oklch,var(--coral) 15%,transparent);transition:transform .2s,box-shadow .2s;white-space:nowrap;}
+.nl .cta-button:hover{transform:translateY(-3px);box-shadow:0 7px 20px color-mix(in oklch,var(--coral) 28%,transparent);}
+.nl .header-trial{padding:12px 17px;font-size:12px;}
+.nl .header-trial svg{width:15px;}
+.nl .mobile-menu-button,.nl .mobile-nav{display:none;}
+.nl .hero{position:relative;background:linear-gradient(120deg,var(--background) 5%,var(--soft-green) 75%);overflow:hidden;padding:65px 0 0;}
+.nl .hero-grid{display:grid;grid-template-columns:1fr 1.12fr;gap:30px;align-items:center;min-height:475px;position:relative;z-index:1;}
+.nl .hero-badge{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--border);background:color-mix(in oklch,var(--card) 70%,transparent);color:var(--primary);border-radius:30px;padding:8px 12px;font-size:10px;font-weight:550;}
+.nl .online-dot{width:6px;height:6px;background:var(--primary);border-radius:50%;display:inline-block;}
+.nl .hero h1{font-size:clamp(35px,3.9vw,51px);font-weight:750;line-height:1.18;letter-spacing:-2.2px;margin:24px 0 21px;}
+.nl .hero h1>span{color:var(--primary);position:relative;}
+.nl .hero h1>span:after{content:"";height:7px;background:color-mix(in oklch,var(--coral) 48%,transparent);position:absolute;bottom:1px;left:0;right:0;border-radius:50%;transform:rotate(-1.5deg);z-index:-1;}
+.nl .hero-promise{font-size:16px;line-height:1.7;font-weight:500;margin-bottom:12px;}
+.nl .hero-description{font-size:13px;line-height:1.85;color:var(--muted-foreground);max-width:365px;margin-bottom:26px;}
+.nl .hero-actions{display:flex;gap:15px;align-items:center;}
+.nl .secondary-button{display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:600;padding:13px 0;}
+.nl .play-icon{display:grid;place-items:center;width:27px;height:27px;border:1px solid var(--border);border-radius:50%;background:var(--card);}
+.nl .hero-mini-proof{display:flex;align-items:center;gap:10px;margin-top:24px;}
+.nl .avatar-stack{display:flex;padding-left:4px;}
+.nl .avatar-stack img{border:2px solid var(--card);border-radius:50%;margin-left:-5px;object-fit:cover;}
+.nl .mini-stars{color:var(--primary);font-size:12px;letter-spacing:2px;}
+.nl .hero-mini-proof small{display:block;font-size:9px;color:var(--muted-foreground);margin-top:3px;}
+.nl .hero-visual{position:relative;padding-top:25px;padding-bottom:25px;}
+.nl .mockup-caption{position:absolute;top:0;right:80px;display:flex;gap:7px;align-items:center;font-size:11px;color:var(--primary);transform:rotate(-3deg);}
+.nl .dashboard-wrap{position:relative;background:var(--card);border:1px solid var(--border);border-radius:12px;box-shadow:0 24px 60px -20px var(--shadow-color),0 7px 20px var(--shadow-color);transform:perspective(1500px) rotateY(-4deg) rotateZ(-1deg);}
+.nl .browser-bar{height:31px;border-bottom:1px solid var(--border);border-radius:12px 12px 0 0;background:var(--muted);padding:0 13px;display:flex;align-items:center;justify-content:space-between;font-size:8px;color:var(--muted-foreground);}
+.nl .browser-dots{display:flex;gap:4px;}
+.nl .browser-dots i{width:6px;height:6px;border-radius:50%;background:var(--border);}
+.nl .browser-dots i:first-child{background:color-mix(in oklch,var(--coral) 75%,var(--card));}
+.nl .browser-dots i:nth-child(2){background:color-mix(in oklch,var(--coral) 40%,var(--card));}
+.nl .browser-dots i:nth-child(3){background:color-mix(in oklch,var(--primary) 40%,var(--card));}
+.nl .tiny-lock{margin-right:4px;}
+.nl .dashboard{display:grid;grid-template-columns:115px 1fr;min-height:327px;}
+.nl .dash-sidebar{padding:15px 10px;background:color-mix(in oklch,var(--secondary) 35%,var(--card));border-right:1px solid var(--border);border-radius:0 0 0 12px;position:relative;}
+.nl .brand-small{font-size:18px;letter-spacing:-.8px;gap:5px;}
+.nl .brand-small .brand-symbol{width:22px;height:22px;border-radius:7px 7px 7px 2px;}
+.nl .brand-small svg{height:15px;width:15px;}
+.nl .brand-small .brand-dot{margin-left:-5px;}
+.nl .workspace-name{font-size:6px;letter-spacing:1.1px;color:var(--muted-foreground);margin:25px 7px 9px;}
+.nl .dash-nav{display:flex;align-items:center;gap:8px;padding:9px 7px;color:var(--muted-foreground);font-size:8px;border-radius:5px;margin-bottom:3px;}
+.nl .dash-nav.selected{background:var(--secondary);color:var(--primary);font-weight:650;}
+.nl .dash-bottom{position:absolute;bottom:12px;left:16px;font-size:7px;color:var(--muted-foreground);}
+.nl .dash-bottom>svg{display:inline-block;vertical-align:middle;margin-right:5px;}
+.nl .dash-profile{display:flex;gap:6px;align-items:center;margin-top:13px;}
+.nl .dash-profile small{display:block;margin-top:3px;font-size:6px;}
+.nl .avatar{background:var(--secondary);color:var(--primary);height:25px;width:25px;border-radius:50%;display:inline-grid;place-items:center;font-size:8px;font-weight:650;flex-shrink:0;}
+.nl .dash-main{padding:20px 16px 12px;min-width:0;}
+.nl .dash-top{display:flex;justify-content:space-between;align-items:center;}
+.nl .dash-top h3{font-size:13px;font-weight:700;letter-spacing:-.3px;}
+.nl .dash-top h3 span{font-size:12px;}
+.nl .dash-top p{font-size:7px;color:var(--muted-foreground);margin-top:5px;}
+.nl .dash-date{font-size:6px;border:1px solid var(--border);display:flex;gap:4px;padding:6px;border-radius:4px;color:var(--muted-foreground);}
+.nl .dash-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:19px;}
+.nl .dash-stat{padding:10px 9px;border:1px solid var(--border);border-radius:7px;}
+.nl .dash-stat>span{font-size:7px;color:var(--muted-foreground);display:flex;justify-content:space-between;gap:3px;align-items:center;}
+.nl .dash-stat svg{color:var(--primary);}
+.nl .dash-stat strong{font-size:19px;font-weight:650;display:block;margin:7px 0 5px;letter-spacing:-.7px;}
+.nl .dash-stat small{font-size:6px;color:var(--primary);}
+.nl .dash-agenda{border:1px solid var(--border);border-radius:7px;margin-top:14px;}
+.nl .dash-section-title{display:flex;justify-content:space-between;align-items:center;padding:11px 10px;border-bottom:1px solid var(--border);}
+.nl .dash-section-title h4{font-size:9px;font-weight:650;}
+.nl .dash-section-title>span{display:flex;gap:3px;font-size:6px;align-items:center;color:var(--primary);}
+.nl .appointment{display:flex;align-items:center;gap:8px;padding:10px;border-bottom:1px solid color-mix(in oklch,var(--border) 70%,transparent);}
+.nl .appointment:last-child{border-bottom:0;}
+.nl .appt-hour{font-size:8px;color:var(--muted-foreground);}
+.nl .appt-person{flex:1;min-width:0;}
+.nl .appt-person b{font-size:8px;font-weight:600;display:block;}
+.nl .appt-person small{display:block;font-size:6px;margin-top:3px;color:var(--muted-foreground);}
+.nl .status{font-size:6px;color:var(--primary);background:var(--secondary);padding:4px 6px;border-radius:20px;}
+.nl .status.pending{color:var(--coral-foreground);background:color-mix(in oklch,var(--coral) 28%,var(--card));}
+.nl .appointment>svg{color:var(--muted-foreground);}
+.nl .dash-footer{display:flex;justify-content:space-between;margin-top:12px;font-size:6px;color:var(--muted-foreground);}
+.nl .dash-footer .online-dot{height:4px;width:4px;}
+.nl .floating-note{position:absolute;bottom:-18px;right:-12px;padding:13px 15px;display:flex;gap:10px;align-items:center;background:var(--card);border:1px solid var(--border);border-radius:11px;box-shadow:0 10px 24px var(--shadow-color);transform:rotate(2deg);}
+.nl .note-icon{background:var(--secondary);color:var(--primary);width:31px;height:31px;display:grid;place-items:center;border-radius:9px;}
+.nl .floating-note b{font-size:10px;display:block;}
+.nl .floating-note small{font-size:8px;display:block;margin-top:4px;color:var(--muted-foreground);}
+.nl .spark{font-size:25px;color:var(--coral);margin-left:14px;}
+.nl .mockup-disclaimer{display:block;margin-top:35px;text-align:center;font-size:8px;color:var(--muted-foreground);}
+.nl .hero-scribble{position:absolute;left:40px;bottom:-30px;color:var(--primary);display:flex;align-items:center;gap:2px;font-size:12px;font-style:italic;}
+.nl .hero-scribble svg{width:60px;transform:rotate(160deg);}
+.nl .hero-decoration{position:absolute;border-radius:50%;border:1px solid color-mix(in oklch,var(--primary) 7%,transparent);}
+.nl .decoration-one{height:600px;width:600px;right:-100px;top:-180px;}
+.nl .decoration-two{height:440px;width:440px;right:-20px;top:-100px;}
+.nl .trust-strip{margin-top:54px;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:center;gap:75px;padding:24px 0;color:var(--muted-foreground);font-size:11px;}
+.nl .trust-strip span{display:flex;align-items:center;gap:9px;}
+.nl .trust-strip svg{height:17px;width:17px;color:var(--primary);}
+.nl .section-space{padding:83px 0;}
+.nl .section-heading{text-align:center;max-width:720px;margin:0 auto 38px;}
+.nl .eyebrow{font-size:10px;font-weight:650;letter-spacing:1.8px;color:var(--primary);display:inline-block;margin-bottom:14px;}
+.nl .section-heading h2,.nl h2{font-size:33px;line-height:1.28;letter-spacing:-1.1px;font-weight:700;}
+.nl .section-heading p{font-size:13px;color:var(--muted-foreground);line-height:1.8;margin-top:14px;}
+.nl .comparison-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px;max-width:930px;margin:auto;}
+.nl .comparison-card{border-radius:15px;padding:28px 34px;border:1px solid var(--border);}
+.nl .before{background:var(--warm);}
+.nl .after{background:var(--soft-green);border-color:color-mix(in oklch,var(--primary) 22%,var(--border));}
+.nl .comparison-label{font-size:10px;font-weight:600;display:flex;gap:7px;align-items:center;color:var(--muted-foreground);}
+.nl .after .comparison-label{color:var(--primary);}
+.nl .comparison-card h3{font-size:21px;letter-spacing:-.5px;font-weight:650;margin:14px 0 24px;}
+.nl .comparison-card p{display:flex;gap:11px;font-size:11px;align-items:center;margin-top:18px;color:var(--muted-foreground);}
+.nl .comparison-card p svg{flex-shrink:0;}
+.nl .before p svg{color:var(--destructive);opacity:.8;}
+.nl .after p svg{color:var(--primary);}
+.nl .comparison-foot{display:block;margin-top:28px;padding-top:18px;border-top:1px solid var(--border);font-size:10px;color:var(--muted-foreground);font-style:italic;}
+.nl .after .comparison-foot{color:var(--primary);}
+.nl .features-section{background:var(--muted);}
+.nl .feature-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;}
+.nl .feature-card{background:var(--card);border:1px solid var(--border);border-radius:13px;padding:27px;position:relative;transition:transform .25s,box-shadow .25s;}
+.nl .feature-card:hover{transform:translateY(-4px);box-shadow:0 10px 25px var(--shadow-color);}
+.nl .feature-icon{display:grid;place-items:center;width:45px;height:45px;border-radius:12px;background:var(--secondary);color:var(--primary);margin-bottom:22px;}
+.nl .feature-card:nth-child(2) .feature-icon,.nl .feature-card:nth-child(5) .feature-icon{background:var(--warm);color:var(--coral-foreground);}
+.nl .feature-label{font-size:8px;letter-spacing:1.3px;color:var(--muted-foreground);font-weight:600;}
+.nl .feature-card h3{font-size:17px;font-weight:650;line-height:1.45;letter-spacing:-.4px;margin:9px 0 10px;max-width:230px;}
+.nl .feature-card p{font-size:11px;line-height:1.85;color:var(--muted-foreground);max-width:260px;}
+.nl .feature-arrow{position:absolute;right:23px;top:30px;color:var(--border);}
+.nl .steps-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:60px;max-width:990px;margin:48px auto 35px;}
+.nl .step{position:relative;text-align:center;}
+.nl .step:not(:last-child):after{content:"";height:1px;width:calc(100% - 20px);position:absolute;top:24px;left:calc(50% + 45px);border-top:1px dashed var(--border);}
+.nl .step-number{width:50px;height:50px;display:inline-grid;place-items:center;border-radius:50%;background:var(--secondary);color:var(--primary);font-size:16px;font-weight:650;margin-bottom:20px;}
+.nl .step h3{font-size:16px;font-weight:650;line-height:1.5;margin-bottom:9px;}
+.nl .step p{font-size:11px;line-height:1.8;color:var(--muted-foreground);max-width:230px;margin:auto;}
+.nl .center-cta{text-align:center;margin-top:36px;}
+.nl .booking-section{background:var(--soft-green);padding:70px 0;overflow:hidden;}
+.nl .booking-grid{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:105px;}
+.nl .booking-visual{position:relative;display:flex;justify-content:center;}
+.nl .booking-background-circle{position:absolute;width:430px;height:430px;top:10px;background:color-mix(in oklch,var(--primary) 6%,transparent);border-radius:50%;}
+.nl .booking-mockup{width:325px;position:relative;background:var(--card);border:1px solid var(--border);border-radius:14px;box-shadow:0 25px 50px var(--shadow-color);transform:rotate(-2deg);}
+.nl .booking-inner{padding:23px 30px;text-align:center;}
+.nl .booking-avatar{width:46px;height:46px;border-radius:50%;margin:auto;background:var(--secondary);font-size:14px;color:var(--primary);display:grid;place-items:center;position:relative;}
+.nl .booking-avatar svg{position:absolute;right:-6px;bottom:-2px;padding:3px;width:22px;height:22px;border-radius:50%;background:var(--primary);color:var(--primary-foreground);}
+.nl .booking-inner h3{font-size:15px;margin:12px 0 4px;font-weight:650;}
+.nl .booking-inner>p{font-size:8px;color:var(--muted-foreground);}
+.nl .booking-tag{display:block;border-top:1px solid var(--border);border-bottom:1px solid var(--border);padding:11px;margin:17px 0;font-size:9px;}
+.nl .month{display:flex;align-items:center;justify-content:space-between;font-size:11px;margin-bottom:16px;}
+.nl .calendar-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;font-size:10px;}
+.nl .calendar-grid small{color:var(--muted-foreground);font-size:8px;}
+.nl .calendar-grid>span{height:24px;display:grid;place-items:center;}
+.nl .day-muted{opacity:.5;}
+.nl .day-selected{background:var(--primary);color:var(--primary-foreground);border-radius:6px;}
+.nl .time-slots{display:flex;gap:8px;margin:17px 0;}
+.nl .time-slots span{font-size:9px;border:1px solid var(--border);border-radius:5px;padding:7px 0;flex:1;}
+.nl .time-slots .time-selected{border-color:var(--primary);color:var(--primary);background:var(--secondary);}
+.nl .booking-confirm{display:flex;align-items:center;justify-content:center;gap:20px;background:var(--primary);color:var(--primary-foreground);border-radius:6px;font-size:9px;padding:11px;}
+.nl .booking-powered{display:flex;justify-content:center;align-items:center;gap:5px;font-size:6px;color:var(--muted-foreground);margin-top:16px;}
+.nl .booking-powered .brand{font-size:10px;gap:0;}
+.nl .booking-powered .brand-symbol{display:none;}
+.nl .booking-powered .brand-dot{margin-left:0;}
+.nl .booking-floating{position:absolute;bottom:30px;left:0;background:var(--card);padding:16px 20px;border:1px solid var(--border);border-radius:12px;box-shadow:0 8px 25px var(--shadow-color);display:flex;gap:12px;align-items:center;transform:rotate(2deg);}
+.nl .booking-floating svg{color:var(--primary);}
+.nl .booking-floating b{display:block;font-size:10px;}
+.nl .booking-floating small{display:block;font-size:8px;color:var(--muted-foreground);margin-top:5px;}
+.nl .booking-copy h2{font-size:38px;line-height:1.3;letter-spacing:-1.4px;}
+.nl .booking-copy h2 span{color:var(--primary);}
+.nl .booking-copy>p{font-size:13px;line-height:1.9;color:var(--muted-foreground);margin:21px 0;max-width:350px;}
+.nl .booking-benefits{display:flex;flex-direction:column;gap:14px;margin-bottom:27px;}
+.nl .booking-benefits span{display:flex;gap:9px;align-items:center;font-size:11px;}
+.nl .booking-benefits svg{color:var(--primary);}
+.nl .booking-copy>small{display:block;font-size:8px;color:var(--muted-foreground);margin-top:12px;}
+.nl .testimonial-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;}
+.nl .testimonial{border:1px solid var(--border);border-radius:13px;background:var(--card);padding:25px;}
+.nl .testimonial-top{display:flex;align-items:center;justify-content:space-between;}
+.nl .example-label{font-size:8px;background:var(--muted);color:var(--muted-foreground);padding:4px 7px;border-radius:4px;}
+.nl .testimonial blockquote{font-size:12px;line-height:1.95;margin:20px 0 25px;min-height:96px;}
+.nl .testimonial-person{display:flex;align-items:center;gap:10px;}
+.nl .testimonial-person img{border-radius:50%;object-fit:cover;}
+.nl .testimonial-person b{font-size:10px;font-weight:600;display:block;}
+.nl .testimonial-person small{font-size:8px;color:var(--muted-foreground);display:block;margin-top:5px;}
+.nl .social-numbers{display:grid;grid-template-columns:repeat(3,1fr);padding:35px 0 15px;margin-top:28px;text-align:center;}
+.nl .social-numbers>div:not(:last-child){border-right:1px solid var(--border);}
+.nl .social-numbers strong{display:block;font-family:"Plus Jakarta Sans",sans-serif;font-size:27px;font-weight:700;color:var(--primary);letter-spacing:-.7px;}
+.nl .social-numbers span{display:block;font-size:10px;color:var(--muted-foreground);margin-top:8px;}
+.nl .example-disclaimer,.nl .pricing-note{font-size:9px;text-align:center;color:var(--muted-foreground);margin-top:20px;line-height:1.7;}
+.nl .pricing-section{background:var(--muted);}
+.nl .pricing-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:23px;align-items:stretch;padding-top:20px;}
+.nl .pricing-card{border:1px solid var(--border);border-radius:13px;background:var(--card);padding:32px 27px;position:relative;}
+.nl .pricing-card.featured{border:2px solid var(--primary);box-shadow:0 12px 25px var(--shadow-color);}
+.nl .recommended{position:absolute;left:-2px;right:-2px;top:-27px;height:29px;border-radius:12px 12px 0 0;background:var(--primary);color:var(--primary-foreground);display:flex;gap:6px;align-items:center;justify-content:center;font-size:10px;font-weight:550;}
+.nl .featured{border-top-left-radius:0;border-top-right-radius:0;}
+.nl .plan-name{font-size:20px;font-weight:650;font-family:"Plus Jakarta Sans",sans-serif;}
+.nl .plan-tag{font-size:10px;color:var(--muted-foreground);margin-top:9px;}
+.nl .plan-price{font-size:30px;font-weight:650;letter-spacing:-1px;margin:25px 0;}
+.nl .plan-price small{font-size:9px;display:block;color:var(--muted-foreground);font-weight:400;letter-spacing:0;margin-top:5px;}
+.nl .pricing-card .cta-button{width:100%;padding:13px 10px;font-size:11px;margin-bottom:24px;background:var(--card);border-color:var(--border);color:var(--foreground);box-shadow:none;}
+.nl .pricing-card.featured .cta-button{background:var(--coral);color:var(--coral-foreground);border-color:transparent;}
+.nl .plan-item{display:flex;gap:8px;align-items:center;font-size:10px;margin-top:14px;}
+.nl .plan-item svg{color:var(--primary);flex-shrink:0;}
+.nl .faq-grid{display:grid;grid-template-columns:.9fr 1.1fr;gap:70px;}
+.nl .faq-grid h2{font-size:35px;}
+.nl .faq-grid>div>p{font-size:12px;color:var(--muted-foreground);line-height:1.9;margin-top:18px;}
+.nl .faq-decoration{display:flex;align-items:center;gap:18px;margin-top:35px;color:var(--primary);}
+.nl .faq-decoration svg{stroke-width:1.3;transform:rotate(-12deg);}
+.nl .faq-decoration span{font-size:13px;font-style:italic;}
+.nl .faq-list button{font-size:12px;font-weight:550;padding:20px 0;}
+.nl .faq-list button:hover{text-decoration:none;color:var(--primary);}
+.nl .faq-list button svg{height:15px;width:15px;}
+.nl .faq-list [role=region]{font-size:11px;}
+.nl .final-section{padding-bottom:65px;}
+.nl .final-banner{background:var(--primary);color:var(--primary-foreground);border-radius:20px;text-align:center;padding:53px 25px;position:relative;overflow:hidden;}
+.nl .final-banner .eyebrow{color:var(--primary-foreground);opacity:.7;font-size:9px;}
+.nl .final-banner h2{font-size:38px;line-height:1.3;letter-spacing:-1.3px;position:relative;}
+.nl .final-banner p{font-size:12px;opacity:.8;margin:18px 0 25px;}
+.nl .final-note{display:flex;align-items:center;justify-content:center;gap:7px;font-size:9px;opacity:.8;margin-top:17px;}
+.nl .final-leaf{position:absolute;right:-30px;bottom:-90px;transform:rotate(-25deg);opacity:.08;}
+.nl .final-leaf svg{height:380px;width:380px;stroke-width:1;}
+.nl .site-footer{padding:0 0 25px;}
+.nl .footer-top{display:grid;grid-template-columns:1.65fr 1fr 1fr 1.2fr;gap:45px;padding:12px 0 39px;}
+.nl .footer-top>div>p{font-size:11px;line-height:1.8;color:var(--muted-foreground);margin-top:14px;}
+.nl .footer-links{display:flex;flex-direction:column;gap:13px;font-size:10px;}
+.nl .footer-links b{font-weight:600;font-size:11px;margin-bottom:3px;}
+.nl .footer-links a,.nl .contact-placeholder{display:flex;align-items:center;gap:7px;color:var(--muted-foreground);}
+.nl .footer-links a:hover{color:var(--primary);}
+.nl .footer-bottom{display:flex;justify-content:space-between;align-items:center;gap:20px;padding-top:21px;border-top:1px solid var(--border);font-size:8px;color:var(--muted-foreground);}
+.nl .footer-bottom>div{display:flex;gap:25px;}
+.nl .made-with{display:flex;align-items:center;gap:5px;}
+.nl .made-with svg{color:var(--coral-foreground);}
+.nl .skip-link{position:fixed;top:-100px;left:15px;z-index:100;background:var(--primary);color:var(--primary-foreground);padding:12px 20px;border-radius:8px;}
+.nl .skip-link:focus{top:12px;}
+.nl .reveal{animation:reveal-in linear both;animation-timeline:view();animation-range:entry 0% entry 25%;}
+@keyframes reveal-in{from{opacity:.65;transform:translateY(20px);}to{opacity:1;transform:translateY(0);}}
+@media(min-width:1440px){.nl .container{max-width:1280px;}
+.nl .hero-grid{gap:60px;}
+.nl .hero h1{font-size:54px;}
+.nl .dashboard{min-height:350px;}
+.nl .dash-main{padding:24px 20px;}}
+@media(max-width:1000px){.nl .container{padding:0 25px;}
+.nl .hero-grid{gap:24px;grid-template-columns:1fr 1fr;}
+.nl .hero h1{font-size:38px;letter-spacing:-1.5px;}
+.nl .hero-actions{gap:12px;}
+.nl .hero-actions .cta-button{padding:15px 14px;font-size:11px;}
+.nl .secondary-button{font-size:10px;}
+.nl .dashboard{grid-template-columns:90px 1fr;}
+.nl .dash-sidebar{padding:15px 6px;}
+.nl .dash-nav{font-size:7px;gap:4px;}
+.nl .dash-date{display:none;}
+.nl .dash-main{padding:17px 10px;}
+.nl .dash-bottom{left:10px;}
+.nl .appointment{gap:5px;padding:9px 7px;}
+.nl .dash-stat{padding:8px 6px;}
+.nl .dash-stat strong{font-size:15px;}
+.nl .dash-stat>span{font-size:6px;}
+.nl .dash-stat svg{width:10px;}
+.nl .floating-note{right:-8px;}
+.nl .booking-grid{gap:55px;}
+.nl .booking-floating{left:-10px;}
+.nl .feature-card{padding:23px;}
+.nl .feature-card h3{font-size:16px;}
+.nl .footer-top{gap:22px;}
+.nl .pricing-grid{gap:15px;}
+.nl .pricing-card{padding:27px 20px;}
+.nl .faq-grid{gap:40px;}
+.nl .trust-strip{gap:45px;}}
+@media(max-width:760px){.nl .container{padding:0 23px;}
+.nl .site-header{height:72px;}
+.nl .brand{font-size:27px;}
+.nl .brand-symbol{height:29px;width:29px;}
+.nl .desktop-nav,.nl .header-actions>.login-link{display:none;}
+.nl .header-actions{gap:12px;}
+.nl .header-trial{padding:10px 12px;font-size:10px;gap:7px;}
+.nl .header-trial svg{width:13px;}
+.nl .theme-button{width:24px;}
+.nl .mobile-menu-button{display:grid;place-items:center;background:transparent;border:0;width:25px;height:30px;color:var(--foreground);}
+.nl .mobile-menu-button svg{width:21px;}
+.nl .mobile-nav{display:flex;flex-direction:column;padding:13px 23px 23px;gap:0;background:var(--background);border-bottom:1px solid var(--border);box-shadow:0 15px 20px var(--shadow-color);}
+.nl .mobile-nav a{padding:13px 0;display:flex;justify-content:space-between;font-size:13px;}
+.nl .hero{padding-top:36px;}
+.nl .hero-grid{display:flex;flex-direction:column;gap:32px;}
+.nl .hero-copy{width:100%;}
+.nl .hero-badge{font-size:9px;padding:8px 11px;}
+.nl .hero h1{font-size:39px;line-height:1.19;margin-top:21px;letter-spacing:-1.7px;}
+.nl .desktop-break{display:none;}
+.nl .hero-promise{font-size:14px;line-height:1.7;}
+.nl .hero-description{font-size:12px;line-height:1.8;max-width:330px;margin-top:13px;margin-bottom:22px;}
+.nl .hero-actions{gap:14px;}
+.nl .hero-actions .cta-button{padding:15px 16px;font-size:11px;gap:8px;}
+.nl .secondary-button{font-size:10px;gap:6px;}
+.nl .play-icon{width:24px;height:24px;}
+.nl .hero-mini-proof{margin-top:21px;}
+.nl .hero-visual{width:100%;padding-top:24px;padding-bottom:24px;}
+.nl .mockup-caption{right:35px;top:-1px;font-size:10px;}
+.nl .dashboard-wrap{transform:rotate(-1.3deg);}
+.nl .dashboard{grid-template-columns:77px 1fr;min-height:282px;}
+.nl .dash-sidebar{padding:12px 5px;}
+.nl .brand-small{font-size:14px;gap:3px;}
+.nl .brand-small .brand-symbol{width:18px;height:18px;}
+.nl .brand-small svg{width:12px;height:12px;}
+.nl .workspace-name{font-size:5px;margin-top:19px;margin-left:4px;letter-spacing:.5px;}
+.nl .dash-nav{padding:8px 4px;gap:4px;font-size:6px;}
+.nl .dash-nav svg{width:11px;height:11px;}
+.nl .dash-main{padding:15px 9px 9px;}
+.nl .dash-top h3{font-size:10px;}
+.nl .dash-top p{font-size:6px;}
+.nl .dash-stats{gap:5px;margin-top:15px;}
+.nl .dash-stat{padding:8px 6px;}
+.nl .dash-stat>span{font-size:5px;}
+.nl .dash-stat strong{font-size:15px;}
+.nl .dash-stat small{font-size:5px;}
+.nl .dash-stat svg{width:9px;height:9px;}
+.nl .dash-agenda{margin-top:12px;}
+.nl .dash-section-title{padding:9px 7px;}
+.nl .dash-section-title h4{font-size:7px;}
+.nl .dash-section-title>span{font-size:5px;}
+.nl .appointment{padding:9px 6px;gap:5px;}
+.nl .appointment>svg{width:10px;}
+.nl .appt-hour{font-size:6px;}
+.nl .appointment .avatar{width:20px;height:20px;font-size:6px;}
+.nl .appt-person b{font-size:6px;}
+.nl .appt-person small{font-size:5px;}
+.nl .status{font-size:5px;padding:3px 4px;}
+.nl .dash-footer{font-size:5px;gap:3px;}
+.nl .dash-bottom{font-size:5px;left:9px;}
+.nl .dash-bottom>svg{width:10px;}
+.nl .dash-profile{gap:4px;}
+.nl .dash-profile .avatar{height:20px;width:20px;font-size:6px;}
+.nl .dash-profile small{font-size:5px;}
+.nl .floating-note{right:1px;bottom:-17px;padding:10px 12px;gap:8px;}
+.nl .floating-note b{font-size:9px;}
+.nl .floating-note small{font-size:7px;}
+.nl .note-icon{height:27px;width:27px;}
+.nl .spark{margin-left:7px;}
+.nl .mockup-disclaimer{font-size:7px;margin-top:31px;}
+.nl .hero-scribble{display:none;}
+.nl .browser-bar{height:25px;font-size:6px;padding:0 10px;}
+.nl .browser-dots i{height:5px;width:5px;}
+.nl .trust-strip{margin-top:5px;padding:20px 0;gap:15px;justify-content:space-between;}
+.nl .trust-strip span{font-size:7px;gap:5px;}
+.nl .trust-strip svg{height:13px;width:13px;flex-shrink:0;}
+.nl .section-space{padding:58px 0;}
+.nl .section-heading{margin-bottom:28px;}
+.nl .eyebrow{font-size:8px;letter-spacing:1.4px;margin-bottom:12px;}
+.nl .section-heading h2,.nl h2{font-size:27px;line-height:1.3;letter-spacing:-.9px;}
+.nl .section-heading p{font-size:11px;line-height:1.9;}
+.nl .comparison-grid{grid-template-columns:1fr;gap:16px;}
+.nl .comparison-card{padding:25px;}
+.nl .comparison-card h3{font-size:20px;}
+.nl .comparison-card p{font-size:10px;line-height:1.6;margin-top:16px;gap:8px;}
+.nl .feature-grid{grid-template-columns:1fr;gap:13px;}
+.nl .feature-card{padding:25px;}
+.nl .feature-icon{height:40px;width:40px;margin-bottom:16px;}
+.nl .feature-card h3{font-size:18px;max-width:280px;}
+.nl .feature-card p{font-size:11px;max-width:290px;}
+.nl .feature-arrow{color:var(--border);}
+.nl .steps-grid{grid-template-columns:1fr;gap:32px;margin-top:32px;}
+.nl .step{display:grid;grid-template-columns:48px 1fr;gap:0 17px;text-align:left;}
+.nl .step-number{grid-row:span 2;width:45px;height:45px;margin:0;font-size:14px;}
+.nl .step h3{font-size:15px;margin-bottom:7px;}
+.nl .step p{font-size:11px;max-width:100%;margin:0;}
+.nl .step:not(:last-child):after{left:22px;top:57px;height:calc(100% - 26px);width:1px;border-top:0;border-left:1px dashed var(--border);}
+.nl .booking-section{padding:50px 0;}
+.nl .booking-grid{display:flex;flex-direction:column-reverse;gap:45px;}
+.nl .booking-copy{width:100%;}
+.nl .booking-copy h2{font-size:32px;}
+.nl .booking-copy>p{font-size:12px;max-width:100%;}
+.nl .booking-benefits span{font-size:10px;}
+.nl .booking-copy .cta-button{font-size:11px;}
+.nl .booking-visual{width:100%;}
+.nl .booking-mockup{width:285px;}
+.nl .booking-inner{padding:22px 25px;}
+.nl .booking-floating{left:-5px;bottom:23px;padding:13px;}
+.nl .booking-background-circle{width:340px;height:340px;top:40px;}
+.nl .testimonial-grid{grid-template-columns:1fr;gap:15px;}
+.nl .testimonial{padding:24px;}
+.nl .testimonial blockquote{min-height:0;font-size:12px;}
+.nl .social-numbers{gap:10px;padding-top:20px;}
+.nl .social-numbers strong{font-size:20px;}
+.nl .social-numbers span{font-size:8px;line-height:1.6;}
+.nl .social-numbers div:last-child strong{font-size:16px;padding-top:4px;}
+.nl .example-disclaimer{font-size:8px;}
+.nl .pricing-grid{grid-template-columns:1fr;gap:43px;}
+.nl .pricing-card{padding:28px;}
+.nl .plan-item{font-size:11px;}
+.nl .plan-tag{font-size:11px;}
+.nl .pricing-note{font-size:8px;}
+.nl .faq-grid{grid-template-columns:1fr;gap:22px;}
+.nl .faq-grid h2{font-size:29px;}
+.nl .faq-grid>div>p{font-size:11px;margin-top:14px;}
+.nl .faq-decoration{display:none;}
+.nl .faq-list button{font-size:11px;padding:19px 0;gap:12px;}
+.nl .faq-list [role=region]{font-size:11px;}
+.nl .final-section{padding-bottom:44px;}
+.nl .final-banner{padding:40px 20px;border-radius:16px;}
+.nl .final-banner h2{font-size:28px;letter-spacing:-.9px;}
+.nl .final-banner .eyebrow{font-size:7px;letter-spacing:1.1px;}
+.nl .final-banner p{font-size:10px;line-height:1.8;max-width:230px;margin:16px auto 22px;}
+.nl .final-banner .cta-button{font-size:11px;padding:15px 19px;}
+.nl .final-note{font-size:7px;gap:5px;}
+.nl .final-note svg{width:12px;}
+.nl .final-leaf svg{width:270px;height:270px;}
+.nl .footer-top{grid-template-columns:1fr 1fr;gap:28px 25px;padding-bottom:28px;}
+.nl .footer-top>div:first-child{grid-column:span 2;}
+.nl .footer-top>div>p{font-size:10px;}
+.nl .footer-links{font-size:10px;gap:12px;}
+.nl .footer-links b{font-size:11px;}
+.nl .footer-bottom{flex-direction:column;align-items:flex-start;gap:14px;font-size:8px;}
+.nl .made-with{display:none;}}
+@media(prefers-reduced-motion:reduce){.nl html{scroll-behavior:auto;}
+.nl *,.nl *:before,.nl *:after{animation:none!important;transition:none!important;}
+.nl .reveal{opacity:1;transform:none;}}
