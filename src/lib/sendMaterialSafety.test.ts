@@ -28,7 +28,8 @@ describe("send-material public safety", () => {
     expect(validPayload({ to: 123 }, false)).toBe(false);
     expect(validPayload({ to: "a@b.co", client_name: "x".repeat(201) }, false)).toBe(false);
     expect(validPayload({ to: "a@b.co", public_purpose: "free_ebook", register_lead: true }, false)).toBe(false);
-    expect(validPayload({ to: "a@b.co", public_purpose: "free_ebook", register_lead: true, registration_consent: true, consent_version: "ebook-delivery-v1", operation_id: "11111111-1111-4111-8111-111111111111" }, false)).toBe(true);
+    expect(validPayload({ to: "a@b.co", public_purpose: "free_ebook", register_lead: true, registration_consent: true, consent_version: "ebook-delivery-v1", operation_id: "11111111-1111-4111-8111-111111111111" }, false)).toBe(false);
+    expect(validPayload({ to: "a@b.co", public_purpose: "free_ebook", register_lead: true, registration_consent: true, consent_version: "ebook-delivery-v1", operation_id: "11111111-1111-4111-8111-111111111111", phone: "75999990000" }, false)).toBe(true);
   });
 
 });

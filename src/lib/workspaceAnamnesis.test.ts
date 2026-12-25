@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
   fetchWorkspaceAnamnesis,
+  isWorkspaceAnamnesisEnabled,
   upsertWorkspaceAnamnesis,
   WORKSPACE_ANAMNESIS_GATE_MESSAGE,
 } from "./workspaceAnamnesis";
@@ -81,10 +82,9 @@ describe("workspaceAnamnesis", () => {
     expect(mocks.from).not.toHaveBeenCalled();
   });
 
-  it("does not query while the release gate is closed", async () => {
+  it("stays enabled even when the old release flag is off", () => {
     vi.stubEnv("VITE_WORKSPACE_ANAMNESIS_ENABLED", "false");
-    await expect(fetchWorkspaceAnamnesis("workspace-a", 41)).rejects.toThrow(WORKSPACE_ANAMNESIS_GATE_MESSAGE);
-    expect(mocks.from).not.toHaveBeenCalled();
+    expect(isWorkspaceAnamnesisEnabled()).toBe(true);
   });
 
   it("converts schema and policy failures into the closed gate", async () => {

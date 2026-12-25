@@ -266,13 +266,13 @@ export default function WorkspacePatientsPage() {
   };
 
   return (
-    <main className="min-h-full bg-muted/30 px-4 py-5 dark:bg-[#182620] sm:px-6 sm:py-7 lg:px-8">
+    <main className="min-h-full bg-[#f6faf7] px-4 py-5 dark:bg-[#182620] sm:px-6 sm:py-7 lg:px-8">
       <div className="mx-auto max-w-7xl space-y-4">
         {/* Header */}
         <div className="flex items-center justify-between border-b border-border/70 pb-4 dark:border-white/15">
           <div>
-            <p className="text-sm font-medium text-primary">Área clínica</p>
-            <h1 className="text-2xl font-semibold leading-tight">Pacientes</h1>
+            <p className="text-xs font-semibold tracking-wide text-primary dark:text-emerald-300">Área clínica</p>
+            <h1 className="text-3xl font-extrabold leading-tight sm:text-4xl">Pacientes</h1>
             <p className="text-sm text-muted-foreground mt-0.5">
               {listLoading
                 ? "Carregando…"
@@ -283,7 +283,7 @@ export default function WorkspacePatientsPage() {
 
         {/* Stats */}
         <section
-          className="flex flex-wrap gap-x-7 gap-y-2 border-b border-border/70 pb-4 text-sm dark:border-white/15"
+          className="grid gap-3 text-sm sm:grid-cols-2 [&>p]:rounded-2xl [&>p]:border [&>p]:border-border/80 [&>p]:bg-background [&>p]:p-4 [&>p]:shadow-sm dark:[&>p]:border-white/15 dark:[&>p]:bg-[#20332b] [&_strong]:block [&_strong]:text-2xl [&_strong]:font-extrabold"
           aria-label="Indicadores"
         >
           <p>
@@ -325,7 +325,7 @@ export default function WorkspacePatientsPage() {
           {/* Patient list */}
           <div className="space-y-3">
             {/* Filters */}
-            <div className="rounded-md border border-border/80 bg-background p-3 dark:border-white/15 dark:bg-[#20332b]">
+            <div className="rounded-3xl border border-border/80 bg-background p-4 shadow-sm dark:border-white/15 dark:bg-[#20332b]">
               <div className="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-border/70 px-1 pb-3">
                 <div>
                   <h2 className="text-sm font-semibold">
@@ -364,7 +364,7 @@ export default function WorkspacePatientsPage() {
                     className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground"
                   />
                   <Input
-                    className="pl-8 h-9"
+                    className="h-11 rounded-xl pl-8"
                     placeholder="Buscar nome, contato, cidade…"
                     value={search}
                     onChange={(e) => setSearch(e.target.value)}
@@ -372,7 +372,7 @@ export default function WorkspacePatientsPage() {
                 </div>
                 <select
                   aria-label="Filtrar por sexo"
-                  className="h-9 w-full min-w-0 rounded-md border border-input bg-background px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  className="h-11 w-full min-w-0 rounded-xl border border-input bg-background px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   value={gender}
                   onChange={(e) => setGender(e.target.value as WorkspacePatientGenderFilter)}
                 >
@@ -385,7 +385,7 @@ export default function WorkspacePatientsPage() {
                 {cities.length > 0 && (
                   <select
                     aria-label="Filtrar por cidade"
-                    className="h-9 w-full min-w-0 rounded-md border border-input bg-background px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    className="h-11 w-full min-w-0 rounded-xl border border-input bg-background px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     value={city}
                     onChange={(e) => setCity(e.target.value)}
                   >
@@ -399,7 +399,7 @@ export default function WorkspacePatientsPage() {
                 )}
                 <select
                   aria-label="Ordenar pacientes"
-                  className="h-9 w-full min-w-0 rounded-md border border-input bg-background px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  className="h-11 w-full min-w-0 rounded-xl border border-input bg-background px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   value={sort}
                   onChange={(e) => setSort(e.target.value as WorkspacePatientSort)}
                 >
@@ -419,7 +419,7 @@ export default function WorkspacePatientsPage() {
             )}
 
             {/* List */}
-            <div className="overflow-hidden rounded-md border border-border/80 bg-background dark:border-white/15 dark:bg-[#20332b]">
+            <div className="overflow-hidden rounded-3xl border border-border/80 bg-background shadow-sm dark:border-white/15 dark:bg-[#20332b]">
               {listLoading ? (
                 <div className="flex justify-center py-16">
                   <LeafLoader label="Carregando pacientes…" />
@@ -446,7 +446,7 @@ export default function WorkspacePatientsPage() {
                 </div>
               ) : (
                 <>
-                  <ul className="divide-y divide-border/70 dark:divide-white/10">
+                  <ul className="divide-y divide-border/60 dark:divide-white/10">
                     {pageData.items.map((patient) => {
                       const age = calcAge(patient.birth_date ?? null);
                       const sub = [genderLabel(patient.gender), age, patient.city]
@@ -458,7 +458,7 @@ export default function WorkspacePatientsPage() {
                           className="flex flex-wrap items-center gap-3 px-3 py-3 transition-colors hover:bg-muted/30 dark:hover:bg-white/5 sm:flex-nowrap sm:px-4"
                         >
                           {/* Avatar */}
-                          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary text-sm font-semibold select-none">
+                          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#e3f1e8] text-primary text-sm font-bold select-none dark:bg-emerald-400/15 dark:text-emerald-200">
                             {getInitials(patient.name)}
                           </div>
                           {/* Info */}
@@ -631,7 +631,7 @@ export default function WorkspacePatientsPage() {
                   </Label>
                   <select
                     id="patient-gender"
-                    className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    className="h-10 w-full rounded-xl border border-input bg-background px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     value={visibleForm.gender}
                     onChange={(e) =>
                       setForm({

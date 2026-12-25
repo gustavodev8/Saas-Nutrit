@@ -127,6 +127,7 @@ export default function WorkspaceSignupPage() {
         </WorkspaceAuthLayout>
       ) : (
         <WorkspaceAuthLayout
+          tab="signup"
           title="Criar workspace"
           eyebrow="30 dias grátis · R$79,90/mês"
           description="Crie seu workspace. O período gratuito começa após a confirmação do e-mail."
@@ -158,7 +159,7 @@ export default function WorkspaceSignupPage() {
                 />
                 <Input
                   id="clinic-name"
-                  className="h-11 pl-10"
+                  className="h-12 rounded-xl pl-10"
                   placeholder="Ex: Clínica Nutrição Bem Estar"
                   value={clinicName}
                   onChange={(e) => setClinicName(e.target.value)}
@@ -177,7 +178,7 @@ export default function WorkspaceSignupPage() {
                 />
                 <Input
                   id="signup-email"
-                  className="h-11 pl-10"
+                  className="h-12 rounded-xl pl-10"
                   type="email"
                   autoComplete="email"
                   value={email}
@@ -196,7 +197,7 @@ export default function WorkspaceSignupPage() {
                 />
                 <Input
                   id="signup-password"
-                  className="h-11 pl-10"
+                  className="h-12 rounded-xl pl-10"
                   type="password"
                   autoComplete="new-password"
                   placeholder="Mínimo 8 caracteres"
@@ -216,7 +217,7 @@ export default function WorkspaceSignupPage() {
                 />
                 <Input
                   id="signup-confirm"
-                  className="h-11 pl-10"
+                  className="h-12 rounded-xl pl-10"
                   type="password"
                   autoComplete="new-password"
                   value={confirmPassword}
@@ -235,7 +236,7 @@ export default function WorkspaceSignupPage() {
               </p>
             )}
 
-            <Button type="submit" className="h-11 w-full" disabled={loading}>
+            <Button type="submit" className="h-12 w-full rounded-xl bg-[#f2936f] text-base font-semibold text-[#3a1d12] shadow-[0_10px_24px_-12px_rgba(235,120,80,0.6)] hover:bg-[#ee8460]" disabled={loading}>
               {loading && <Loader2 className="motion-safe:animate-spin" aria-hidden="true" />}
               Criar conta grátis
             </Button>

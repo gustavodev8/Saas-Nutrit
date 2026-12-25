@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
   createWorkspaceMeasurement,
   fetchWorkspaceMeasurements,
+  isWorkspaceMeasurementsEnabled,
   updateWorkspaceMeasurement,
   validateWorkspaceMeasurementInput,
 } from "./workspaceMeasurements";
@@ -198,11 +199,9 @@ describe("workspaceMeasurements", () => {
     expect(mocks.from).not.toHaveBeenCalled();
   });
 
-  it("does not query when the workspace-measurement feature gate is closed", async () => {
+  it("stays enabled even when the old feature flag is off", () => {
     vi.stubEnv("VITE_WORKSPACE_MEASUREMENTS_ENABLED", "false");
-
-    await expect(fetchWorkspaceMeasurements("workspace-a", 41)).rejects.toThrow(/recurso bloqueado.*migration.*RLS validada/i);
-    expect(mocks.from).not.toHaveBeenCalled();
+    expect(isWorkspaceMeasurementsEnabled()).toBe(true);
   });
 
   it("validates date, positive measures, and body-fat percentage", () => {
