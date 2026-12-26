@@ -3,13 +3,21 @@ import { AlertCircle, Apple, ChevronLeft, ChevronRight, Search, SlidersHorizonta
 import { LeafLoader } from "@/components/workspace/LeafLoader";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
+import {
+  PANEL_CARD,
+  PANEL_INPUT,
+  PANEL_ROW_HOVER,
+  PanelHeader,
+  PanelPage,
+} from "@/components/workspace/WorkspacePage";
+import { cn } from "@/lib/utils";
 import { fetchWorkspaceFoods, fetchWorkspaceFoodCategories, type WorkspaceFood } from "@/lib/workspaceFoods";
 
 const PAGE_SIZE = 50;
 
 function MacroBadge({ label, value, color }: { label: string; value: number; color: string }) {
   return (
-    <span className={`inline-flex items-center gap-1 text-xs px-1.5 py-0.5 rounded ${color}`}>
+    <span className={`inline-flex items-center gap-1 text-xs px-2 py-0.5 rounded-full ${color}`}>
       <span className="font-medium">{label}</span>
       <span>{value.toFixed(1)}g</span>
     </span>
@@ -18,9 +26,9 @@ function MacroBadge({ label, value, color }: { label: string; value: number; col
 
 function FoodRow({ food }: { food: WorkspaceFood }) {
   return (
-    <div className="flex min-h-16 items-center gap-3 border-b border-border px-4 py-3 transition-colors duration-150 last:border-0 hover:bg-muted/30 sm:px-5">
+    <div className={cn("flex min-h-16 items-center gap-3 border-b border-border/60 px-4 py-3 last:border-0 dark:border-white/10 sm:px-6", PANEL_ROW_HOVER)}>
       <div className="flex-1 min-w-0">
-        <p className="truncate text-sm font-medium text-foreground" title={food.name}>{food.name}</p>
+        <p className="truncate text-sm font-semibold text-foreground" title={food.name}>{food.name}</p>
         <p className="truncate text-xs text-muted-foreground">{food.category}</p>
       </div>
       <div className="flex items-center gap-2 shrink-0">
@@ -100,32 +108,34 @@ export function WorkspaceAlimentosPage() {
   }
 
   return (
-    <div className="mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
-      {/* Header */}
-      <div className="mb-5 border-b border-border pb-5">
-        <h1 className="text-2xl font-semibold text-foreground">Banco de Alimentos</h1>
-        <p className="text-sm text-muted-foreground mt-0.5">
-          {!foodError && total > 0 ? `${total.toLocaleString("pt-BR")} alimentos — valores por 100g` : "Catálogo nutricional — valores por 100g"}
-        </p>
-      </div>
+    <PanelPage>
+      <PanelHeader
+        eyebrow="Biblioteca"
+        title="Banco de Alimentos"
+        subtitle={
+          !foodError && total > 0
+            ? `${total.toLocaleString("pt-BR")} alimentos — valores por 100g`
+            : "Catálogo nutricional — valores por 100g"
+        }
+      />
 
       {/* Filters */}
-      <div className="mb-4 flex flex-wrap gap-3">
-        <div className="relative flex-1 min-w-48">
-          <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
+      <div className="flex flex-wrap gap-3">
+        <div className="relative min-w-48 flex-1">
+          <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
           <Input
             aria-label="Buscar alimentos"
-            className="pl-9"
+            className={cn(PANEL_INPUT, "bg-background pl-10 dark:bg-[#20332b]")}
             placeholder="Buscar alimento…"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
           />
         </div>
         <div className="flex items-center gap-2">
-          <SlidersHorizontal size={15} className="text-muted-foreground" />
+          <SlidersHorizontal size={15} className="text-muted-foreground" aria-hidden="true" />
           <select
             aria-label="Filtrar por categoria"
-            className="min-h-10 max-w-full rounded-md border border-input bg-background px-3 py-2 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="h-11 max-w-full rounded-xl border border-input bg-background px-3 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring dark:bg-[#20332b]"
             value={category}
             onChange={(e) => { setCategory(e.target.value); setPage(0); }}
           >
@@ -136,18 +146,18 @@ export function WorkspaceAlimentosPage() {
           </select>
         </div>
         {hasFilter && (
-          <Button variant="ghost" size="sm" onClick={clearFilters} className="gap-1">
+          <Button variant="ghost" onClick={clearFilters} className="h-11 gap-1 rounded-xl">
             <X size={14} /> Limpar
           </Button>
         )}
       </div>
 
       {/* Table header */}
-      <div className="overflow-hidden rounded-md border border-border bg-card">
-        <div className="flex items-center gap-3 border-b border-border bg-muted/40 px-4 py-2.5 sm:px-5">
-          <span className="flex-1 text-xs font-medium text-muted-foreground uppercase tracking-wide">Alimento</span>
-          <span className="text-xs font-medium text-muted-foreground uppercase tracking-wide w-16 text-right">Kcal</span>
-          <span className="hidden w-56 text-xs font-medium text-muted-foreground uppercase tracking-wide sm:block">Macros / 100g</span>
+      <div className={cn(PANEL_CARD, "overflow-hidden")}>
+        <div className="flex items-center gap-3 border-b border-border/60 bg-muted/40 px-4 py-3 dark:border-white/10 dark:bg-white/5 sm:px-6">
+          <span className="flex-1 text-xs font-semibold text-muted-foreground">Alimento</span>
+          <span className="text-xs font-semibold text-muted-foreground w-16 text-right">Kcal</span>
+          <span className="hidden w-56 text-xs font-semibold text-muted-foreground sm:block">Macros / 100g</span>
         </div>
 
         {loading && (
@@ -157,27 +167,27 @@ export function WorkspaceAlimentosPage() {
         )}
 
         {!loading && (foodError || categoryError) && (
-          <div role="alert" className="flex min-h-72 flex-col items-start justify-center gap-4 px-4 py-10 sm:px-5">
-            <span className="flex h-11 w-11 items-center justify-center rounded-md bg-destructive/10 text-destructive"><AlertCircle size={21} aria-hidden="true" /></span>
+          <div role="alert" className="flex min-h-72 flex-col items-center justify-center gap-4 px-4 py-10 text-center sm:px-6">
+            <span className="flex h-14 w-14 items-center justify-center rounded-full bg-destructive/10 text-destructive"><AlertCircle size={24} aria-hidden="true" /></span>
             <div className="max-w-lg">
-              <h2 className="text-lg font-semibold text-foreground">Não foi possível carregar os alimentos</h2>
+              <h2 className="text-lg font-bold text-foreground">Não foi possível carregar os alimentos</h2>
               <p className="mt-1 text-sm leading-6 text-muted-foreground">Verifique sua conexão e tente novamente.</p>
             </div>
-            <Button variant="outline" onClick={() => setRetryKey((key) => key + 1)}>Tentar novamente</Button>
+            <Button variant="outline" className="h-11 rounded-xl" onClick={() => setRetryKey((key) => key + 1)}>Tentar novamente</Button>
           </div>
         )}
 
         {!loading && !foodError && !categoryError && foods.length === 0 && (
-          <div className="flex min-h-72 flex-col items-start justify-center gap-4 px-4 py-10 sm:px-5">
-            <span className="flex h-11 w-11 items-center justify-center rounded-md bg-primary/10 text-primary"><Apple size={21} aria-hidden="true" /></span>
-            <div className="max-w-lg min-w-0">
-              <h2 className="text-lg font-semibold text-foreground">{hasFilter ? "Nenhum alimento para estes filtros" : "Nenhum alimento disponível"}</h2>
+          <div className="flex min-h-72 flex-col items-center justify-center gap-4 px-4 py-10 text-center sm:px-6">
+            <span className="flex h-14 w-14 items-center justify-center rounded-full bg-muted text-muted-foreground dark:bg-white/10"><Apple size={24} aria-hidden="true" /></span>
+            <div className="min-w-0 max-w-lg">
+              <h2 className="text-lg font-bold text-foreground">{hasFilter ? "Nenhum alimento para estes filtros" : "Nenhum alimento disponível"}</h2>
               <p className="mt-1 break-words text-sm leading-6 text-muted-foreground">
                 {hasFilter ? "Tente outro termo ou categoria para consultar os valores nutricionais." : "Os alimentos cadastrados aparecerão aqui quando estiverem disponíveis."}
               </p>
             </div>
             {hasFilter && (
-              <Button variant="outline" onClick={clearFilters}>Limpar filtros</Button>
+              <Button variant="outline" className="h-11 rounded-xl" onClick={clearFilters}>Limpar filtros</Button>
             )}
           </div>
         )}
@@ -191,15 +201,15 @@ export function WorkspaceAlimentosPage() {
 
       {/* Pagination */}
       {!loading && !foodError && !categoryError && totalPages > 1 && (
-        <div className="mt-4 flex items-center justify-between gap-3">
+        <div className="flex items-center justify-between gap-3">
           <p className="text-sm text-muted-foreground">
             Página {page + 1} de {totalPages}
           </p>
           <div className="flex items-center gap-2">
             <Button
               variant="outline"
-              size="sm"
               aria-label="Página anterior"
+              className="h-10 w-10 rounded-xl p-0"
               disabled={page === 0}
               onClick={() => setPage((p) => p - 1)}
             >
@@ -207,8 +217,8 @@ export function WorkspaceAlimentosPage() {
             </Button>
             <Button
               variant="outline"
-              size="sm"
               aria-label="Próxima página"
+              className="h-10 w-10 rounded-xl p-0"
               disabled={page >= totalPages - 1}
               onClick={() => setPage((p) => p + 1)}
             >
@@ -217,6 +227,6 @@ export function WorkspaceAlimentosPage() {
           </div>
         </div>
       )}
-    </div>
+    </PanelPage>
   );
 }

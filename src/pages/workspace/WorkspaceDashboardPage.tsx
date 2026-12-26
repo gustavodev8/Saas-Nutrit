@@ -14,6 +14,17 @@ import {
 } from "@/lib/workspaceConsultations";
 import { fetchWorkspaceInfo } from "@/lib/workspaceSettings";
 import { cn } from "@/lib/utils";
+import {
+  PANEL_CARD,
+  PANEL_PRIMARY_BUTTON,
+  PANEL_ROW_HOVER,
+  PanelHeader,
+  PanelPage,
+  PanelStat,
+} from "@/components/workspace/WorkspacePage";
+
+const AVATAR_CLS =
+  "flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#e3f1e8] text-xs font-bold text-primary dark:bg-emerald-400/15 dark:text-emerald-200";
 
 interface RecentPatient { id: number; name: string; created_at: string }
 
@@ -136,7 +147,7 @@ export function WorkspaceDashboardPage() {
 
   if (loading) {
     return (
-      <div className="flex min-h-[60vh] items-center justify-center">
+      <div className="flex min-h-[60vh] items-center justify-center bg-[#f6faf7] dark:bg-[#182620]">
         <LeafLoader size="lg" label="Carregando dashboard..." />
       </div>
     );
@@ -153,29 +164,36 @@ export function WorkspaceDashboardPage() {
     { icon: TrendingUp,   label: "Ativos 30 dias", value: data?.patientsWithRecentMeasurement ?? 0, sub: "avaliados",  to: "/workspace/patients" },
   ];
 
-  return (
-    <div className="mx-auto w-full max-w-7xl space-y-6 px-4 py-6 sm:px-6 lg:px-8">
-      {/* Welcome */}
-      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-border pb-5">
-        <div className="min-w-0">
-          <h1 className="break-all text-2xl font-semibold text-foreground">Olá, {firstName}</h1>
-          <p className="mt-1 text-sm text-muted-foreground">Visão geral da sua área clínica</p>
-        </div>
-        <Link to="/workspace/patients" className="inline-flex min-h-10 items-center gap-2 rounded-md bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-          <Users size={16} aria-hidden="true" /> Ver pacientes <ArrowRight size={15} aria-hidden="true" />
-        </Link>
-      </div>
+  const today = new Date().toLocaleDateString("pt-BR", {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+  });
 
-      {/* Stats grid (cada card leva à lista relevante) */}
-      <div className="grid grid-cols-2 gap-px overflow-hidden rounded-md border border-border bg-border lg:grid-cols-4">
-        {stats.map(({ icon: Icon, label, value, sub, to }) => (
+  return (
+    <PanelPage>
+      {/* Boas-vindas */}
+      <PanelHeader
+        eyebrow={today.charAt(0).toUpperCase() + today.slice(1)}
+        title={<span className="break-words">Olá, {firstName}</span>}
+        subtitle="Visão geral da sua área clínica"
+        actions={
+          <Link to="/workspace/patients" className={PANEL_PRIMARY_BUTTON}>
+            <Users size={16} aria-hidden="true" /> Ver pacientes{" "}
+            <ArrowRight size={15} aria-hidden="true" />
+          </Link>
+        }
+      />
+
+      {/* Indicadores (cada cartão leva à lista relevante) */}
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        {stats.map(({ icon, label, value, sub, to }, index) => (
           <Link
             key={label}
             to={to}
-            className="flex min-h-28 flex-col justify-between gap-3 bg-card p-4 transition-colors hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring sm:p-5"
+            className="group block rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring motion-safe:transition-transform motion-safe:hover:-translate-y-0.5"
           >
-            <div className="flex items-center gap-2 text-xs font-medium text-muted-foreground"><Icon size={16} className="text-primary" aria-hidden="true" />{label}</div>
-            <div className="flex items-baseline gap-2"><span className="text-3xl font-semibold leading-none text-foreground">{value}</span><span className="text-xs text-muted-foreground">{sub}</span></div>
+            <PanelStat index={index} icon={icon} label={label} value={value} hint={sub} />
           </Link>
         ))}
       </div>
@@ -183,18 +201,20 @@ export function WorkspaceDashboardPage() {
       {/* Corpo: feed (2/3) + aside (1/3). A grade é sempre preenchida. */}
       <div className="grid gap-5 lg:grid-cols-3">
         <section className="lg:col-span-2">
-          <div className="flex items-center justify-between mb-3">
-            <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide">Atividade recente</h2>
-            <Link to="/workspace/agenda" className="text-xs font-medium text-primary hover:underline">Ver agenda</Link>
+          <div className="mb-3 flex items-center justify-between">
+            <h2 className="text-lg font-bold text-foreground">Atividade recente</h2>
+            <Link to="/workspace/agenda" className="text-sm font-semibold text-primary hover:underline dark:text-emerald-300">
+              Ver agenda
+            </Link>
           </div>
-          <div className="overflow-hidden rounded-md border border-border bg-card divide-y divide-border">
+          <div className={cn(PANEL_CARD, "divide-y divide-border/60 overflow-hidden dark:divide-white/10")}>
             {activity.length === 0 ? (
-              <div className="flex flex-col items-center gap-3 px-4 py-10 text-center">
-                <div className="rounded-md bg-primary/10 p-3 text-primary">
-                  <CalendarDays size={22} aria-hidden="true" />
-                </div>
-                <p className="text-sm font-medium text-foreground">Sem atividade recente</p>
-                <Link to="/workspace/patients" className="text-xs font-medium text-primary hover:underline">
+              <div className="flex flex-col items-center gap-3 px-4 py-12 text-center">
+                <span className="flex h-14 w-14 items-center justify-center rounded-full bg-muted text-muted-foreground dark:bg-white/10">
+                  <CalendarDays size={24} aria-hidden="true" />
+                </span>
+                <p className="text-sm font-semibold text-foreground">Sem atividade recente</p>
+                <Link to="/workspace/patients" className="text-sm font-semibold text-primary hover:underline dark:text-emerald-300">
                   Adicionar paciente
                 </Link>
               </div>
@@ -204,19 +224,17 @@ export function WorkspaceDashboardPage() {
                   <Link
                     key={item.key}
                     to={`/workspace/patients/${item.id}`}
-                    className="group flex items-center gap-3 px-4 py-3 transition-colors hover:bg-muted/40"
+                    className={cn("group flex items-center gap-3 px-4 py-3.5 sm:px-5", PANEL_ROW_HOVER)}
                   >
-                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-primary/10 text-primary text-xs font-semibold">
-                      {getInitials(item.name)}
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <p className="text-sm font-medium truncate text-foreground group-hover:text-primary transition-colors">{item.name}</p>
+                    <div className={AVATAR_CLS}>{getInitials(item.name)}</div>
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-sm font-semibold text-foreground transition-colors group-hover:text-primary">{item.name}</p>
                       <p className="mt-0.5 flex items-center gap-1.5 text-xs text-muted-foreground">
                         <Users size={12} aria-hidden="true" />
                         Novo paciente
                       </p>
                     </div>
-                    <p className="text-[10px] text-muted-foreground shrink-0">
+                    <p className="shrink-0 text-xs text-muted-foreground">
                       {timeAgo(new Date(item.date).toISOString())}
                     </p>
                   </Link>
@@ -224,23 +242,21 @@ export function WorkspaceDashboardPage() {
                   <Link
                     key={item.key}
                     to={`/workspace/patients/${item.patientId}?tab=consultas`}
-                    className="flex items-center gap-3 px-4 py-3 hover:bg-muted/30 transition-colors"
+                    className={cn("flex items-center gap-3 px-4 py-3.5 sm:px-5", PANEL_ROW_HOVER)}
                   >
-                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-primary/10 text-primary text-xs font-semibold">
-                      {getInitials(item.patientName)}
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <p className="text-sm font-medium truncate">{item.patientName}</p>
-                      <div className="flex items-center gap-1.5 mt-0.5">
+                    <div className={AVATAR_CLS}>{getInitials(item.patientName)}</div>
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-sm font-semibold">{item.patientName}</p>
+                      <div className="mt-0.5 flex flex-wrap items-center gap-1.5">
                         <CalendarDays size={12} className="text-muted-foreground" aria-hidden="true" />
-                        <span className="text-[10px] text-muted-foreground">Consulta</span>
-                        <span className={cn("rounded px-1.5 py-0.5 text-[10px] font-semibold dark:border-border dark:bg-muted dark:text-foreground", CONSULTATION_STATUS_META[item.status].cls)}>
+                        <span className="text-xs text-muted-foreground">Consulta</span>
+                        <span className={cn("rounded-full px-2 py-0.5 text-[10px] font-semibold dark:border-border dark:bg-muted dark:text-foreground", CONSULTATION_STATUS_META[item.status].cls)}>
                           {CONSULTATION_STATUS_META[item.status].label}
                         </span>
-                        <span className="text-[10px] text-muted-foreground">{item.typeLabel}</span>
+                        <span className="text-xs text-muted-foreground">{item.typeLabel}</span>
                       </div>
                     </div>
-                    <p className="text-[10px] text-muted-foreground shrink-0">
+                    <p className="shrink-0 text-xs text-muted-foreground">
                       {new Date(item.date).toLocaleDateString("pt-BR", { day: "2-digit", month: "short" })}
                     </p>
                   </Link>
@@ -253,7 +269,7 @@ export function WorkspaceDashboardPage() {
         <aside className="space-y-5">
           {/* Pendências (sempre presente) */}
           {inactiveCount > 0 ? (
-            <div className="flex flex-col gap-3 rounded-md border border-amber-300 bg-amber-50 p-4 dark:border-amber-800 dark:bg-amber-950/40">
+            <div className="flex flex-col gap-3 rounded-3xl border border-amber-300 bg-amber-50 p-5 dark:border-amber-800 dark:bg-amber-950/40">
               <div className="flex items-start gap-3">
                 <AlertTriangle size={18} className="mt-0.5 shrink-0 text-amber-700 dark:text-amber-300" aria-hidden="true" />
                 <div className="min-w-0 flex-1">
@@ -273,7 +289,7 @@ export function WorkspaceDashboardPage() {
               </Link>
             </div>
           ) : (
-            <div className="flex items-start gap-3 rounded-md border border-emerald-300 bg-emerald-50 p-4 dark:border-emerald-800 dark:bg-emerald-950/40">
+            <div className="flex items-start gap-3 rounded-3xl border border-emerald-300 bg-emerald-50 p-5 dark:border-emerald-800 dark:bg-emerald-950/40">
               <CheckCircle2 size={18} className="mt-0.5 shrink-0 text-emerald-700 dark:text-emerald-300" aria-hidden="true" />
               <div className="min-w-0">
                 <p className="text-sm font-semibold text-emerald-950 dark:text-emerald-100">Acompanhamento em dia</p>
@@ -284,8 +300,8 @@ export function WorkspaceDashboardPage() {
 
           {/* Acesso rápido */}
           <div>
-            <h2 className="mb-3 text-sm font-semibold text-muted-foreground uppercase tracking-wide">Acesso rápido</h2>
-            <div className="overflow-hidden rounded-md border border-border bg-border space-y-px">
+            <h2 className="mb-3 text-lg font-bold text-foreground">Acesso rápido</h2>
+            <div className={cn(PANEL_CARD, "divide-y divide-border/60 overflow-hidden dark:divide-white/10")}>
               {[
                 { to: "/workspace/patients",  Icon: Users,        title: "Pacientes",        desc: "Ver e adicionar pacientes" },
                 { to: "/workspace/agenda",    Icon: CalendarDays, title: "Agenda",           desc: "Histórico de consultas" },
@@ -294,18 +310,18 @@ export function WorkspaceDashboardPage() {
                 <Link
                   key={to}
                   to={to}
-                  className="group flex min-h-20 items-center justify-between gap-3 bg-card p-4 transition-colors hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+                  className={cn("group flex min-h-20 items-center justify-between gap-3 p-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring", PANEL_ROW_HOVER)}
                 >
                   <div className="flex items-center gap-3">
-                    <div className="rounded-md bg-primary/10 p-2 text-primary">
+                    <div className={AVATAR_CLS}>
                       <Icon size={18} aria-hidden="true" />
                     </div>
                     <div className="min-w-0">
-                      <p className="text-sm font-medium text-foreground">{title}</p>
+                      <p className="text-sm font-semibold text-foreground">{title}</p>
                       <p className="text-xs text-muted-foreground">{desc}</p>
                     </div>
                   </div>
-                  <ChevronRight size={16} className="shrink-0 text-muted-foreground group-hover:text-primary" />
+                  <ChevronRight size={16} className="shrink-0 text-muted-foreground motion-safe:transition-transform group-hover:text-primary motion-safe:group-hover:translate-x-0.5" aria-hidden="true" />
                 </Link>
               ))}
             </div>
@@ -313,23 +329,23 @@ export function WorkspaceDashboardPage() {
         </aside>
       </div>
 
-      {/* Empty state */}
+      {/* Estado vazio */}
       {data?.patientCount === 0 && (
-        <div className="flex flex-wrap items-center gap-4 border-y border-border py-6">
-          <div className="rounded-md bg-primary/10 p-3">
-            <Users size={22} className="text-primary" />
-          </div>
+        <div className={cn(PANEL_CARD, "flex flex-wrap items-center gap-4 p-6")}>
+          <span className={AVATAR_CLS}>
+            <Users size={20} aria-hidden="true" />
+          </span>
           <div>
-            <p className="font-medium text-foreground">Nenhum paciente ainda</p>
-            <p className="text-sm text-muted-foreground mt-1">Adicione seu primeiro paciente para começar</p>
+            <p className="font-semibold text-foreground">Nenhum paciente ainda</p>
+            <p className="mt-1 text-sm text-muted-foreground">Adicione seu primeiro paciente para começar</p>
           </div>
-          <Link to="/workspace/patients" className="inline-flex min-h-10 items-center rounded-md bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:ml-auto">
+          <Link to="/workspace/patients" className={cn(PANEL_PRIMARY_BUTTON, "sm:ml-auto")}>
             Adicionar paciente
           </Link>
         </div>
       )}
 
       {workspaceId && <WorkspaceOnboarding workspaceId={workspaceId} />}
-    </div>
+    </PanelPage>
   );
 }

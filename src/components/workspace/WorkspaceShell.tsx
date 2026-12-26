@@ -36,11 +36,11 @@ import { workspaceSupabase } from "@/lib/workspaceSupabase";
 
 const navCls = (isActive: boolean, collapsed: boolean) =>
   cn(
-    "flex min-h-10 items-center gap-3 rounded-lg px-2.5 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+    "flex min-h-11 items-center gap-3 rounded-xl px-3 py-2 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
     collapsed && "justify-center px-0",
     isActive
-      ? "bg-primary/10 text-primary dark:bg-primary/20"
-      : "text-muted-foreground hover:bg-muted hover:text-foreground",
+      ? "bg-[#e3f1e8] text-primary dark:bg-emerald-400/15 dark:text-emerald-200"
+      : "text-muted-foreground hover:bg-muted hover:text-foreground dark:hover:bg-white/5",
   );
 
 export default function WorkspaceShell() {
@@ -89,10 +89,10 @@ export default function WorkspaceShell() {
     const days = trialDaysLeft(subscription.trial_ends_at);
     const cls =
       days <= 3
-        ? "bg-red-50 border-red-300 text-red-700"
+        ? "bg-red-50 border-red-300 text-red-700 dark:bg-red-950/40 dark:border-red-800 dark:text-red-200"
         : days <= 7
-          ? "bg-amber-50 border-amber-300 text-amber-700"
-          : "bg-blue-50 border-blue-300 text-blue-700";
+          ? "bg-amber-50 border-amber-300 text-amber-700 dark:bg-amber-950/40 dark:border-amber-800 dark:text-amber-200"
+          : "bg-[#e3f1e8] border-emerald-200 text-emerald-900 dark:bg-emerald-400/10 dark:border-emerald-400/20 dark:text-emerald-200";
     return (
       <div className={cn("flex items-center justify-center gap-2 border-b px-4 py-2 text-xs", cls)}>
         <span>
@@ -143,7 +143,7 @@ export default function WorkspaceShell() {
   ];
 
   return (
-    <div className="flex h-screen flex-col overflow-hidden bg-muted dark:bg-background md:flex-row">
+    <div className="flex h-screen flex-col overflow-hidden bg-[#f6faf7] dark:bg-[#182620] md:flex-row">
       {/* ── Mobile header ── */}
       <header className="flex h-14 shrink-0 items-center gap-3 border-b bg-background px-4 md:hidden">
         <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
@@ -161,7 +161,7 @@ export default function WorkspaceShell() {
             className="flex w-[min(85vw,20rem)] flex-col gap-0 overflow-y-auto p-0 md:hidden"
           >
             <div className="border-b px-5 py-5">
-              <SheetTitle className="text-left text-base text-primary">Nutrit</SheetTitle>
+              <SheetTitle className="text-left text-lg font-extrabold tracking-tight text-primary">nutrit.</SheetTitle>
               <p className="text-xs text-muted-foreground">Área clínica</p>
             </div>
             <nav className="flex flex-1 flex-col gap-1 px-3 py-4" aria-label="Navegação móvel">
@@ -209,8 +209,8 @@ export default function WorkspaceShell() {
           </SheetContent>
         </Sheet>
         {/* Fix C: logo mobile clicável */}
-        <Link to="/workspace" className="text-sm font-semibold text-primary">
-          Nutrit
+        <Link to="/workspace" className="text-base font-extrabold tracking-tight text-primary dark:text-emerald-300">
+          nutrit.
         </Link>
       </header>
 
@@ -218,7 +218,7 @@ export default function WorkspaceShell() {
       <TooltipProvider delayDuration={200}>
         <aside
           className={cn(
-            "relative hidden flex-col border-r border-border/80 bg-background transition-all duration-200 shrink-0 h-full overflow-y-auto overflow-x-hidden md:flex",
+            "relative hidden flex-col border-r border-border/80 bg-background dark:border-white/10 dark:bg-[#1b2c24] motion-safe:transition-all motion-safe:duration-300 shrink-0 h-full overflow-y-auto overflow-x-hidden md:flex",
             collapsed ? "w-[60px]" : "w-[220px]",
           )}
         >
@@ -229,12 +229,12 @@ export default function WorkspaceShell() {
               collapsed && "justify-center px-0",
             )}
           >
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-primary/10 text-primary">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-sm">
               <LayoutDashboard size={17} />
             </span>
             {!collapsed && (
               <div className="leading-tight">
-                <p className="text-sm font-bold text-primary">Nutrit</p>
+                <p className="text-base font-extrabold tracking-tight text-primary dark:text-emerald-300">nutrit.</p>
                 <p className="text-[10px] text-muted-foreground">Área clínica</p>
               </div>
             )}
@@ -285,7 +285,7 @@ export default function WorkspaceShell() {
           >
             {!collapsed && (
               <div className="flex items-center gap-2 rounded-lg px-2.5 py-2">
-                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary text-xs font-bold">
+                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#e3f1e8] text-primary dark:bg-emerald-400/15 dark:text-emerald-200 text-xs font-bold">
                   {initials}
                 </span>
                 <div className="min-w-0 leading-tight">

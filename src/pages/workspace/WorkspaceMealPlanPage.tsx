@@ -344,7 +344,7 @@ export default function WorkspaceMealPlanPage() {
 
   return (
     <main className="px-4 py-5 sm:px-8">
-      <div className="mx-auto max-w-7xl space-y-4">
+      <div className="mx-auto max-w-7xl space-y-4 motion-safe:animate-panel-rise">
         <Button
           asChild
           variant="ghost"
@@ -358,7 +358,7 @@ export default function WorkspaceMealPlanPage() {
         {loading && (
           <p
             role="status"
-            className="rounded-md border bg-background p-6 text-sm text-muted-foreground"
+            className="rounded-3xl border border-border/80 bg-background shadow-sm dark:border-white/15 dark:bg-[#20332b] p-6 text-sm text-muted-foreground"
           >
             Carregando plano alimentar...
           </p>
@@ -366,7 +366,7 @@ export default function WorkspaceMealPlanPage() {
         {!loading && error && (
           <p
             role="alert"
-            className="rounded-md border border-destructive/30 bg-background p-4 text-sm text-destructive"
+            className="rounded-2xl border border-destructive/30 bg-background p-4 text-sm text-destructive dark:border-red-400/40 dark:bg-red-400/10 dark:text-red-200"
           >
             {error}
           </p>
@@ -520,16 +520,16 @@ export default function WorkspaceMealPlanPage() {
         )}
         {!loading && scopedPatient && scopedPlan && (
           <>
-            <header className="flex flex-wrap items-center justify-between gap-3 border-b pb-3">
+            <header className="flex flex-wrap items-center justify-between gap-3 rounded-3xl border border-border/80 bg-background shadow-sm dark:border-white/15 dark:bg-[#20332b] p-5 sm:p-6">
               <div className="min-w-0">
-                <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">
+                <p className="text-xs font-semibold text-primary dark:text-emerald-200">
                   {scopedPlan.id ? "Editar plano alimentar" : "Novo plano alimentar"}
                 </p>
-                <h1 className="truncate text-xl font-semibold tracking-tight sm:text-2xl">
+                <h1 className="truncate text-2xl font-extrabold tracking-tight sm:text-3xl">
                   {scopedPatient.name}
                 </h1>
               </div>
-              <span className="shrink-0 rounded-md border bg-background px-2.5 py-1 text-xs text-muted-foreground">
+              <span className="shrink-0 rounded-full bg-[#e3f1e8] px-3 py-1 text-xs font-medium text-primary dark:bg-emerald-400/15 dark:text-emerald-200">
                 Paciente #{scopedPatient.id}
               </span>
             </header>

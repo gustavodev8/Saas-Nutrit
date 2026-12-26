@@ -89,6 +89,10 @@ export default {
           "0%": { opacity: "0", transform: "translateY(30px)" },
           "100%": { opacity: "1", transform: "translateY(0)" },
         },
+        "panel-rise": {
+          "0%": { opacity: "0", transform: "translateY(10px)" },
+          "100%": { opacity: "1", transform: "translateY(0)" },
+        },
         "menu-down": {
           "0%":   { opacity: "0", transform: "translateY(-8px)" },
           "100%": { opacity: "1", transform: "translateY(0)" },
@@ -102,6 +106,7 @@ export default {
         "accordion-down": "accordion-down 0.2s ease-out",
         "accordion-up": "accordion-up 0.2s ease-out",
         "fade-in-up": "fade-in-up 0.6s ease-out forwards",
+        "panel-rise": "panel-rise 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) both",
         "menu-down": "menu-down 0.22s ease-out forwards",
         "menu-up":   "menu-up 0.18s ease-in forwards",
       },

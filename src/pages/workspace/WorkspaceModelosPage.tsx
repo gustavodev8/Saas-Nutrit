@@ -5,6 +5,12 @@ import { LeafLoader } from "@/components/workspace/LeafLoader";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import {
+  PANEL_CARD,
+  PANEL_INPUT,
+  PanelHeader,
+  PanelPage,
+} from "@/components/workspace/WorkspacePage";
 import { useWorkspaceAuth } from "@/contexts/WorkspaceAuthContext";
 import { fetchWorkspaceTemplates, type WorkspaceDietTemplate } from "@/lib/workspaceTemplates";
 
@@ -125,27 +131,23 @@ export function WorkspaceModelosPage() {
   }
 
   return (
-    <div className="mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
-      {/* Header */}
-      <div className="mb-5 border-b border-border pb-5">
-        <div className="min-w-0">
-          <h1 className="text-2xl font-semibold text-foreground">Modelos de Dieta</h1>
-          <p className="text-sm text-muted-foreground mt-0.5">
-            Protocolos base reutilizáveis — seus modelos e a biblioteca do sistema
-          </p>
-        </div>
-      </div>
+    <PanelPage>
+      <PanelHeader
+        eyebrow="Biblioteca"
+        title="Modelos de Dieta"
+        subtitle="Protocolos base reutilizáveis — seus modelos e a biblioteca do sistema"
+      />
 
       {/* Abas: Meus modelos / Do sistema */}
-      <div className="mb-4 inline-flex rounded-md border border-border bg-muted/30 p-0.5">
+      <div className="inline-flex rounded-2xl border border-border/80 bg-muted/40 p-1 dark:border-white/15 dark:bg-white/5">
         <button
           type="button"
           onClick={() => switchView("meus")}
           aria-pressed={effectiveView === "meus"}
           className={cn(
-            "flex items-center gap-1.5 rounded-[5px] px-3 py-1.5 text-sm font-medium transition-colors",
+            "flex min-h-10 items-center gap-1.5 rounded-xl px-4 text-sm font-semibold transition-colors",
             effectiveView === "meus"
-              ? "bg-background text-foreground shadow-sm"
+              ? "bg-background text-foreground shadow-sm dark:bg-[#2a4036]"
               : "text-muted-foreground hover:text-foreground",
           )}
         >
@@ -156,9 +158,9 @@ export function WorkspaceModelosPage() {
           onClick={() => switchView("sistema")}
           aria-pressed={effectiveView === "sistema"}
           className={cn(
-            "flex items-center gap-1.5 rounded-[5px] px-3 py-1.5 text-sm font-medium transition-colors",
+            "flex min-h-10 items-center gap-1.5 rounded-xl px-4 text-sm font-semibold transition-colors",
             effectiveView === "sistema"
-              ? "bg-background text-foreground shadow-sm"
+              ? "bg-background text-foreground shadow-sm dark:bg-[#2a4036]"
               : "text-muted-foreground hover:text-foreground",
           )}
         >
@@ -167,12 +169,12 @@ export function WorkspaceModelosPage() {
       </div>
 
       {/* Filters */}
-      <div className="mb-4 flex flex-wrap gap-3">
+      <div className="flex flex-wrap gap-3">
         <div className="relative flex-1 min-w-48">
           <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
           <Input
             aria-label="Buscar modelos"
-            className="pl-9"
+            className={cn(PANEL_INPUT, "bg-background pl-10 dark:bg-[#20332b]")}
             placeholder="Buscar por nome, estratégia ou kcal…"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
@@ -182,7 +184,7 @@ export function WorkspaceModelosPage() {
           <SlidersHorizontal size={15} className="text-muted-foreground" />
           <select
             aria-label="Filtrar por estratégia"
-            className="min-h-10 max-w-full rounded-md border border-input bg-background px-3 py-2 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="h-11 max-w-full rounded-xl border border-input bg-background px-3 text-sm dark:bg-[#20332b] text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             value={strategy}
             onChange={(e) => setStrategy(e.target.value)}
           >
@@ -195,7 +197,7 @@ export function WorkspaceModelosPage() {
           </select>
         </div>
         {hasFilter && (
-          <Button variant="ghost" size="sm" onClick={clearFilters} className="gap-1">
+          <Button variant="ghost" onClick={clearFilters} className="h-11 gap-1 rounded-xl">
             <X size={14} /> Limpar
           </Button>
         )}
@@ -203,7 +205,7 @@ export function WorkspaceModelosPage() {
 
       {/* Count */}
       {!loading && !loadError && (
-        <p className="mb-4 text-xs font-medium text-muted-foreground">
+        <p className="text-sm font-medium text-muted-foreground">
           {filtered.length} modelo{filtered.length !== 1 ? "s" : ""} encontrado{filtered.length !== 1 ? "s" : ""}
         </p>
       )}
@@ -216,33 +218,33 @@ export function WorkspaceModelosPage() {
       )}
 
       {loadError && !loading && (
-        <div role="alert" className="flex min-h-72 flex-col items-start justify-center gap-4 border-y border-border py-10">
-          <span className="flex h-11 w-11 items-center justify-center rounded-md bg-destructive/10 text-destructive"><AlertCircle size={21} aria-hidden="true" /></span>
+        <div role="alert" className={cn(PANEL_CARD, "flex min-h-72 flex-col items-center justify-center gap-4 px-4 py-10 text-center")}>
+          <span className="flex h-14 w-14 items-center justify-center rounded-full bg-destructive/10 text-destructive"><AlertCircle size={21} aria-hidden="true" /></span>
           <div className="max-w-lg">
-            <h2 className="text-lg font-semibold text-foreground">Não foi possível carregar os modelos</h2>
+            <h2 className="text-lg font-bold text-foreground">Não foi possível carregar os modelos</h2>
             <p className="mt-1 text-sm leading-6 text-muted-foreground">Verifique sua conexão e tente novamente.</p>
           </div>
-          <Button variant="outline" onClick={() => setRetryKey((key) => key + 1)}>Tentar novamente</Button>
+          <Button variant="outline" className="h-11 rounded-xl" onClick={() => setRetryKey((key) => key + 1)}>Tentar novamente</Button>
         </div>
       )}
 
       {/* Empty — Meus modelos sem nenhum criado (guia de criação) */}
       {!loading && !loadError && effectiveView === "meus" && ownTemplates.length === 0 && (
-        <div className="flex min-h-72 flex-col items-start justify-center gap-4 border-y border-border py-10">
-          <span className="flex h-11 w-11 items-center justify-center rounded-md bg-primary/10 text-primary"><User size={21} aria-hidden="true" /></span>
+        <div className={cn(PANEL_CARD, "flex min-h-72 flex-col items-center justify-center gap-4 px-4 py-10 text-center")}>
+          <span className="flex h-14 w-14 items-center justify-center rounded-full bg-muted text-muted-foreground dark:bg-white/10"><User size={21} aria-hidden="true" /></span>
           <div className="max-w-xl min-w-0">
-            <h2 className="text-lg font-semibold text-foreground">Você ainda não tem modelos próprios</h2>
+            <h2 className="text-lg font-bold text-foreground">Você ainda não tem modelos próprios</h2>
             <p className="mt-1 break-words text-sm leading-6 text-muted-foreground">
               Monte um plano alimentar para um paciente e use o botão <strong>“Salvar como modelo”</strong> dentro do plano.
               Ele passa a aparecer aqui e você pode reutilizá-lo, renomeá-lo ou excluí-lo quando quiser.
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
-            <Button asChild variant="outline">
+            <Button asChild variant="outline" className="h-11 rounded-xl">
               <Link to="/workspace/patients">Ir para pacientes</Link>
             </Button>
             {systemTemplates.length > 0 && (
-              <Button variant="ghost" onClick={() => switchView("sistema")}>
+              <Button variant="ghost" className="h-11 rounded-xl" onClick={() => switchView("sistema")}>
                 Ver modelos do sistema
               </Button>
             )}
@@ -252,16 +254,16 @@ export function WorkspaceModelosPage() {
 
       {/* Empty — filtro sem resultados ou aba do sistema vazia */}
       {!loading && !loadError && filtered.length === 0 && !(effectiveView === "meus" && ownTemplates.length === 0) && (
-        <div className="flex min-h-72 flex-col items-start justify-center gap-4 border-y border-border py-10">
-          <span className="flex h-11 w-11 items-center justify-center rounded-md bg-primary/10 text-primary"><BookOpen size={21} aria-hidden="true" /></span>
+        <div className={cn(PANEL_CARD, "flex min-h-72 flex-col items-center justify-center gap-4 px-4 py-10 text-center")}>
+          <span className="flex h-14 w-14 items-center justify-center rounded-full bg-muted text-muted-foreground dark:bg-white/10"><BookOpen size={21} aria-hidden="true" /></span>
           <div className="max-w-lg min-w-0">
-            <h2 className="text-lg font-semibold text-foreground">{hasFilter ? "Nenhum modelo para estes filtros" : "Nenhum modelo disponível"}</h2>
+            <h2 className="text-lg font-bold text-foreground">{hasFilter ? "Nenhum modelo para estes filtros" : "Nenhum modelo disponível"}</h2>
             <p className="mt-1 break-words text-sm leading-6 text-muted-foreground">
               {hasFilter ? "Tente outro nome ou estratégia para encontrar um protocolo." : "Os modelos de dieta aparecerão aqui quando estiverem disponíveis."}
             </p>
           </div>
           {hasFilter && (
-            <Button variant="outline" onClick={clearFilters}>
+            <Button variant="outline" className="h-11 rounded-xl" onClick={clearFilters}>
               Limpar filtros
             </Button>
           )}
@@ -270,17 +272,17 @@ export function WorkspaceModelosPage() {
 
       {/* Grid */}
       {!loading && !loadError && filtered.length > 0 && (
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {filtered.map((t) => (
             <Link
               key={t.id}
               to={`/workspace/modelos/${t.id}`}
-              className="group flex min-h-36 flex-col rounded-md border border-border bg-card p-4 transition-[border-color,background-color] duration-150 hover:border-primary/50 hover:bg-muted/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className={cn(PANEL_CARD, "group flex min-h-40 flex-col p-5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring motion-safe:transition-all motion-safe:duration-200 motion-safe:hover:-translate-y-0.5 hover:border-primary/50")}
             >
               <div className="flex items-start justify-between gap-2 mb-2">
                 <div className="flex min-w-0 items-center gap-2">
-                  <div className="shrink-0 rounded-md bg-primary/10 p-1.5">
-                    <BookOpen size={14} className="text-primary" />
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#e3f1e8] dark:bg-emerald-400/15">
+                    <BookOpen size={16} className="text-primary dark:text-emerald-200" />
                   </div>
                   <span className="line-clamp-2 break-words text-sm font-semibold leading-tight text-foreground group-hover:text-primary">
                     {t.name}
@@ -293,7 +295,7 @@ export function WorkspaceModelosPage() {
                 {t.strategy && (
                   <span
                     className={cn(
-                      "rounded px-2 py-0.5 text-xs font-medium",
+                      "rounded-full px-2.5 py-0.5 text-xs font-semibold",
                       STRATEGY_COLORS[t.strategy] ?? "bg-muted text-muted-foreground"
                     )}
                   >
@@ -315,6 +317,6 @@ export function WorkspaceModelosPage() {
           ))}
         </div>
       )}
-    </div>
+    </PanelPage>
   );
 }
