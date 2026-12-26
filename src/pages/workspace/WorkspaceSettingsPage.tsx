@@ -28,6 +28,7 @@ import {
   type WorkspaceSubscription,
 } from "@/lib/workspaceSubscription";
 import { cn } from "@/lib/utils";
+import { PANEL_CARD, PanelHeader, PanelPage } from "@/components/workspace/WorkspacePage";
 
 type TabKey = "perfil" | "portal" | "clinica" | "equipe" | "plano" | "agendamentos";
 
@@ -49,10 +50,10 @@ export function getInitialWorkspaceSettingsTab(searchParams: URLSearchParams): T
 
 function tabClass(active: boolean) {
   return cn(
-    "inline-flex min-h-11 items-center gap-2 border-b-2 px-4 py-2.5 text-sm font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
+    "inline-flex min-h-10 items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
     active
-      ? "border-primary text-primary"
-      : "border-transparent text-muted-foreground hover:text-foreground hover:border-muted-foreground",
+      ? "bg-primary text-primary-foreground shadow-sm"
+      : "text-muted-foreground hover:bg-[#e3f1e8] hover:text-primary dark:hover:bg-emerald-400/15 dark:hover:text-emerald-200",
   );
 }
 
@@ -202,7 +203,7 @@ function PerfilTab({ workspaceId, isOwner }: { workspaceId: string; isOwner: boo
         <textarea id="bio" rows={3} value={form.bio} onChange={(e) => set("bio", e.target.value)}
           placeholder="Nutricionista clínico e esportivo com foco em..."
           maxLength={500} disabled={!isOwner}
-          className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm resize-none disabled:opacity-50" />
+          className="w-full rounded-xl border border-input bg-background px-3 py-2 text-sm resize-none disabled:opacity-50" />
         <p className="text-xs text-muted-foreground text-right">{form.bio.length}/500</p>
       </div>
       <div className="space-y-1.5">
@@ -255,7 +256,7 @@ function PerfilTab({ workspaceId, isOwner }: { workspaceId: string; isOwner: boo
       )}
       {!isOwner && <p className="text-xs text-muted-foreground">Apenas o owner pode editar o perfil.</p>}
       {info && (
-        <div className="rounded-lg border bg-muted/30 p-4 space-y-1">
+        <div className="rounded-2xl border bg-muted/30 p-4 space-y-1">
           <p className="text-xs font-semibold text-muted-foreground uppercase tracking-widest">Prévia no portal</p>
           <p className="text-sm font-semibold">{form.display_name || info.name}</p>
           {form.crn && <p className="text-xs text-muted-foreground">{form.crn}</p>}
@@ -385,7 +386,7 @@ function PortalTab({ workspaceId, isOwner }: { workspaceId: string; isOwner: boo
           disabled={!isOwner}
           placeholder="Olá! Aqui você encontra seus planos e acompanhamentos. 🌿"
           maxLength={300}
-          className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm resize-none disabled:opacity-50"
+          className="w-full rounded-xl border border-input bg-background px-3 py-2 text-sm resize-none disabled:opacity-50"
         />
         <p className="text-xs text-muted-foreground text-right">{form.portal_welcome_msg.length}/300</p>
       </div>
@@ -577,7 +578,7 @@ function EquipeTab({ workspaceId, currentUserEmail }: { workspaceId: string; cur
         </p>
       </div>
 
-      <div className="divide-y divide-border overflow-hidden rounded-md border border-border bg-card">
+      <div className="divide-y divide-border/60 overflow-hidden rounded-3xl border border-border/80 bg-background shadow-sm dark:divide-white/10 dark:border-white/15 dark:bg-[#20332b]">
         {members.length === 0 && (
           <div className="px-4 py-8">
             <Users size={20} className="mb-3 text-primary" aria-hidden="true" />
@@ -703,7 +704,7 @@ function PlanoTab({ subscription, isOwner }: { subscription: WorkspaceSubscripti
 
   return (
     <div className="max-w-lg space-y-6">
-      <div className="rounded-lg border bg-background p-5 space-y-4">
+      <div className="rounded-3xl border border-border/80 bg-background p-5 shadow-sm space-y-4 dark:border-white/15 dark:bg-[#20332b]">
         <div className="flex items-start justify-between gap-3">
           <div>
             <p className="text-xs text-muted-foreground uppercase tracking-widest font-semibold">Plano atual</p>
@@ -805,26 +806,23 @@ export default function WorkspaceSettingsPage() {
 
   if (!workspaceId) {
     return (
-      <main className="mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
-        <div className="flex min-h-[40vh] flex-col items-start justify-center border-y border-border">
+      <PanelPage>
+        <div className={`${PANEL_CARD} flex min-h-[40vh] flex-col items-start justify-center p-8`}>
           <Building2 size={24} className="mb-3 text-primary" aria-hidden="true" />
           <h1 className="text-lg font-semibold text-foreground">Sem workspace ativo</h1>
           <p className="mt-1 text-sm text-muted-foreground">As configurações estarão disponíveis quando um workspace estiver ativo.</p>
         </div>
-      </main>
+      </PanelPage>
     );
   }
 
   return (
-    <main className="mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
+    <PanelPage>
       <div className="space-y-6">
-        <header className="border-b border-border pb-5">
-          <h1 className="text-2xl font-semibold text-foreground">Configurações</h1>
-          <p className="mt-1 text-sm text-muted-foreground">Informações, acesso e plano do workspace.</p>
-        </header>
+        <PanelHeader eyebrow="Conta" title="Configurações" subtitle="Informações, acesso e plano do workspace." />
 
-        <div className="overflow-x-auto border-b border-border">
-          <nav className="flex gap-1 -mb-px min-w-max" aria-label="Seções">
+        <div className="overflow-x-auto">
+          <nav className="flex min-w-max gap-2 rounded-full border border-border/80 bg-background p-1.5 dark:border-white/15 dark:bg-[#20332b]" aria-label="Seções">
             {TABS.map((tab) => (
               <button
                 key={tab.key}
@@ -849,6 +847,6 @@ export default function WorkspaceSettingsPage() {
           {activeTab === "plano"        && <PlanoTab   subscription={subscription} isOwner={isOwner} />}
         </div>
       </div>
-    </main>
+    </PanelPage>
   );
 }

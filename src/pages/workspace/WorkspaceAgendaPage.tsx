@@ -11,6 +11,16 @@ import {
   type ConsultationStatus,
 } from "@/lib/workspaceConsultations";
 import { cn } from "@/lib/utils";
+import {
+  PANEL_CARD,
+  PANEL_PRIMARY_BUTTON,
+  PANEL_ROW_HOVER,
+  PANEL_SECONDARY_BUTTON,
+  PanelEmpty,
+  PanelHeader,
+  PanelPage,
+  PanelStat,
+} from "@/components/workspace/WorkspacePage";
 
 type Row = {
   id: number;
@@ -71,28 +81,23 @@ export default function WorkspaceAgendaPage() {
     });
 
   return (
-    <div className="mx-auto w-full max-w-7xl space-y-6 px-4 py-6 sm:px-6 lg:px-8">
-      <div className="flex flex-wrap items-start justify-between gap-4 border-b border-border pb-5">
-        <div className="min-w-0">
-          <h1 className="text-2xl font-semibold text-foreground">Agenda</h1>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Reservas do agendamento online e consultas registradas
-          </p>
-        </div>
-        <Link
-          to="/workspace/patients"
-          className="inline-flex min-h-10 items-center gap-2 rounded-md bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-        >
-          <Users size={16} aria-hidden="true" /> Pacientes{" "}
-          <ArrowRight size={15} aria-hidden="true" />
-        </Link>
-      </div>
+    <PanelPage>
+      <PanelHeader
+        title="Agenda"
+        subtitle="Reservas do agendamento online e consultas registradas"
+        actions={
+          <Link to="/workspace/patients" className={PANEL_PRIMARY_BUTTON}>
+            <Users size={16} aria-hidden="true" /> Pacientes{" "}
+            <ArrowRight size={15} aria-hidden="true" />
+          </Link>
+        }
+      />
 
       {/* View toggle */}
       <div
         role="tablist"
         aria-label="Visão da agenda"
-        className="inline-flex gap-1 rounded-lg border border-border bg-card p-1"
+        className="inline-flex gap-1 rounded-2xl border border-border/80 bg-background p-1 shadow-sm dark:border-white/15 dark:bg-[#20332b]"
       >
         {(
           [
@@ -109,7 +114,7 @@ export default function WorkspaceAgendaPage() {
             aria-selected={view === key}
             onClick={() => handleSetView(key)}
             className={cn(
-              "inline-flex min-h-9 items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+              "inline-flex min-h-10 items-center gap-1.5 rounded-xl px-4 py-1.5 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
               view === key
                 ? "bg-primary text-primary-foreground"
                 : "text-muted-foreground hover:text-foreground",
@@ -140,7 +145,7 @@ export default function WorkspaceAgendaPage() {
         {view === "consultas" && (
           <>
             {migPending && (
-              <div className="rounded-md border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-100">
+              <div className="rounded-2xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-100">
                 <p className="font-semibold mb-1">Funcionalidade indisponível</p>
                 <p>
                   A agenda de consultas está temporariamente indisponível. Entre em contato com o
@@ -149,9 +154,35 @@ export default function WorkspaceAgendaPage() {
               </div>
             )}
 
+            {!loading && !migPending && rows.length > 0 && (
+              <div className="mb-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
+                <PanelStat
+                  index={0}
+                  icon={CalendarDays}
+                  label="Registradas"
+                  value={rows.length}
+                  hint="Total no histórico"
+                />
+                <PanelStat
+                  index={1}
+                  icon={CalendarCheck}
+                  label="Agendadas"
+                  value={rows.filter((r) => r.status === "agendada").length}
+                  hint="Aguardando atendimento"
+                />
+                <PanelStat
+                  index={2}
+                  icon={Users}
+                  label="Realizadas"
+                  value={rows.filter((r) => r.status === "realizada").length}
+                  hint="Atendimentos concluídos"
+                />
+              </div>
+            )}
+
             {/* Filter bar */}
             {!migPending && (
-              <div className="flex flex-wrap items-center gap-2" aria-label="Filtrar consultas">
+              <div className="mb-4 flex flex-wrap items-center gap-2" aria-label="Filtrar consultas">
                 {(["todas", "agendada", "realizada", "cancelada"] as const).map((s) => (
                   <button
                     key={s}
@@ -159,10 +190,10 @@ export default function WorkspaceAgendaPage() {
                     aria-pressed={filter === s}
                     onClick={() => setFilter(s)}
                     className={cn(
-                      "min-h-9 rounded-md px-3 py-2 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                      "min-h-10 rounded-full px-4 py-2 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                       filter === s
                         ? "bg-primary text-primary-foreground"
-                        : "border border-border bg-card text-muted-foreground hover:border-primary/40 hover:text-foreground",
+                        : "border border-border bg-background text-muted-foreground hover:border-primary/40 hover:text-foreground dark:border-white/15 dark:bg-[#20332b]",
                     )}
                   >
                     {s === "todas" ? "Todas" : CONSULTATION_STATUS_META[s].label}
@@ -178,7 +209,7 @@ export default function WorkspaceAgendaPage() {
                   onClick={() => setSortAsc((v) => !v)}
                   aria-label="Ordenar por data"
                   title={sortAsc ? "Ordem crescente" : "Ordem decrescente"}
-                  className="ml-auto min-h-9 rounded-md border border-border bg-card px-3 py-2 text-xs font-semibold text-muted-foreground transition-colors hover:border-primary/40 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring flex items-center gap-1"
+                  className="ml-auto flex min-h-10 items-center gap-1 rounded-full border border-border bg-background px-4 py-2 text-xs font-semibold text-muted-foreground transition-colors hover:border-primary/40 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring dark:border-white/15 dark:bg-[#20332b]"
                 >
                   {sortAsc ? (
                     <ArrowUp size={13} aria-hidden="true" />
@@ -197,43 +228,36 @@ export default function WorkspaceAgendaPage() {
             )}
 
             {!loading && !migPending && filtered.length === 0 && (
-              <div className="flex min-h-[320px] flex-col items-start justify-center gap-4 border-y border-border py-10 sm:min-h-[380px] sm:py-14">
-                <span className="flex h-12 w-12 items-center justify-center rounded-md bg-primary/10 text-primary">
-                  <CalendarDays size={23} aria-hidden="true" />
-                </span>
-                <div className="max-w-lg min-w-0">
-                  <h2 className="text-lg font-semibold text-foreground">
-                    {rows.length === 0
-                      ? "Nenhuma consulta registrada"
-                      : "Nenhuma consulta neste filtro"}
-                  </h2>
-                  <p className="mt-1 break-words text-sm leading-6 text-muted-foreground">
-                    {rows.length === 0
-                      ? "Abra o perfil de um paciente para registrar a primeira consulta."
-                      : "As outras consultas continuam disponíveis. Selecione Todas para ver o histórico completo."}
-                  </p>
-                </div>
-                {rows.length === 0 ? (
-                  <Link
-                    to="/workspace/patients"
-                    className="inline-flex min-h-10 items-center gap-2 rounded-md bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                  >
-                    Ir para pacientes <ArrowRight size={16} aria-hidden="true" />
-                  </Link>
-                ) : (
-                  <button
-                    type="button"
-                    onClick={() => setFilter("todas")}
-                    className="min-h-10 rounded-md border border-border bg-card px-4 py-2 text-sm font-semibold text-foreground hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                  >
-                    Ver todas as consultas
-                  </button>
-                )}
-              </div>
+              <PanelEmpty
+                icon={CalendarDays}
+                title={
+                  rows.length === 0 ? "Nenhuma consulta registrada" : "Nenhuma consulta neste filtro"
+                }
+                description={
+                  rows.length === 0
+                    ? "Abra o perfil de um paciente para registrar a primeira consulta."
+                    : "As outras consultas continuam disponíveis. Selecione Todas para ver o histórico completo."
+                }
+                action={
+                  rows.length === 0 ? (
+                    <Link to="/workspace/patients" className={PANEL_PRIMARY_BUTTON}>
+                      Ir para pacientes <ArrowRight size={16} aria-hidden="true" />
+                    </Link>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => setFilter("todas")}
+                      className={PANEL_SECONDARY_BUTTON}
+                    >
+                      Ver todas as consultas
+                    </button>
+                  )
+                }
+              />
             )}
 
             {!loading && !migPending && filtered.length > 0 && (
-              <div className="overflow-hidden rounded-md border border-border divide-y divide-border">
+              <div className={cn(PANEL_CARD, "divide-y divide-border/60 overflow-hidden dark:divide-white/10 motion-safe:animate-panel-rise")}>
                 {filtered.map((r) => {
                   const meta = CONSULTATION_STATUS_META[r.status];
                   const typeLabel =
@@ -243,9 +267,9 @@ export default function WorkspaceAgendaPage() {
                     <Link
                       key={r.id}
                       to={`/workspace/patients/${r.patient_id}?tab=consultas`}
-                      className="flex min-h-16 items-center gap-3 bg-card px-3 py-3 transition-colors hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring sm:gap-5 sm:px-5"
+                      className={cn("flex min-h-16 items-center gap-3 px-4 py-3.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring sm:gap-5 sm:px-6", PANEL_ROW_HOVER)}
                     >
-                      <div className="w-16 shrink-0 border-r border-border pr-3 text-left sm:w-20">
+                      <div className="w-16 shrink-0 border-r border-border/70 pr-3 text-left dark:border-white/15 sm:w-20">
                         <p className="text-xs font-semibold text-foreground leading-tight">
                           {new Date(r.consulted_at + "T12:00:00").toLocaleDateString("pt-BR", {
                             day: "2-digit",
@@ -264,7 +288,7 @@ export default function WorkspaceAgendaPage() {
                         <div className="flex flex-wrap items-center gap-1.5 mt-0.5">
                           <span
                             className={cn(
-                              "rounded px-1.5 py-0.5 text-[10px] font-semibold dark:border-border dark:bg-muted dark:text-foreground",
+                              "rounded-full px-2 py-0.5 text-[10px] font-semibold dark:border-border dark:bg-muted dark:text-foreground",
                               meta.cls,
                             )}
                           >
@@ -299,6 +323,6 @@ export default function WorkspaceAgendaPage() {
           </>
         )}
       </div>
-    </div>
+    </PanelPage>
   );
 }

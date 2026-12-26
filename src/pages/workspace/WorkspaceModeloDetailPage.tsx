@@ -4,6 +4,7 @@ import {
   ArrowLeft, BookOpen, ChevronDown, ChevronRight, Clock, Flame, Loader2, Pencil, Trash2, Utensils,
 } from "lucide-react";
 import { LeafLoader } from "@/components/workspace/LeafLoader";
+import { PANEL_CARD, PanelPage } from "@/components/workspace/WorkspacePage";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -48,15 +49,15 @@ function MealCard({ meal, defaultOpen }: { meal: WorkspaceDietTemplateMeal; defa
   const isSubstitution = meal.is_substitution_of != null;
 
   return (
-    <div className={cn("overflow-hidden rounded-md border border-border", isSubstitution && "border-dashed border-muted-foreground/40")}>
+    <div className={cn("overflow-hidden rounded-2xl border border-border/80 bg-background dark:border-white/15 dark:bg-[#20332b]", isSubstitution && "border-dashed border-muted-foreground/40")}>
       <button
         type="button"
         aria-expanded={open}
         onClick={() => setOpen((v) => !v)}
-        className="flex min-h-16 w-full items-center justify-between gap-3 bg-card px-4 py-3 text-left transition-colors duration-150 hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+        className="flex min-h-16 w-full items-center justify-between gap-3 px-4 py-3 text-left transition-colors duration-150 hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
       >
         <div className="flex min-w-0 items-center gap-3">
-          <div className={cn("shrink-0 rounded-md p-1.5", isSubstitution ? "bg-muted" : "bg-primary/10")}>
+          <div className={cn("shrink-0 rounded-full p-2", isSubstitution ? "bg-muted" : "bg-[#e3f1e8] dark:bg-emerald-400/15")}>
             <Utensils size={14} className={isSubstitution ? "text-muted-foreground" : "text-primary"} />
           </div>
           <div className="min-w-0">
@@ -229,7 +230,7 @@ export function WorkspaceModeloDetailPage() {
   if (!template) {
     return (
       <div className="mx-auto flex min-h-[50vh] w-full max-w-7xl flex-col items-start justify-center gap-4 px-4 py-10 sm:px-6 lg:px-8">
-        <span className="flex h-11 w-11 items-center justify-center rounded-md bg-primary/10 text-primary"><BookOpen size={21} aria-hidden="true" /></span>
+        <span className="flex h-12 w-12 items-center justify-center rounded-full bg-[#e3f1e8] text-primary dark:bg-emerald-400/15 dark:text-emerald-200"><BookOpen size={21} aria-hidden="true" /></span>
         <div className="max-w-lg">
           <h1 className="text-lg font-semibold text-foreground">Modelo não encontrado</h1>
           <p className="mt-1 text-sm leading-6 text-muted-foreground">Este modelo não está disponível. Consulte a lista para escolher outro protocolo.</p>
@@ -243,7 +244,7 @@ export function WorkspaceModeloDetailPage() {
   const substitutions = (template.meals ?? []).filter((m) => m.is_substitution_of != null);
 
   return (
-    <div className="mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
+    <PanelPage>
       {/* Breadcrumb */}
       <div className="mb-5 flex min-w-0 items-center gap-2 text-sm text-muted-foreground">
         <Link to="/workspace/modelos" className="hover:text-foreground flex items-center gap-1">
@@ -254,7 +255,7 @@ export function WorkspaceModeloDetailPage() {
       </div>
 
       {/* Header */}
-      <div className="mb-6 border-y border-border py-5">
+      <div className={`${PANEL_CARD} mb-6 p-5 sm:p-6 motion-safe:animate-panel-rise`}>
         <div className="flex items-start justify-between gap-4 flex-wrap">
           <div className="flex-1 min-w-0">
             {renaming ? (
@@ -278,7 +279,7 @@ export function WorkspaceModeloDetailPage() {
                 </div>
               </form>
             ) : (
-              <h1 className="break-words text-2xl font-semibold text-foreground">{template.name}</h1>
+              <h1 className="break-words text-2xl font-extrabold sm:text-3xl text-foreground">{template.name}</h1>
             )}
             {renameError && (
               <p role="alert" className="mt-2 text-sm text-destructive">{renameError}</p>
@@ -289,14 +290,14 @@ export function WorkspaceModeloDetailPage() {
             <div className="flex flex-wrap items-center gap-3 mt-3">
               <span
                 className={cn(
-                  "rounded px-2.5 py-1 text-xs font-medium",
-                  isOwnTemplate ? "bg-primary/10 text-primary" : "bg-muted text-muted-foreground",
+                  "rounded-full px-3 py-1 text-xs font-semibold",
+                  isOwnTemplate ? "bg-[#e3f1e8] text-primary dark:bg-emerald-400/15 dark:text-emerald-200" : "bg-muted text-muted-foreground",
                 )}
               >
                 {isOwnTemplate ? "Seu modelo" : "Modelo do sistema"}
               </span>
               {template.strategy && (
-                <span className="rounded bg-primary/10 px-2.5 py-1 text-xs font-medium text-primary">
+                <span className="rounded-full bg-[#e3f1e8] px-3 py-1 text-xs font-semibold text-primary dark:bg-emerald-400/15 dark:text-emerald-200">
                   {STRATEGY_LABELS[template.strategy] ?? template.strategy}
                 </span>
               )}
@@ -332,16 +333,16 @@ export function WorkspaceModeloDetailPage() {
 
         {/* Totais */}
         {(template.total_kcal || template.protein_g || template.carbs_g || template.fat_g) && (
-          <div className="mt-5 grid grid-cols-2 gap-4 border-t border-border pt-4 sm:grid-cols-4">
+          <div className="mt-5 grid grid-cols-2 gap-3 border-t border-border/60 pt-5 dark:border-white/10 sm:grid-cols-4">
             {[
               { label: "Kcal", value: Math.round(template.total_kcal ?? 0), unit: "" },
               { label: "Proteína", value: Math.round(template.protein_g ?? 0), unit: "g" },
               { label: "Carboidratos", value: Math.round(template.carbs_g ?? 0), unit: "g" },
               { label: "Gorduras", value: Math.round(template.fat_g ?? 0), unit: "g" },
             ].map(({ label, value, unit }) => (
-              <div key={label} className="min-w-0">
+              <div key={label} className="min-w-0 rounded-2xl bg-[#f6faf7] p-3 dark:bg-white/5">
                 <p className="text-xs text-muted-foreground">{label}</p>
-                <p className="text-lg font-semibold">
+                <p className="text-xl font-extrabold">
                   {value}
                   {unit && <span className="text-sm font-normal text-muted-foreground">{unit}</span>}
                 </p>
@@ -361,7 +362,7 @@ export function WorkspaceModeloDetailPage() {
             <MealCard key={meal.id} meal={meal} defaultOpen={i === 0} />
           ))}
           {mainMeals.length === 0 && (
-            <p className="border-y border-border py-8 text-sm text-muted-foreground">Este modelo ainda não tem refeições cadastradas.</p>
+            <p className={`${PANEL_CARD} p-8 text-center text-sm text-muted-foreground`}>Este modelo ainda não tem refeições cadastradas.</p>
           )}
         </div>
       </div>
@@ -411,6 +412,6 @@ export function WorkspaceModeloDetailPage() {
           </AlertDialogContent>
         </AlertDialog>
       )}
-    </div>
+    </PanelPage>
   );
 }
