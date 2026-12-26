@@ -78,6 +78,11 @@ export default function WorkspaceSignupPage() {
           setError("Este e-mail já possui uma conta. Faça login.");
         } else if (msg.includes("invitation") || msg.includes("invite")) {
           setError("O cadastro está disponível apenas por convite. Entre em contato para obter acesso.");
+        } else if (msg.includes("sending") || msg.includes("smtp") || signUpError.status === 500) {
+          // O servidor de autenticação não conseguiu enviar o e-mail de confirmação.
+          setError("Não conseguimos enviar o e-mail de confirmação agora. Tente novamente em alguns minutos ou fale com o suporte.");
+        } else if (msg.includes("rate limit") || signUpError.status === 429) {
+          setError("Muitas tentativas em pouco tempo. Aguarde alguns minutos e tente de novo.");
         } else {
           setError("Não foi possível criar sua conta. Verifique os dados e tente novamente.");
         }

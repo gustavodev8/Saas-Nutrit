@@ -54,4 +54,21 @@ describe("WorkspaceSignupPage", () => {
     expect(await screen.findByRole("heading", { name: "Verifique seu e-mail" })).toBeInTheDocument();
     expect(screen.getByText(/pro@example.test/i)).toBeInTheDocument();
   });
+
+  it("shows a specific error, not the verification step, when the confirmation e-mail cannot be sent", async () => {
+    mocks.signUp.mockResolvedValue({ error: { message: "Error sending confirmation email", status: 500 } });
+    renderPage();
+    fillForm("password-123", "password-123");
+
+    expect(await screen.findByRole("alert")).toHaveTextContent("Não conseguimos enviar o e-mail de confirmação");
+    expect(screen.queryByRole("heading", { name: "Verifique seu e-mail" })).not.toBeInTheDocument();
+  });
+
+  it("shows a rate-limit message when too many e-mails were requested", async () => {
+    mocks.signUp.mockResolvedValue({ error: { message: "email rate limit exceeded", status: 429 } });
+    renderPage();
+    fillForm("password-123", "password-123");
+
+    expect(await screen.findByRole("alert")).toHaveTextContent("Muitas tentativas em pouco tempo");
+  });
 });
