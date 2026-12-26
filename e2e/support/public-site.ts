@@ -18,15 +18,16 @@ export const WHATSAPP_NUMBER = "5575991268688";
 export const PILOT_TITLE = "Acesso profissional | Nutri SaaS";
 
 /**
- * O popup de captação (`LeadCapturePopup`) abre sozinho 3s após o load e é
- * modal: ele bloqueia cliques na navbar e remove o resto da página da árvore
- * de acessibilidade (o diálogo recebe o foco). Os testes desativam o popup
+ * O popup de captação (`LeadCapturePopup`) abre sozinho 300 ms após o load, a
+ * cada visita (só o valor "submitted" no localStorage o suprime) e é modal:
+ * ele bloqueia cliques na navbar e remove o resto da página da árvore de
+ * acessibilidade (o diálogo recebe o foco). Os testes desativam o popup
  * para medir a página real, sem interferência do marketing.
  */
 export async function disableLeadPopup(page: Page): Promise<void> {
   await page.addInitScript(() => {
     try {
-      window.localStorage.setItem("nutrivida_lead_popup", "dismissed");
+      window.localStorage.setItem("nutrivida_lead_popup", "submitted");
     } catch {
       /* storage indisponível: seguimos sem o popup */
     }
