@@ -36,11 +36,7 @@ export function PanelPage({ children, className, width = "wide" }: PanelPageProp
   return (
     <main className="min-h-full bg-[#f6faf7] px-4 py-5 dark:bg-[#182620] sm:px-6 sm:py-7 lg:px-8">
       <div
-        className={cn(
-          "mx-auto space-y-5",
-          width === "wide" ? "max-w-7xl" : "max-w-3xl",
-          className,
-        )}
+        className={cn("mx-auto space-y-5", width === "wide" ? "max-w-7xl" : "max-w-3xl", className)}
       >
         {children}
       </div>

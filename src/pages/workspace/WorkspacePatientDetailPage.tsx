@@ -411,22 +411,22 @@ export default function WorkspacePatientDetailPage() {
 
   return (
     <main className="px-4 py-6 sm:px-8">
-      <div className="mx-auto max-w-7xl space-y-0">
+      <div className="mx-auto max-w-7xl space-y-0 motion-safe:animate-panel-rise">
 
         {/* Loading / Error states */}
         {(accessResolving || loading) && (
-          <div className="rounded-md border bg-background p-8">
+          <div className="rounded-3xl border border-border/80 bg-background shadow-sm dark:border-white/15 dark:bg-[#20332b] p-8">
             <LeafLoader label={accessResolving ? "Validando acesso ao workspace..." : "Carregando prontuário..."} />
           </div>
         )}
         {!accessResolving && !loading && error && (
-          <p role="alert" className="rounded-md border border-destructive/30 bg-background p-4 text-sm text-destructive">{error}</p>
+          <p role="alert" className="rounded-2xl border border-destructive/30 bg-background p-4 dark:border-red-400/40 dark:bg-red-400/10 text-sm text-destructive">{error}</p>
         )}
 
         {!accessResolving && !loading && patient && (
           <>
             {/* Patient header */}
-            <header className="border-b pb-4">
+            <header className="rounded-3xl border border-border/80 bg-background shadow-sm dark:border-white/15 dark:bg-[#20332b] mb-4 p-5 sm:p-6">
               <nav className="mb-3 flex items-center gap-1 text-xs text-muted-foreground">
                 <Link to="/workspace/patients" className="hover:text-foreground">Pacientes</Link>
                 <span>›</span>
@@ -435,11 +435,11 @@ export default function WorkspacePatientDetailPage() {
                 <span className="capitalize">{activeTab}</span>
               </nav>
               <div className="flex flex-wrap items-center gap-4">
-                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary font-semibold text-lg select-none">
+                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#e3f1e8] text-primary font-semibold text-lg select-none dark:bg-emerald-400/15 dark:text-emerald-200">
                   {initials(patient.name)}
                 </div>
                 <div className="min-w-0">
-                  <h1 className="text-2xl font-semibold tracking-tight truncate">{patient.name}</h1>
+                  <h1 className="text-2xl font-extrabold tracking-tight truncate sm:text-3xl">{patient.name}</h1>
                   <p className="text-sm text-muted-foreground">
                     {patient.city && <span>{patient.city}</span>}
                     {patient.city && age !== null && <span> · </span>}
@@ -458,7 +458,7 @@ export default function WorkspacePatientDetailPage() {
             </header>
 
             {/* Tab bar */}
-            <div className="relative border-b">
+            <div className="relative border-b border-border/80 dark:border-white/15">
               <div
                 className={cn(
                   "pointer-events-none absolute inset-y-0 left-0 z-10 w-10 bg-gradient-to-r from-background to-transparent transition-opacity duration-200",
@@ -488,7 +488,7 @@ export default function WorkspacePatientDetailPage() {
                     className={cn(
                       "relative flex shrink-0 items-center gap-1.5 rounded-t-lg px-3.5 py-2.5 text-sm font-medium whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#166b50]/40",
                       activeTab === tab.key
-                        ? "text-[#166b50]"
+                        ? "text-[#166b50] dark:text-emerald-200"
                         : "text-muted-foreground hover:bg-muted/60 hover:text-foreground",
                     )}
                     aria-selected={activeTab === tab.key}
@@ -499,7 +499,7 @@ export default function WorkspacePatientDetailPage() {
                     {tab.icon}{tab.label}
                     <span
                       className={cn(
-                        "pointer-events-none absolute inset-x-2 bottom-0 h-0.5 rounded-full bg-[#166b50] transition-opacity duration-200",
+                        "pointer-events-none absolute inset-x-2 bottom-0 h-0.5 rounded-full bg-[#166b50] dark:bg-emerald-300 transition-opacity duration-200",
                         activeTab === tab.key ? "opacity-100" : "opacity-0",
                       )}
                       aria-hidden="true"
@@ -523,7 +523,7 @@ export default function WorkspacePatientDetailPage() {
                   chunk da aba é baixado. */}
               <Suspense
                 fallback={
-                  <div className="rounded-md border bg-background p-8">
+                  <div className="rounded-3xl border border-border/80 bg-background shadow-sm dark:border-white/15 dark:bg-[#20332b] p-8">
                     <LeafLoader label="Carregando aba do prontuário..." />
                   </div>
                 }
@@ -532,32 +532,32 @@ export default function WorkspacePatientDetailPage() {
               {activeTab === "central" && (
                 <div className="space-y-6">
                   <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                    <article className="rounded-md border bg-background p-4">
+                    <article className="rounded-2xl border border-border/80 bg-background p-4 dark:border-white/15 dark:bg-[#20332b]">
                       <Mail className="mb-3 text-primary" size={18} aria-hidden="true" />
                       <p className="text-xs text-muted-foreground">E-mail</p>
                       <p className="mt-1 truncate text-sm font-medium">{patient.email || "Não informado"}</p>
                     </article>
-                    <article className="rounded-md border bg-background p-4">
+                    <article className="rounded-2xl border border-border/80 bg-background p-4 dark:border-white/15 dark:bg-[#20332b]">
                       <Phone className="mb-3 text-primary" size={18} aria-hidden="true" />
                       <p className="text-xs text-muted-foreground">Telefone</p>
                       <p className="mt-1 text-sm font-medium">{patient.phone || "Não informado"}</p>
                     </article>
-                    <article className="rounded-md border bg-background p-4">
+                    <article className="rounded-2xl border border-border/80 bg-background p-4 dark:border-white/15 dark:bg-[#20332b]">
                       <CalendarDays className="mb-3 text-primary" size={18} aria-hidden="true" />
                       <p className="text-xs text-muted-foreground">Nascimento</p>
                       <p className="mt-1 text-sm font-medium">{formatDate(patient.birth_date)}</p>
                     </article>
-                    <article className="rounded-md border bg-background p-4">
+                    <article className="rounded-2xl border border-border/80 bg-background p-4 dark:border-white/15 dark:bg-[#20332b]">
                       <MapPin className="mb-3 text-primary" size={18} aria-hidden="true" />
                       <p className="text-xs text-muted-foreground">Cidade</p>
                       <p className="mt-1 text-sm font-medium">{patient.city || "Não informada"}</p>
                     </article>
-                    <article className="rounded-md border bg-background p-4">
+                    <article className="rounded-2xl border border-border/80 bg-background p-4 dark:border-white/15 dark:bg-[#20332b]">
                       <UserRound className="mb-3 text-primary" size={18} aria-hidden="true" />
                       <p className="text-xs text-muted-foreground">Ocupação</p>
                       <p className="mt-1 text-sm font-medium">{patient.occupation || "Não informada"}</p>
                     </article>
-                    <article className="rounded-md border bg-background p-4">
+                    <article className="rounded-2xl border border-border/80 bg-background p-4 dark:border-white/15 dark:bg-[#20332b]">
                       <UserRound className="mb-3 text-primary" size={18} aria-hidden="true" />
                       <p className="text-xs text-muted-foreground">Sexo</p>
                       <p className="mt-1 text-sm font-medium">
@@ -566,7 +566,7 @@ export default function WorkspacePatientDetailPage() {
                     </article>
                   </div>
 
-                  <div className="rounded-md border border-dashed p-5 text-sm text-muted-foreground">
+                  <div className="rounded-2xl border border-dashed p-5 text-sm text-muted-foreground">
                     <p className="font-medium text-foreground mb-1">Acesso rápido</p>
                     <div className="flex flex-wrap gap-2 mt-3">
                       {TABS.filter((t) => t.key !== "central").map((tab) => (
@@ -586,7 +586,7 @@ export default function WorkspacePatientDetailPage() {
 
               {/* ── Perfil ── */}
               {activeTab === "perfil" && (
-                <form className="max-w-2xl space-y-4 rounded-md border bg-background p-5" onSubmit={handleSubmit}>
+                <form className="max-w-2xl space-y-4 rounded-3xl border border-border/80 bg-background shadow-sm dark:border-white/15 dark:bg-[#20332b] p-5" onSubmit={handleSubmit}>
                   <div className="flex items-center gap-2 border-b pb-4">
                     <Pencil size={18} className="text-primary" aria-hidden="true" />
                     <div>
@@ -850,19 +850,19 @@ export default function WorkspacePatientDetailPage() {
                     </div>
                   )}
                   {!mealPlansEnabled ? (
-                    <p role="status" className="rounded-md border border-dashed p-4 text-sm text-muted-foreground">
+                    <p role="status" className="rounded-2xl border border-dashed p-4 text-sm text-muted-foreground">
                       Módulo de planos alimentares não está ativo neste ambiente.
                     </p>
                   ) : !visibleMealPlanSnapshot || visibleMealPlanSnapshot.status === "loading" ? (
-                    <p role="status" className="rounded-md border bg-background p-4 text-sm text-muted-foreground">
+                    <p role="status" className="rounded-2xl border border-border/80 bg-background p-4 dark:border-white/15 dark:bg-[#20332b] text-sm text-muted-foreground">
                       Carregando planos alimentares...
                     </p>
                   ) : visibleMealPlanSnapshot.status === "error" ? (
-                    <p role="alert" className="rounded-md border border-destructive/30 bg-background p-4 text-sm text-destructive">
+                    <p role="alert" className="rounded-2xl border border-destructive/30 bg-background p-4 dark:border-red-400/40 dark:bg-red-400/10 text-sm text-destructive">
                       {visibleMealPlanSnapshot.error}
                     </p>
                   ) : visibleMealPlanSnapshot.plans.length === 0 ? (
-                    <div className="rounded-md border border-dashed p-8 text-center">
+                    <div className="rounded-2xl border border-dashed p-8 text-center">
                       <BookOpen className="mx-auto mb-3 text-muted-foreground" size={28} aria-hidden="true" />
                       <p className="text-sm font-medium">Nenhum plano alimentar criado</p>
                       <p className="mt-1 text-sm text-muted-foreground">Monte a primeira estratégia alimentar do paciente.</p>
@@ -871,7 +871,7 @@ export default function WorkspacePatientDetailPage() {
                       </Button>
                     </div>
                   ) : (
-                    <ul className="divide-y rounded-md border">
+                    <ul className="divide-y rounded-2xl border border-border/80 dark:border-white/15">
                       {visibleMealPlanSnapshot.plans.map((plan) => (
                         <li key={plan.id} className="flex items-start justify-between gap-3 p-4">
                           <div className="min-w-0">

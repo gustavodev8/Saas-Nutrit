@@ -242,22 +242,22 @@ export default function WorkspaceAcceptInvitationPage() {
         {!tokenReady ? (
           <p role="status" className="text-sm text-muted-foreground dark:text-zinc-300">Preparando o convite...</p>
         ) : storageUnavailable ? (
-          <p role="alert" className="rounded-md border border-destructive/30 bg-destructive/5 px-4 py-3 text-sm text-destructive dark:border-red-400/40 dark:bg-red-400/10 dark:text-red-200">Não foi possível guardar o convite nesta sessão. Abra novamente o link recebido.</p>
+          <p role="alert" className="rounded-2xl border border-destructive/30 bg-destructive/5 px-4 py-3 text-sm text-destructive dark:border-red-400/40 dark:bg-red-400/10 dark:text-red-200">Não foi possível guardar o convite nesta sessão. Abra novamente o link recebido.</p>
         ) : !tokenIsValid ? (
-          <p role="alert" className="rounded-md border border-destructive/30 bg-destructive/5 px-4 py-3 text-sm text-destructive dark:border-red-400/40 dark:bg-red-400/10 dark:text-red-200">{INVALID_INVITATION_MESSAGE}</p>
+          <p role="alert" className="rounded-2xl border border-destructive/30 bg-destructive/5 px-4 py-3 text-sm text-destructive dark:border-red-400/40 dark:bg-red-400/10 dark:text-red-200">{INVALID_INVITATION_MESSAGE}</p>
         ) : (
           <>
             <form className="space-y-4" onSubmit={handleSubmit}>
               <div className="space-y-2">
                 <Label htmlFor="invitation-email">E-mail</Label>
-                <div className="relative"><Mail className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" /><Input id="invitation-email" className="h-11 pl-10" type="email" autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} required /></div>
+                <div className="relative"><Mail className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" /><Input id="invitation-email" className="h-11 rounded-xl pl-10" type="email" autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} required /></div>
               </div>
               <div className="space-y-2">
                 <Label htmlFor="invitation-password">Senha</Label>
-                <div className="relative"><KeyRound className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" /><Input id="invitation-password" className="h-11 pl-10" type="password" autoComplete={mode === "signup" ? "new-password" : "current-password"} minLength={6} value={password} onChange={(event) => setPassword(event.target.value)} required /></div>
+                <div className="relative"><KeyRound className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" /><Input id="invitation-password" className="h-11 rounded-xl pl-10" type="password" autoComplete={mode === "signup" ? "new-password" : "current-password"} minLength={6} value={password} onChange={(event) => setPassword(event.target.value)} required /></div>
               </div>
-              {message && <p role={messageKind === "error" ? "alert" : "status"} className={`rounded-md border px-4 py-3 text-sm leading-6 ${messageKind === "error" ? "border-destructive/30 bg-destructive/5 text-destructive dark:border-red-400/40 dark:bg-red-400/10 dark:text-red-200" : "border-primary/25 bg-primary/5 text-foreground"}`}>{message}</p>}
-              <Button className="h-11 w-full" type="submit" disabled={busy}>
+              {message && <p role={messageKind === "error" ? "alert" : "status"} className={`rounded-2xl border px-4 py-3 text-sm leading-6 ${messageKind === "error" ? "border-destructive/30 bg-destructive/5 text-destructive dark:border-red-400/40 dark:bg-red-400/10 dark:text-red-200" : "border-primary/25 bg-[#e3f1e8] text-foreground dark:bg-emerald-400/10"}`}>{message}</p>}
+              <Button className="h-11 w-full rounded-xl" type="submit" disabled={busy}>
                 {busy && <Loader2 className="motion-safe:animate-spin" aria-hidden="true" />}
                 {mode === "signup" ? "Criar conta e aceitar" : "Entrar e aceitar convite"}
               </Button>

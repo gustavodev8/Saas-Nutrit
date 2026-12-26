@@ -425,11 +425,11 @@ function DateSelector({
       {open && (
         <div className="px-5 py-4">
           <div className="mb-3 flex flex-wrap gap-2">
-            <button type="button" onClick={onSelectLatestTwo} className="rounded-md border border-border bg-background px-3 py-1.5 text-xs font-medium text-foreground transition-colors hover:border-primary/40 hover:bg-muted">Últimas 2</button>
-            <button type="button" onClick={onSelectLatestThree} className="rounded-md border border-border bg-background px-3 py-1.5 text-xs font-medium text-foreground transition-colors hover:border-primary/40 hover:bg-muted">Últimas 3</button>
-            <button type="button" onClick={onSelectLatestFive} className="rounded-md border border-border bg-background px-3 py-1.5 text-xs font-medium text-foreground transition-colors hover:border-primary/40 hover:bg-muted">Últimas {PRINT_MAX}</button>
-            <button type="button" onClick={onSelectBaselineAndLatest} className="rounded-md border border-border bg-background px-3 py-1.5 text-xs font-medium text-foreground transition-colors hover:border-primary/40 hover:bg-muted">Inicial + atual</button>
-            <button type="button" onClick={onSelectAll} className="rounded-md border border-border bg-background px-3 py-1.5 text-xs font-medium text-foreground transition-colors hover:border-primary/40 hover:bg-muted">Todas</button>
+            <button type="button" onClick={onSelectLatestTwo} className="rounded-full border border-border bg-background px-3 py-1.5 text-xs font-medium text-foreground transition-colors hover:border-primary/40 hover:bg-muted">Últimas 2</button>
+            <button type="button" onClick={onSelectLatestThree} className="rounded-full border border-border bg-background px-3 py-1.5 text-xs font-medium text-foreground transition-colors hover:border-primary/40 hover:bg-muted">Últimas 3</button>
+            <button type="button" onClick={onSelectLatestFive} className="rounded-full border border-border bg-background px-3 py-1.5 text-xs font-medium text-foreground transition-colors hover:border-primary/40 hover:bg-muted">Últimas {PRINT_MAX}</button>
+            <button type="button" onClick={onSelectBaselineAndLatest} className="rounded-full border border-border bg-background px-3 py-1.5 text-xs font-medium text-foreground transition-colors hover:border-primary/40 hover:bg-muted">Inicial + atual</button>
+            <button type="button" onClick={onSelectAll} className="rounded-full border border-border bg-background px-3 py-1.5 text-xs font-medium text-foreground transition-colors hover:border-primary/40 hover:bg-muted">Todas</button>
           </div>
           <div className="flex flex-wrap gap-2 mb-3">
             {measurements.map((m) => {
@@ -544,7 +544,7 @@ export default function WorkspaceRelatorioAntropometrico() {
           </p>
         </div>
         <Link to={`/workspace/patients/${id}?tab=medidas`}>
-          <button className="inline-flex items-center gap-2 px-4 py-2 rounded border border-border text-sm font-medium hover:bg-muted transition-colors">
+          <button className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-border text-sm font-medium hover:bg-muted transition-colors">
             <ArrowLeft size={14} /> Voltar ao prontuário
           </button>
         </Link>
@@ -587,7 +587,7 @@ export default function WorkspaceRelatorioAntropometrico() {
   const nutriCrn     = workspaceInfo?.crn ? `CRN: ${workspaceInfo.crn}` : "";
 
   return (
-    <div className="min-h-screen bg-background p-6 space-y-5 print:min-h-0 print:p-0 print:space-y-3">
+    <div className="min-h-screen bg-[#f6faf7] p-4 sm:p-6 space-y-5 dark:bg-[#182620] print:bg-white print:min-h-0 print:p-0 print:space-y-3">
 
       {/* ── Print-only header ───────────────────────────────────────────────── */}
       <div className="hidden print:block pb-3 mb-3 border-b-2 border-gray-800">
@@ -620,22 +620,22 @@ export default function WorkspaceRelatorioAntropometrico() {
       </div>
 
       {/* ── Screen header ───────────────────────────────────────────────────── */}
-      <div className="print:hidden flex items-center justify-between gap-4">
+      <div className="print:hidden flex flex-wrap items-center justify-between gap-4 rounded-3xl border border-border/80 bg-background p-5 shadow-sm dark:border-white/15 dark:bg-[#20332b] motion-safe:animate-panel-rise">
         <div className="flex items-center gap-3">
           <Link
             to={`/workspace/patients/${id}?tab=medidas`}
-            className="w-8 h-8 rounded border border-border flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted transition-colors shrink-0"
+            className="w-10 h-10 rounded-full border border-border flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted transition-colors shrink-0"
           >
             <ArrowLeft size={16} />
           </Link>
           <div>
-            <h1 className="text-xl font-bold text-foreground">Relatório Antropométrico</h1>
+            <h1 className="text-2xl font-extrabold text-foreground">Relatório Antropométrico</h1>
             <p className="text-sm text-muted-foreground">{patient.name}</p>
           </div>
         </div>
         <button
           onClick={() => window.print()}
-          className="inline-flex items-center gap-2 px-4 py-2.5 rounded bg-foreground text-background text-sm font-semibold hover:bg-foreground/90 active:scale-[0.98] transition-all"
+          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-primary text-primary-foreground text-sm font-semibold hover:bg-primary/90 active:scale-[0.98] transition-all"
         >
           <FileDown size={15} />
           Exportar PDF
