@@ -48,7 +48,7 @@ import {
   TRAINING_TEMPLATES,
   type TrainingWarning,
 } from "@/lib/workspaceTrainingIntelligence";
-import { filterExerciseSuggestions } from "@/lib/workoutExerciseSuggestions";
+import { EXERCISE_GROUPS, filterExerciseSuggestions } from "@/lib/workoutExerciseSuggestions";
 import { fetchWorkspacePatients, type WorkspacePatient } from "@/lib/workspacePatients";
 
 // ── Prop types ────────────────────────────────────────────────────────────────
@@ -253,7 +253,8 @@ function ExerciseForm({
   const [showSug, setShowSug] = useState(false);
   const set = (k: keyof WorkspaceTrainingExerciseInput, v: string) =>
     setForm((f) => ({ ...f, [k]: v }));
-  const suggestions = filterExerciseSuggestions(form.exercise_name, history, 8);
+  const [group, setGroup] = useState("");
+  const suggestions = filterExerciseSuggestions(form.exercise_name, history, 40, group || undefined);
 
   return (
     <form
@@ -268,7 +269,7 @@ function ExerciseForm({
               onFocus={() => setShowSug(true)}
               onChange={(e) => { set("exercise_name", e.target.value); setShowSug(true); }}
               onBlur={() => setTimeout(() => setShowSug(false), 120)}
-              placeholder="Ex: Supino reto" maxLength={120} />
+              placeholder="Nome, músculo ou aparelho" maxLength={120} />
             {showSug && suggestions.length > 0 && (
               <ul className="absolute z-20 mt-1 max-h-56 w-full overflow-auto rounded-md border bg-popover shadow-md">
                 {suggestions.map((s) => (
@@ -291,6 +292,21 @@ function ExerciseForm({
             onChange={(e) => set("day_label", e.target.value)}
             placeholder="A, B ou Segunda..." maxLength={30} />
         </div>
+      </div>
+      <div role="group" aria-label="Filtrar exercícios por grupo muscular" className="flex flex-wrap items-center gap-1.5">
+        <span className="text-xs text-muted-foreground mr-1">Grupo:</span>
+        {EXERCISE_GROUPS.map((name) => (
+          <button key={name} type="button" aria-pressed={group === name}
+            onMouseDown={(e) => e.preventDefault()}
+            onClick={() => {
+              setGroup(group === name ? "" : name);
+              setShowSug(true);
+              document.getElementById("ex-name")?.focus();
+            }}
+            className={`rounded-full border px-2.5 py-1 text-xs transition-colors ${group === name ? "border-primary bg-primary text-primary-foreground" : "bg-background text-muted-foreground hover:text-foreground"}`}>
+            {name}
+          </button>
+        ))}
       </div>
       <div className="flex flex-wrap items-center gap-1.5">
         <span className="text-xs text-muted-foreground mr-1">Atalhos:</span>

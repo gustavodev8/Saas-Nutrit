@@ -20,6 +20,7 @@ import { fetchCustomFoods, saveCustomFood } from "@/components/admin/customFoods
 import { FOOD_CATEGORIES, getFoodHouseholdMeasures, type FoodItem, type HouseholdMeasure } from "@/lib/foodDatabase";
 import { searchOpenFoodFacts } from "@/lib/openFoodFacts";
 import { searchFoodsInSupabase } from "@/lib/supabase";
+import { matchesNormalizedSearch } from "@/lib/normalizedSearch";
 import { cn } from "@/lib/utils";
 
 const EMPTY_FORM = {
@@ -72,6 +73,9 @@ export function FoodSearchInput({ value, onSelect, onCustomName, storageScope }:
   const [isSaving, setIsSaving] = useState(false);
   const [dropdownPos, setDropdownPos] = useState<{ top: number; left: number; width: number } | null>(null);
 
+  // Só a busca mais recente pode atualizar a lista: termos curtos demoram mais
+  // e a resposta deles chegaria por cima da atual.
+  const searchSeqRef = useRef(0);
   const containerRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const apiAbortRef = useRef<AbortController | null>(null);
@@ -88,6 +92,7 @@ export function FoodSearchInput({ value, onSelect, onCustomName, storageScope }:
   }, []);
 
   const runSearch = useCallback(async (nextQuery: string) => {
+    const seq = ++searchSeqRef.current;
     if (nextQuery.trim().length < 2) {
       setResults([]);
       setApiResults([]);
@@ -98,7 +103,8 @@ export function FoodSearchInput({ value, onSelect, onCustomName, storageScope }:
 
     const dbFoods = await searchFoodsInSupabase(nextQuery);
     const customFoods = await fetchCustomFoods(storageScope);
-    const customMatches = customFoods.filter((food) => normalizeKey(food.name).includes(normalizeKey(nextQuery)));
+    if (seq !== searchSeqRef.current) return;
+    const customMatches = customFoods.filter((food) => matchesNormalizedSearch({ name: food.name }, nextQuery));
 
     const merged = [...customMatches, ...dbFoods].filter((food, index, array) => {
       const currentKey = `${normalizeKey(food.name)}::${normalizeKey(food.category)}`;
@@ -174,6 +180,7 @@ export function FoodSearchInput({ value, onSelect, onCustomName, storageScope }:
   };
 
   const handleSelect = (food: FoodItem) => {
+    searchSeqRef.current++;
     setQuery(food.name);
     setIsOpen(false);
     onSelect({
@@ -187,6 +194,7 @@ export function FoodSearchInput({ value, onSelect, onCustomName, storageScope }:
   };
 
   const handleClear = () => {
+    searchSeqRef.current++;
     setQuery("");
     setIsOpen(false);
     setResults([]);

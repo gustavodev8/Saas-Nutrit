@@ -1,3 +1,4 @@
+import { matchesNormalizedSearch } from "@/lib/normalizedSearch";
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { AlertCircle, ArrowRight, BookOpen, Search, Sparkles, SlidersHorizontal, User, X } from "lucide-react";
@@ -110,9 +111,7 @@ export function WorkspaceModelosPage() {
     return baseList.filter((t) => {
       const matchSearch =
         !q ||
-        t.name.toLowerCase().includes(q) ||
-        (t.description ?? "").toLowerCase().includes(q) ||
-        Math.round(t.total_kcal ?? 0).toString().includes(q);
+        matchesNormalizedSearch({ name: t.name, search_text: [t.description, t.strategy, Math.round(t.total_kcal ?? 0)].join(" ") }, q);
       const matchStrategy = strategy === "all" || t.strategy === strategy;
       return matchSearch && matchStrategy;
     });

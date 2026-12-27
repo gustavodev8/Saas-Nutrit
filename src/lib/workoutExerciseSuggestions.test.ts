@@ -5,8 +5,9 @@ const normalize = (value: string): string =>
   value.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
 
 describe("filterExerciseSuggestions", () => {
-  it("exposes the 24 common exercises", () => {
-    expect(COMMON_EXERCISES).toHaveLength(24);
+  it("keeps a catalog of common exercises for every muscle group", () => {
+    expect(COMMON_EXERCISES.length).toBeGreaterThan(70);
+    expect(new Set(COMMON_EXERCISES.map((e) => normalize(e.name))).size).toBe(COMMON_EXERCISES.length);
   });
 
   it("finds exercises by name substring", () => {
