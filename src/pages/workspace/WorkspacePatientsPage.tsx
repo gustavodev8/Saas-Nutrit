@@ -568,6 +568,7 @@ export default function WorkspacePatientsPage() {
           {/* Form */}
           <form
             className="overflow-hidden rounded-md border border-border/80 bg-background dark:border-white/15 dark:bg-[#20332b] xl:sticky xl:top-5"
+            data-tour="patient-form"
             onSubmit={handleSubmit}
           >
             <div className="flex items-center justify-between border-b border-border/70 bg-muted/20 px-5 py-4 dark:border-white/10">

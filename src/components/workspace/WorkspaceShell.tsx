@@ -19,6 +19,8 @@ import { Link, NavLink, Outlet } from "react-router-dom";
 import { cn } from "@/lib/utils";
 import { useWorkspaceAuth } from "@/contexts/WorkspaceAuthContext";
 import { WorkspacePaywall } from "@/components/workspace/WorkspacePaywall";
+import { TutorialProvider } from "@/components/workspace/tutorial/TutorialContext";
+import { TutorialOverlay } from "@/components/workspace/tutorial/TutorialOverlay";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -143,6 +145,7 @@ export default function WorkspaceShell() {
   ];
 
   return (
+    <TutorialProvider workspaceId={membership?.workspaceId ?? null}>
     <div className="flex h-screen flex-col overflow-hidden bg-[#f6faf7] dark:bg-[#182620] md:flex-row">
       {/* ── Mobile header ── */}
       <header className="flex h-14 shrink-0 items-center gap-3 border-b bg-background px-4 md:hidden">
@@ -358,6 +361,8 @@ export default function WorkspaceShell() {
         {trialBanner}
         <Outlet />
       </div>
+      <TutorialOverlay />
     </div>
+    </TutorialProvider>
   );
 }

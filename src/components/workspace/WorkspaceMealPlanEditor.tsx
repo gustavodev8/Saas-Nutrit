@@ -240,7 +240,7 @@ export function WorkspaceMealPlanEditor({
   };
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-4">
+    <form data-tour="meal-plan-form" onSubmit={handleSubmit} className="space-y-4">
       {error && (
         <p
           role="alert"

@@ -178,7 +178,7 @@ function PerfilTab({ workspaceId, isOwner }: { workspaceId: string; isOwner: boo
   if (loading) return <div className="flex items-center gap-2 py-8 text-sm text-muted-foreground"><Loader2 size={16} className="animate-spin" />Carregando...</div>;
 
   return (
-    <form onSubmit={handleSubmit} className="max-w-lg space-y-5">
+    <form data-tour="profile-form" onSubmit={handleSubmit} className="max-w-lg space-y-5">
       <div className="space-y-1.5">
         <Label htmlFor="display-name">Nome de exibição</Label>
         <p className="text-xs text-muted-foreground">Como seu nome aparece para os pacientes no portal.</p>

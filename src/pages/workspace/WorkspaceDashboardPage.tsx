@@ -185,6 +185,8 @@ export function WorkspaceDashboardPage() {
         }
       />
 
+      <WorkspaceOnboarding />
+
       {/* Indicadores (cada cartão leva à lista relevante) */}
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {stats.map(({ icon, label, value, sub, to }, index) => (
@@ -345,7 +347,6 @@ export function WorkspaceDashboardPage() {
         </div>
       )}
 
-      {workspaceId && <WorkspaceOnboarding workspaceId={workspaceId} />}
     </PanelPage>
   );
 }

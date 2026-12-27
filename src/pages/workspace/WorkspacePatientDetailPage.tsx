@@ -492,6 +492,7 @@ export default function WorkspacePatientDetailPage() {
                         : "text-muted-foreground hover:bg-muted/60 hover:text-foreground",
                     )}
                     aria-selected={activeTab === tab.key}
+                    data-tour={`tab-${tab.key}`}
                     id={`patient-tab-${tab.key}`}
                     aria-controls="patient-tabpanel"
                     role="tab"
@@ -667,6 +668,7 @@ export default function WorkspacePatientDetailPage() {
                       patientId={patient.id}
                     />
                   )}
+                  <div data-tour="measurement-form">
                   <PatientAnthropometryTab
                     key={`${workspaceId}:${patient.id}`}
                     patientId={String(patient.id)}
@@ -686,6 +688,7 @@ export default function WorkspacePatientDetailPage() {
                     workspaceName={workspaceName ?? undefined}
                     workspacePatient={patient}
                   />
+                  </div>
                 </div>
               )}
 
@@ -766,7 +769,7 @@ export default function WorkspacePatientDetailPage() {
                         </Button>
                       )}
                       <Button asChild size="sm" className="bg-primary hover:bg-primary/90 text-primary-foreground">
-                        <Link to={`/workspace/patients/${patient.id}/plan/novo${templateId ? `?templateId=${templateId}` : ""}`}>
+                        <Link data-tour="plan-new" to={`/workspace/patients/${patient.id}/plan/novo${templateId ? `?templateId=${templateId}` : ""}`}>
                           <BookOpen size={14} aria-hidden="true" />{templateId ? "Criar plano do modelo" : "Novo plano"}
                         </Link>
                       </Button>
