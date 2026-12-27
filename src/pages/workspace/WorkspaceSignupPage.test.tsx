@@ -55,6 +55,16 @@ describe("WorkspaceSignupPage", () => {
     expect(screen.getByText(/pro@example.test/i)).toBeInTheDocument();
   });
 
+  it("tells every visitor how to proceed if the e-mail already has an account, without confirming it does", async () => {
+    mocks.signUp.mockResolvedValue({ error: null });
+    renderPage();
+    fillForm("password-123", "password-123");
+
+    expect(await screen.findByText(/nenhum link é enviado/i)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Ir para o login" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Redefinir minha senha" })).toHaveAttribute("href", "/workspace/forgot-password");
+  });
+
   it("shows a specific error, not the verification step, when the confirmation e-mail cannot be sent", async () => {
     mocks.signUp.mockResolvedValue({ error: { message: "Error sending confirmation email", status: 500 } });
     renderPage();
