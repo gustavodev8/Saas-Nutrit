@@ -11,13 +11,22 @@ import { SpotlightGuide } from "@/components/workspace/tutorial/SpotlightGuide";
 import { useTutorial } from "@/components/workspace/tutorial/TutorialContext";
 
 const PAGE_TIPS: Record<string, string> = {
-  "/workspace/agenda": "Aqui você acompanha as reservas do agendamento online e as consultas registradas.",
+  "/workspace/agenda":
+    "Aqui você acompanha as reservas do agendamento online e as consultas registradas.",
   "/workspace/modelos": "Salve um plano como modelo e reaproveite com outros pacientes.",
   "/workspace/alimentos": "Consulte os alimentos e os macros que o editor de planos usa.",
 };
 
 /** Anel de progresso dos capítulos. */
-export function ProgressRing({ done, total, size = 44 }: { done: number; total: number; size?: number }) {
+export function ProgressRing({
+  done,
+  total,
+  size = 44,
+}: {
+  done: number;
+  total: number;
+  size?: number;
+}) {
   const still = useReducedMotion();
   return (
     <span className="relative inline-flex items-center justify-center">
@@ -57,7 +66,12 @@ function Confetti() {
             key={index}
             className={cn("absolute h-2 w-2 rounded-sm", colors[index % colors.length])}
             initial={{ x: 0, y: 0, opacity: 1, rotate: 0 }}
-            animate={{ x: Math.cos(angle) * distance, y: Math.sin(angle) * distance + 60, opacity: 0, rotate: 260 }}
+            animate={{
+              x: Math.cos(angle) * distance,
+              y: Math.sin(angle) * distance + 60,
+              opacity: 0,
+              rotate: 260,
+            }}
             transition={{ duration: 1.3, ease: "easeOut", delay: 0.1 }}
           />
         );
@@ -84,7 +98,9 @@ function Welcome() {
         >
           <Sparkles size={28} />
         </motion.span>
-        <DialogTitle className="text-center text-2xl font-extrabold">Boas-vindas ao Nutrit</DialogTitle>
+        <DialogTitle className="text-center text-2xl font-extrabold">
+          Boas-vindas ao Nutrit
+        </DialogTitle>
         <DialogDescription className="text-center">
           Em cinco capítulos curtos você deixa o consultório pronto, usando as telas de verdade.
         </DialogDescription>
@@ -103,13 +119,19 @@ function Welcome() {
                   <Icon size={17} aria-hidden="true" />
                 </span>
                 <span className="text-sm font-semibold">{chapter.title}</span>
-                {tutorial.progress[chapter.id] && <Check size={16} className="ml-auto text-primary" aria-label="Concluído" />}
+                {tutorial.progress[chapter.id] && (
+                  <Check size={16} className="ml-auto text-primary" aria-label="Concluído" />
+                )}
               </motion.li>
             );
           })}
         </ol>
         <div className="flex flex-col gap-2 sm:flex-row-reverse">
-          <button type="button" className={cn(PANEL_PRIMARY_BUTTON, "flex-1")} onClick={() => tutorial.start(tutorial.next!.id)}>
+          <button
+            type="button"
+            className={cn(PANEL_PRIMARY_BUTTON, "flex-1")}
+            onClick={() => tutorial.start(tutorial.next!.id)}
+          >
             Começar agora
           </button>
           <button type="button" className={cn(PANEL_SECONDARY_BUTTON, "flex-1")} onClick={close}>
@@ -154,11 +176,19 @@ function Celebration() {
         </DialogDescription>
         <div className="flex flex-col gap-2 sm:flex-row-reverse">
           {next && (
-            <button type="button" className={cn(PANEL_PRIMARY_BUTTON, "flex-1")} onClick={() => tutorial.start(next.id)}>
+            <button
+              type="button"
+              className={cn(PANEL_PRIMARY_BUTTON, "flex-1")}
+              onClick={() => tutorial.start(next.id)}
+            >
               Continuar
             </button>
           )}
-          <button type="button" className={cn(PANEL_SECONDARY_BUTTON, "flex-1")} onClick={tutorial.closeCelebration}>
+          <button
+            type="button"
+            className={cn(PANEL_SECONDARY_BUTTON, "flex-1")}
+            onClick={tutorial.closeCelebration}
+          >
             {next ? "Depois" : "Fechar"}
           </button>
         </div>
@@ -190,7 +220,12 @@ function Launcher() {
           >
             <div className="flex items-center justify-between gap-2">
               <p className="font-bold">Primeiros passos</p>
-              <button type="button" aria-label="Fechar ajuda" onClick={() => setOpen(false)} className="rounded-md p-1 text-muted-foreground hover:bg-muted">
+              <button
+                type="button"
+                aria-label="Fechar ajuda"
+                onClick={() => setOpen(false)}
+                className="rounded-md p-1 text-muted-foreground hover:bg-muted"
+              >
                 <X size={16} aria-hidden="true" />
               </button>
             </div>
@@ -215,13 +250,17 @@ function Launcher() {
                       <span
                         className={cn(
                           "flex h-6 w-6 shrink-0 items-center justify-center rounded-full border",
-                          isDone ? "border-primary bg-primary text-primary-foreground" : "border-border",
+                          isDone
+                            ? "border-primary bg-primary text-primary-foreground"
+                            : "border-border",
                         )}
                       >
                         {isDone && <Check size={13} strokeWidth={3} aria-hidden="true" />}
                       </span>
                       <span className="flex-1 font-medium">{chapter.title}</span>
-                      <span className="text-xs text-muted-foreground">{isDone ? "Rever" : "Começar"}</span>
+                      <span className="text-xs text-muted-foreground">
+                        {isDone ? "Rever" : "Começar"}
+                      </span>
                     </button>
                   </li>
                 );
@@ -251,7 +290,11 @@ function Launcher() {
         whileHover={still ? undefined : { scale: 1.08 }}
         whileTap={still ? undefined : { scale: 0.95 }}
       >
-        {compact ? <HelpCircle size={24} className="text-primary" aria-hidden="true" /> : <ProgressRing done={done} total={CHAPTERS.length} />}
+        {compact ? (
+          <HelpCircle size={24} className="text-primary" aria-hidden="true" />
+        ) : (
+          <ProgressRing done={done} total={CHAPTERS.length} />
+        )}
       </motion.button>
     </div>
   );
@@ -262,7 +305,8 @@ function PageTip() {
   const { pathname } = useLocation();
   const still = useReducedMotion();
   const tip = PAGE_TIPS[pathname];
-  if (!tutorial || tutorial.active || !tutorial.state.welcomed || tutorial.state.dismissed) return null;
+  if (!tutorial || tutorial.active || !tutorial.state.welcomed || tutorial.state.dismissed)
+    return null;
   if (!tip || tutorial.state.tipsSeen.includes(pathname)) return null;
 
   return (
@@ -272,7 +316,11 @@ function PageTip() {
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: still ? 0 : 0.4 }}
     >
-      <Lightbulb size={18} className="mt-0.5 shrink-0 text-amber-700 dark:text-amber-300" aria-hidden="true" />
+      <Lightbulb
+        size={18}
+        className="mt-0.5 shrink-0 text-amber-700 dark:text-amber-300"
+        aria-hidden="true"
+      />
       <p className="flex-1 text-sm text-foreground">{tip}</p>
       <button
         type="button"
