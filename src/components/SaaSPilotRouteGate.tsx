@@ -14,6 +14,7 @@ export function SaaSPilotRouteGate({ enabled, children }: SaaSPilotRouteGateProp
   }, [enabled]);
 
   const allowedInPilot = pathname === "/"
+    || pathname === "/privacidade"
     || pathname === "/admin"
     || pathname.startsWith("/admin/")
     || pathname === "/workspace"

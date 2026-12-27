@@ -1,3 +1,4 @@
+import { assertValidBirthDate, assertValidPhone } from "@/lib/clinicalValidation";
 import { workspaceSupabase } from "@/lib/workspaceSupabase";
 
 const PATIENT_COLUMNS = "id, workspace_id, name, email, phone, birth_date, gender, occupation, city, created_at, archived_at";
@@ -47,6 +48,8 @@ export interface WorkspacePatientPage {
 type NormalizedPatientInput = Omit<WorkspacePatient, "id" | "workspace_id" | "created_at" | "archived_at">;
 
 function normalizePatientInput(input: WorkspacePatientInput): NormalizedPatientInput {
+  assertValidBirthDate(input.birth_date);
+  assertValidPhone(input.phone);
   return {
     name: input.name.trim(),
     email: input.email.trim() || null,

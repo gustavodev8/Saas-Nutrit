@@ -1,3 +1,4 @@
+import { assertNotFuture } from "@/lib/clinicalValidation";
 import type { MeasurementForm, OfficialAnthropometrySource } from "@/components/admin/anthropometryTypes";
 import type { SkinfoldProtocol } from "@/lib/anthropometryUtils";
 import { buildAnthropometryPayload, toMeasurementRecord } from "@/lib/patientAnthropometry";
@@ -29,6 +30,8 @@ export function validateWorkspaceMeasurementInput(input: WorkspaceMeasurementInp
     throw new Error("Informe uma data válida para a avaliação.");
   }
 
+  assertNotFuture(input.assessment_date, "A data da avaliação não pode estar no futuro.");
+
   const numericFields = Object.entries(input).filter(([field]) => !["assessment_date", "four_component_reference", "notes"].includes(field));
   const numbers = numericFields.map(([, value]) => typeof value === "string" && value.trim() ? Number(value) : undefined);
   if (numbers.some((value) => value !== undefined && !Number.isFinite(value))) {
@@ -43,6 +46,9 @@ export function validateWorkspaceMeasurementInput(input: WorkspaceMeasurementInp
   const bodyFat = valueFor("bio_fat_pct");
   if (weight !== undefined && weight <= 0) throw new Error("O peso deve ser maior que zero.");
   if (height !== undefined && height <= 0) throw new Error("A altura deve ser maior que zero.");
+  if (weight !== undefined && weight > 500) throw new Error("Confira o peso: o máximo aceito é 500 kg.");
+  if (height !== undefined && (height < 30 || height > 260)) throw new Error("Confira a altura: informe em centímetros, entre 30 e 260.");
+  if (numbers.some((value) => value !== undefined && value >= 1000)) throw new Error("Há um valor alto demais. Revise as medidas.");
   if (bodyFat !== undefined && (bodyFat < 0 || bodyFat > 100)) {
     throw new Error("O percentual de gordura deve estar entre 0 e 100.");
   }

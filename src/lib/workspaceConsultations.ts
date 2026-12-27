@@ -1,3 +1,4 @@
+import { assertNotFuture } from "@/lib/clinicalValidation";
 import { workspaceSupabase } from "./workspaceSupabase";
 
 export type ConsultationType   = "inicial" | "retorno" | "avaliacao" | "outro";
@@ -37,6 +38,12 @@ export const CONSULTATION_STATUS_META: Record<ConsultationStatus, { label: strin
   realizada:  { label: "Realizada", cls: "bg-green-50 text-green-700 border border-green-200" },
   cancelada:  { label: "Cancelada", cls: "bg-red-50 text-red-700 border border-red-200"       },
 };
+
+function assertConsultationDate(input: WorkspaceConsultationInput): void {
+  if (input.status === "realizada") {
+    assertNotFuture(input.consulted_at, "Uma consulta realizada não pode ter data no futuro. Use o status Agendada.");
+  }
+}
 
 function handleError(err: { code?: string; message?: string }): Error {
   if (["42P01", "PGRST204", "42501", "PGRST301"].includes(err.code ?? "")) {
@@ -101,6 +108,7 @@ export async function createConsultation(
   patientId: number,
   input: WorkspaceConsultationInput,
 ): Promise<WorkspaceConsultation> {
+  assertConsultationDate(input);
   const { data, error } = await workspaceSupabase
     .from("workspace_consultations")
     .insert({
@@ -125,6 +133,7 @@ export async function updateConsultation(
   id: number,
   input: WorkspaceConsultationInput,
 ): Promise<WorkspaceConsultation> {
+  assertConsultationDate(input);
   const { data, error } = await workspaceSupabase
     .from("workspace_consultations")
     .update({

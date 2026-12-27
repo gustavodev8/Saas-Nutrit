@@ -347,6 +347,18 @@ function buildFoodSearchCandidates(query: string): FoodSearchCandidate[] {
   return candidates;
 }
 
+/** No workspace o catálogo só é legível com a sessão do profissional; anon recebe 401. */
+async function foodReadClient() {
+  try {
+    const { workspaceSupabase } = await import("@/lib/workspaceSupabase");
+    const { data } = await workspaceSupabase.auth.getSession();
+    if (data.session) return workspaceSupabase;
+  } catch {
+    // Sem cliente de workspace (site legado): segue com o cliente padrão.
+  }
+  return supabase;
+}
+
 async function fetchFoodRows(
   candidate: FoodSearchCandidate | undefined,
   category?: string,
@@ -354,8 +366,9 @@ async function fetchFoodRows(
 ): Promise<Array<Record<string, unknown>>> {
   const parsed = parseNormalizedSearchQuery(query);
   const rows: Array<Record<string, unknown>> = [];
+  const client = await foodReadClient();
   for (let from = 0; ; from += FOOD_PAGE_SIZE) {
-    let request = supabase.from(FOOD_TABLE).select("*");
+    let request = client.from(FOOD_TABLE).select("*");
     if (category && category !== "Todos") request = request.eq("category", category);
     // `name_key` is punctuation/diacritic-free. Keep the raw-name fallback for
     // legacy rows whose normalized key has not been populated yet.

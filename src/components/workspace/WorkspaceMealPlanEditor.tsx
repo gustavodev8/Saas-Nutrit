@@ -14,6 +14,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { useUnsavedChangesGuard } from "@/hooks/useUnsavedChangesGuard";
 import { cn } from "@/lib/utils";
 import { PANEL_CARD } from "@/components/workspace/WorkspacePage";
 import {
@@ -137,10 +138,11 @@ export function WorkspaceMealPlanEditor({
   const [showDetails, setShowDetails] = useState(false);
   const [autosaveState, setAutosaveState] = useState<"idle" | "saving" | "saved" | "error">("idle");
   const [lastSavedAt, setLastSavedAt] = useState("");
-  const lastSavedSnapshotRef = useRef<string>("");
+  const lastSavedSnapshotRef = useRef<string>(JSON.stringify(initialPlan));
   const autosaveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const onAutosaveRef = useRef(onAutosave);
   onAutosaveRef.current = onAutosave;
+  useUnsavedChangesGuard(JSON.stringify(draft) !== lastSavedSnapshotRef.current);
   const summary = useMemo(() => summarizeWorkspaceMealPlan(draft), [draft]);
   const mainTotals = useMemo(
     () =>
@@ -237,6 +239,7 @@ export function WorkspaceMealPlanEditor({
     setError("");
     try {
       await onSave(draft);
+      lastSavedSnapshotRef.current = JSON.stringify(draft);
     } catch (saveError) {
       setError(saveError instanceof Error ? saveError.message : "Não foi possível salvar o plano.");
     }

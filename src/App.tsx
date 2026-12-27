@@ -28,6 +28,7 @@ const PaymentSuccess = lazy(() => import("./pages/PaymentSuccess"));
 const PaymentPending = lazy(() => import("./pages/PaymentPending"));
 const PaymentFailure = lazy(() => import("./pages/PaymentFailure"));
 const PrivacidadePage = lazy(() => import("./pages/PrivacidadePage"));
+const NutritPrivacyPage = lazy(() => import("./pages/NutritPrivacyPage"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 
 const AdminLogin = lazy(() => import("./pages/AdminLogin"));
@@ -182,7 +183,7 @@ const App = () => (
                 <Route path="/loja" element={<LojaPage />} />
                 <Route path="/blog" element={<Blog />} />
                 <Route path="/blog/:slug" element={<BlogPost />} />
-                <Route path="/privacidade" element={<PrivacidadePage />} />
+                <Route path="/privacidade" element={isSaaSPilotMode ? <NutritPrivacyPage /> : <PrivacidadePage />} />
                 <Route path="/produto/:id" element={<ProdutoPage />} />
                 {/* Patient portal */}
                 <Route path="/portal" element={<PatientPortalRoot />}>

@@ -224,6 +224,10 @@ export default function WorkspacePatientDetailPage() {
     : null;
   scopeRef.current = scope;
   const patient = snapshot.scope === scope ? snapshot.patient : null;
+  const [anamnesisOpenedFor, setAnamnesisOpenedFor] = useState<number | null>(null);
+  useEffect(() => {
+    if (activeTab === "anamnese" && patient) setAnamnesisOpenedFor(patient.id);
+  }, [activeTab, patient]);
   const patientWorkspaceId = patient?.workspace_id ?? null;
   const workspaceName = workspaceNameSnapshot.workspaceId === workspaceId ? workspaceNameSnapshot.name : null;
   const workspaceProfileReady = workspaceNameSnapshot.workspaceId === workspaceId;
@@ -642,12 +646,15 @@ export default function WorkspacePatientDetailPage() {
               )}
 
               {/* ── Anamnese ── */}
-              {activeTab === "anamnese" && (
-                <WorkspaceAnamnesisForm
-                  key={`${workspaceId}:${patient.id}:anamnesis`}
-                  workspaceId={workspaceId ?? ""}
-                  patient={patient}
-                />
+              {/* Depois de aberta fica montada, para não perder o que foi digitado ao trocar de aba. */}
+              {(activeTab === "anamnese" || anamnesisOpenedFor === patient.id) && (
+                <div hidden={activeTab !== "anamnese"}>
+                  <WorkspaceAnamnesisForm
+                    key={`${workspaceId}:${patient.id}:anamnesis`}
+                    workspaceId={workspaceId ?? ""}
+                    patient={patient}
+                  />
+                </div>
               )}
 
               {/* ── Medidas ── */}

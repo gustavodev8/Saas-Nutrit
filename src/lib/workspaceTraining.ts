@@ -125,12 +125,17 @@ export async function fetchWorkspaceTrainingPlans(
   return (data ?? []) as WorkspaceTrainingPlan[];
 }
 
+function assertPlanName(name: string): void {
+  if (!name.trim()) throw new Error("Informe o nome do plano de treino.");
+}
+
 export async function createWorkspaceTrainingPlan(
   workspaceId: string,
   patientId: number,
   input: WorkspaceTrainingPlanInput,
 ): Promise<WorkspaceTrainingPlan> {
   assertScope(workspaceId, patientId);
+  assertPlanName(input.name);
   const { data, error } = await workspaceSupabase
     .from("workspace_training_plans")
     .insert({
@@ -154,6 +159,7 @@ export async function updateWorkspaceTrainingPlan(
   planId: number,
   input: WorkspaceTrainingPlanInput,
 ): Promise<WorkspaceTrainingPlan> {
+  assertPlanName(input.name);
   const { data, error } = await workspaceSupabase
     .from("workspace_training_plans")
     .update({
