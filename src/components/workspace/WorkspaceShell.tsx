@@ -5,8 +5,8 @@ import {
   CalendarDays,
   ChevronLeft,
   ChevronRight,
-  Home,
-  LayoutDashboard,
+  LayoutGrid,
+  Leaf,
   LogOut,
   Menu,
   Moon,
@@ -19,6 +19,7 @@ import { Link, NavLink, Outlet } from "react-router-dom";
 import { cn } from "@/lib/utils";
 import { useWorkspaceAuth } from "@/contexts/WorkspaceAuthContext";
 import { WorkspacePaywall } from "@/components/workspace/WorkspacePaywall";
+import { WorkspaceBrand } from "@/components/workspace/WorkspaceBrand";
 import { TutorialProvider } from "@/components/workspace/tutorial/TutorialContext";
 import { TutorialOverlay } from "@/components/workspace/tutorial/TutorialOverlay";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
@@ -41,7 +42,10 @@ const navCls = (isActive: boolean, collapsed: boolean) =>
     "flex min-h-11 items-center gap-3 rounded-xl px-3 py-2 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
     collapsed && "justify-center px-0",
     isActive
-      ? "bg-[#e3f1e8] text-primary dark:bg-emerald-400/15 dark:text-emerald-200"
+      ? cn(
+          "bg-[#e3f1e8] text-primary dark:bg-emerald-400/15 dark:text-emerald-200",
+          !collapsed && "after:ml-auto after:h-1.5 after:w-1.5 after:rounded-full after:bg-[#f2936f]",
+        )
       : "text-muted-foreground hover:bg-muted hover:text-foreground dark:hover:bg-white/5",
   );
 
@@ -131,7 +135,7 @@ export default function WorkspaceShell() {
   };
 
   const navItems: NavItem[] = [
-    { to: "/workspace", end: true, label: "Início", Icon: Home },
+    { to: "/workspace", end: true, label: "Início", Icon: LayoutGrid },
     { to: "/workspace/patients", label: "Pacientes", Icon: UsersRound },
     {
       to: "/workspace/agenda",
@@ -164,8 +168,9 @@ export default function WorkspaceShell() {
             className="flex w-[min(85vw,20rem)] flex-col gap-0 overflow-y-auto p-0 md:hidden"
           >
             <div className="border-b px-5 py-5">
-              <SheetTitle className="text-left text-lg font-extrabold tracking-tight text-primary">nutrit.</SheetTitle>
-              <p className="text-xs text-muted-foreground">Área clínica</p>
+              <SheetTitle className="text-left">
+                <WorkspaceBrand />
+              </SheetTitle>
             </div>
             <nav className="flex flex-1 flex-col gap-1 px-3 py-4" aria-label="Navegação móvel">
               {navItems.map(({ to, end, label, Icon, badge }) => (
@@ -232,19 +237,16 @@ export default function WorkspaceShell() {
               collapsed && "justify-center px-0",
             )}
           >
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-sm">
-              <LayoutDashboard size={17} />
-            </span>
-            {!collapsed && (
-              <div className="leading-tight">
-                <p className="text-base font-extrabold tracking-tight text-primary dark:text-emerald-300">nutrit.</p>
-                <p className="text-[10px] text-muted-foreground">Área clínica</p>
-              </div>
-            )}
+            <WorkspaceBrand compact={collapsed} />
           </div>
 
           {/* Nav */}
           <nav className="flex flex-col gap-1 px-2 py-3 flex-1" aria-label="Navegação">
+            {!collapsed && (
+              <p className="px-3 pb-1 pt-2 text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+                Workspace
+              </p>
+            )}
             {navItems.map(({ to, end, label, Icon, badge }) => {
               const link = (
                 <NavLink
@@ -278,6 +280,17 @@ export default function WorkspaceShell() {
               return link;
             })}
           </nav>
+
+          {!collapsed && (
+            <div className="mx-3 mb-3 hidden rounded-2xl border border-primary/15 bg-[#f0f8f3] p-3 dark:border-emerald-400/20 dark:bg-emerald-400/10 [@media(min-height:720px)]:block">
+              <p className="flex items-center gap-1.5 text-xs font-bold text-primary dark:text-emerald-200">
+                <Leaf size={14} aria-hidden="true" /> Cuidado que organiza
+              </p>
+              <p className="mt-1 text-xs text-muted-foreground">
+                Seus planos, pacientes e rotina em um só lugar.
+              </p>
+            </div>
+          )}
 
           {/* User + logout */}
           <div

@@ -5,7 +5,7 @@
  * Contém: FoodRow, MealSection, helpers de cálculo e constantes de UI.
  */
 
-import { useState, useEffect, useMemo, useRef } from "react";
+import { useState, useEffect, useMemo, useRef, type ReactNode } from "react";
 import { Plus, Trash2, MessageSquare, ArrowLeftRight, Sparkles, X, NotebookPen, ChevronUp, ChevronDown, ChevronLeft, ChevronRight, LayoutList } from "lucide-react";
 import { FoodSearchInput } from "@/components/admin/FoodSearchInput";
 import { SmartSubstituteModal } from "@/components/admin/SmartSubstituteModal";
@@ -245,7 +245,7 @@ export function FoodRow({
         </td>
 
         {/* Alimento */}
-        <td className="py-1.5 pr-3 align-middle" style={{ minWidth: 220 }}>
+        <td className="py-1.5 pr-3 align-middle" style={{ minWidth: 160 }}>
           <FoodSearchInput
             storageScope={storageScope}
             value={food.food_name}
@@ -260,13 +260,13 @@ export function FoodRow({
         </td>
 
         {/* Quantidade + Unidade */}
-        <td className="py-1.5 pr-3 w-48 align-middle">
+        <td className="py-1.5 pr-3 w-40 align-middle">
           <div className="flex">
             <input
               type="number" min={0} step="any" placeholder="—"
               value={food.quantity !== undefined ? String(food.quantity) : ""}
               onChange={(e) => handleQty(e.target.value)}
-              className="h-8 w-20 bg-transparent border border-border/60 rounded-l border-r-0 px-2 text-sm text-right tabular-nums focus:outline-none focus:z-10 focus:ring-1 focus:ring-ring focus:border-primary"
+              className="h-8 w-16 bg-transparent border border-border/60 rounded-l border-r-0 px-2 text-sm text-right tabular-nums focus:outline-none focus:z-10 focus:ring-1 focus:ring-ring focus:border-primary"
             />
             <select
               value={food.unit ?? "g"}
@@ -403,6 +403,7 @@ async function getRules(): Promise<SubstitutionRule[]> {
 
 export function MealSection({
   meal, idx, onUpdate, onRemove, targetCalories, resetKey, onImportPreset, storageScope,
+  appearance, headerActions,
 }: {
   meal: EditorMeal; idx: number;
   onUpdate: (m: EditorMeal) => void;
@@ -411,7 +412,11 @@ export function MealSection({
   resetKey?: string | number;
   onImportPreset?: (targetKey: string) => void;
   storageScope?: string;
+  /** Visual da área clínica; sem isto o painel antigo fica como está. */
+  appearance?: "workspace";
+  headerActions?: ReactNode;
 }) {
+  const workspace = appearance === "workspace";
   const alternatives  = meal.alternative_meals ?? [];
   const totalOptions  = alternatives.length + 1; // principal + substitutas
 
@@ -542,12 +547,26 @@ export function MealSection({
   const presetImportTargetKey = isMain ? `meal:${idx}` : `alternative:${idx}:${clampedIdx - 1}`;
 
   return (
-    <div className={`group relative overflow-hidden rounded-2xl border border-border/60 border-l-[5px] bg-card shadow-sm transition-shadow hover:shadow-md ${borderCls}`}>
-      <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-transparent via-primary/40 to-transparent opacity-70" />
+    <div
+      className={cn(
+        "group relative overflow-hidden border shadow-sm",
+        workspace
+          ? "rounded-3xl border-border/80 bg-background dark:border-white/15 dark:bg-[#20332b]"
+          : cn("rounded-2xl border-border/60 border-l-[5px] bg-card transition-shadow hover:shadow-md", borderCls),
+      )}
+    >
+      {!workspace && (
+        <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-transparent via-primary/40 to-transparent opacity-70" />
+      )}
 
       {/* Header */}
-      <div className="flex flex-col gap-4 border-b border-border/50 bg-gradient-to-r from-background via-muted/20 to-background px-5 py-4 sm:flex-row sm:items-start sm:justify-between">
-        <div className="flex items-start gap-3 min-w-0 flex-1">
+      <div
+        className={cn(
+          "flex flex-col gap-4 border-b border-border/50 px-5 py-4 sm:flex-row sm:flex-wrap sm:items-start sm:justify-between",
+          !workspace && "bg-gradient-to-r from-background via-muted/20 to-background",
+        )}
+      >
+        <div className={cn("flex items-start gap-3 min-w-0 flex-1", workspace && "sm:min-w-[16rem]")}>
           <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-border/70 bg-background/90 shadow-sm">
             <span className="text-xs font-black tabular-nums text-muted-foreground/80 select-none">
               {String(idx + 1).padStart(2, "0")}
@@ -614,7 +633,8 @@ export function MealSection({
           </div>
         </div>
 
-        <div className="flex items-start gap-3 sm:justify-end">
+        <div className="flex flex-wrap items-start gap-3 sm:justify-end">
+          {headerActions && <div className="flex gap-1">{headerActions}</div>}
           <div className="hidden sm:flex flex-col items-end gap-1">
             <input
               type="text"
@@ -675,7 +695,7 @@ export function MealSection({
             <tr className="border-b border-border/40 bg-muted/20">
               <th className="pl-5 pr-3 py-2 text-left text-[10px] font-bold uppercase tracking-[0.18em] text-muted-foreground/50 w-8">#</th>
               <th className="py-2 pr-3 text-left text-[10px] font-bold uppercase tracking-[0.18em] text-muted-foreground/50">Alimento</th>
-              <th className="py-2 pr-3 text-left text-[10px] font-bold uppercase tracking-[0.18em] text-muted-foreground/50 w-48">Qtd / Un.</th>
+              <th className="py-2 pr-3 text-left text-[10px] font-bold uppercase tracking-[0.18em] text-muted-foreground/50 w-40">Qtd / Un.</th>
               <th className="hidden sm:table-cell py-2 pr-3 text-right text-[10px] font-bold uppercase tracking-[0.18em] text-muted-foreground/50 w-16">kcal</th>
               <th className="hidden sm:table-cell py-2 pr-3 text-right text-[10px] font-bold uppercase tracking-[0.18em] text-muted-foreground/50 w-16">Prot. g</th>
               <th className="hidden sm:table-cell py-2 pr-3 text-right text-[10px] font-bold uppercase tracking-[0.18em] text-muted-foreground/50 w-16">Carb. g</th>
@@ -711,7 +731,7 @@ export function MealSection({
           {foods.length > 0 && (
             <tfoot>
               <tr className="border-t border-border/50 bg-muted/20">
-                <td colSpan={4} className="pl-5 py-2 text-xs font-semibold uppercase tracking-[0.18em] text-muted-foreground/60">
+                <td colSpan={3} className="pl-5 py-2 text-xs font-semibold uppercase tracking-[0.18em] text-muted-foreground/60">
                   <span className="sm:hidden">{n0(totals.cal)} kcal</span>
                   <span className="hidden sm:inline">Subtotal</span>
                 </td>
