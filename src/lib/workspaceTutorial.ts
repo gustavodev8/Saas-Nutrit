@@ -51,8 +51,16 @@ export const CHAPTERS: Chapter[] = [
     summary: "O histórico de atendimentos fica na ficha do paciente.",
     badge: "Primeira consulta",
     steps: [
-      { target: "tab-consultas", title: "Aba Consultas", text: "Abra as consultas deste paciente." },
-      { target: "consultation-new", title: "Nova consulta", text: "Clique para registrar o atendimento." },
+      {
+        target: "tab-consultas",
+        title: "Aba Consultas",
+        text: "Abra as consultas deste paciente.",
+      },
+      {
+        target: "consultation-new",
+        title: "Nova consulta",
+        text: "Clique para registrar o atendimento.",
+      },
       {
         target: "consultation-form",
         title: "Dados da consulta",
@@ -66,7 +74,11 @@ export const CHAPTERS: Chapter[] = [
     summary: "Peso e medidas viram gráficos de evolução.",
     badge: "Primeira avaliação",
     steps: [
-      { target: "tab-medidas", title: "Aba Medidas", text: "É aqui que ficam as avaliações físicas." },
+      {
+        target: "tab-medidas",
+        title: "Aba Medidas",
+        text: "É aqui que ficam as avaliações físicas.",
+      },
       {
         target: "measurement-form",
         title: "Peso e medidas",

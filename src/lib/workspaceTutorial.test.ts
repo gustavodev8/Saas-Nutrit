@@ -13,6 +13,7 @@ import {
   saveTutorialState,
   type TutorialProgress,
 } from "@/lib/workspaceTutorial";
+import { placeCard } from "./tutorialPlacement";
 
 const EMPTY: TutorialProgress = {
   profile: false,
@@ -85,5 +86,30 @@ describe("tutorial do workspace", () => {
   it("ignora um estado salvo corrompido", () => {
     localStorage.setItem("workspace_tutorial_ws", "{quebrado");
     expect(loadTutorialState("ws")).toBeNull();
+  });
+});
+
+describe("placeCard", () => {
+  const desktop = { width: 1365, height: 640 };
+  const card = { width: 320, height: 240 };
+
+  it("fica ao lado quando há espaço", () => {
+    const box = { top: 100, left: 220, width: 500, height: 300 };
+    expect(placeCard(box, desktop, card)).toEqual({ top: 100, left: 736 });
+  });
+
+  it("vai para baixo do destaque quando os lados não cabem", () => {
+    const box = { top: 40, left: 220, width: 1110, height: 200 };
+    expect(placeCard(box, desktop, card)).toEqual({ top: 256, left: 220 });
+  });
+
+  it("sobe para cima do formulário quando cabe", () => {
+    const box = { top: 273, left: 220, width: 1110, height: 500 };
+    expect(placeCard(box, desktop, card)).toEqual({ top: 17, left: 220 });
+  });
+
+  it("encolhe no topo quando não há espaço sem cobrir o destaque", () => {
+    const box = { top: 120, left: 220, width: 1110, height: 600 };
+    expect(placeCard(box, desktop, card)).toBe("compact");
   });
 });

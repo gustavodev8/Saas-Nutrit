@@ -1,5 +1,13 @@
 import { motion, useReducedMotion } from "framer-motion";
-import { Activity, CalendarDays, Check, UserPlus, UserRound, Utensils, type LucideIcon } from "lucide-react";
+import {
+  Activity,
+  CalendarDays,
+  Check,
+  UserPlus,
+  UserRound,
+  Utensils,
+  type LucideIcon,
+} from "lucide-react";
 import type { ChapterId } from "@/lib/workspaceTutorial";
 
 export const CHAPTER_ICONS: Record<ChapterId, LucideIcon> = {
@@ -33,12 +41,17 @@ export function ChapterDemo({ chapter }: { chapter: ChapterId }) {
       </motion.span>
       <div className="flex-1 space-y-2">
         {LINES.map((width, index) => (
-          <div key={width} className={`h-2.5 overflow-hidden rounded-full bg-white/80 dark:bg-white/10 ${width}`}>
+          <div
+            key={width}
+            className={`h-2.5 overflow-hidden rounded-full bg-white/80 dark:bg-white/10 ${width}`}
+          >
             <motion.div
               className="h-full origin-left rounded-full bg-primary/50 dark:bg-emerald-300/50"
               initial={{ scaleX: still ? 1 : 0 }}
               animate={still ? { scaleX: 1 } : { scaleX: [0, 1, 1] }}
-              transition={still ? { duration: 0 } : { ...loop, delay: index * 0.35, times: [0, 0.35, 1] }}
+              transition={
+                still ? { duration: 0 } : { ...loop, delay: index * 0.35, times: [0, 0.35, 1] }
+              }
             />
           </div>
         ))}

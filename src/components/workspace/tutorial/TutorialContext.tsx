@@ -1,4 +1,13 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import {
   CHAPTERS,
@@ -40,7 +49,13 @@ export function useTutorial(): TutorialApi | null {
 
 const byId = (id: ChapterId | null) => CHAPTERS.find((chapter) => chapter.id === id) ?? null;
 
-export function TutorialProvider({ workspaceId, children }: { workspaceId: string | null; children: ReactNode }) {
+export function TutorialProvider({
+  workspaceId,
+  children,
+}: {
+  workspaceId: string | null;
+  children: ReactNode;
+}) {
   const navigate = useNavigate();
   const location = useLocation();
   const [progress, setProgress] = useState<TutorialProgress | null>(null);

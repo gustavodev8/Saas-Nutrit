@@ -34,10 +34,16 @@ export function WorkspaceOnboarding() {
       <div className="flex items-start gap-4">
         <ProgressRing done={done} total={CHAPTERS.length} size={64} />
         <div className="min-w-0">
-          <p className="text-xs font-semibold text-primary dark:text-emerald-300">Seu próximo passo</p>
+          <p className="text-xs font-semibold text-primary dark:text-emerald-300">
+            Seu próximo passo
+          </p>
           <h2 className="text-lg font-bold text-foreground">{next.title}</h2>
           <p className="mt-1 text-sm text-muted-foreground">{next.summary}</p>
-          <button type="button" onClick={() => tutorial.start(next.id)} className={cn(PANEL_PRIMARY_BUTTON, "mt-3")}>
+          <button
+            type="button"
+            onClick={() => tutorial.start(next.id)}
+            className={cn(PANEL_PRIMARY_BUTTON, "mt-3")}
+          >
             Mostrar como <ArrowRight size={15} aria-hidden="true" />
           </button>
         </div>
