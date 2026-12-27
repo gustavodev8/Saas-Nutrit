@@ -174,6 +174,7 @@ export function WorkspaceConsultasTab({ workspaceId, patient }: Props) {
         </div>
         <button
           type="button"
+          data-tour="consultation-new"
           onClick={showForm ? cancelForm : openCreate}
           className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-3 py-2 text-xs font-semibold text-primary-foreground hover:bg-primary/90 transition-colors"
         >
@@ -184,6 +185,7 @@ export function WorkspaceConsultasTab({ workspaceId, patient }: Props) {
       {/* Form */}
       {showForm && (
         <form
+          data-tour="consultation-form"
           onSubmit={handleSubmit}
           className="rounded-xl border border-border bg-primary/5 p-4 space-y-4"
         >
