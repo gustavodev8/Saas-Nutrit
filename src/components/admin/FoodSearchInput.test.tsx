@@ -118,4 +118,22 @@ describe("FoodSearchInput search requests", () => {
     });
     expect(mocks.fetchCustomFoods).toHaveBeenCalledWith("workspace-a");
   });
+
+  it("ignores the answer of an older search that arrives late", async () => {
+    let finishOlder: (foods: unknown[]) => void = () => {};
+    mocks.searchFoodsInSupabase.mockReset()
+      .mockImplementationOnce(() => new Promise((resolve) => { finishOlder = resolve; }))
+      .mockResolvedValue([food({ name: "Arroz integral" })]);
+    render(<FoodSearchInput value="" onSelect={vi.fn()} onCustomName={vi.fn()} />);
+    const input = screen.getByPlaceholderText("Buscar alimento...");
+
+    fireEvent.change(input, { target: { value: "ar" } });
+    fireEvent.change(input, { target: { value: "arroz" } });
+    expect(await screen.findByText("Arroz integral")).toBeVisible();
+
+    await act(async () => { finishOlder([food({ name: "Óleo para tempero" })]); });
+
+    expect(screen.queryByText("Óleo para tempero")).not.toBeInTheDocument();
+    expect(screen.getByText("Arroz integral")).toBeVisible();
+  });
 });

@@ -46,7 +46,7 @@ const VISIBLE_TABS = TABS.filter((tab) => tab.key !== "portal" || !isSaaSPilotMo
 
 export function getInitialWorkspaceSettingsTab(searchParams: URLSearchParams): TabKey {
   const requestedTab = searchParams.get("tab");
-  const matchedTab = TABS.find((tab) => tab.key === requestedTab);
+  const matchedTab = VISIBLE_TABS.find((tab) => tab.key === requestedTab);
   if (matchedTab) return matchedTab.key;
   return searchParams.get("subscribed") === "1" ? "plano" : "perfil";
 }
