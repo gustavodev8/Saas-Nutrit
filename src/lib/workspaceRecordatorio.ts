@@ -1,3 +1,4 @@
+import { assertNotFuture } from "@/lib/clinicalValidation";
 import { workspaceSupabase } from "./workspaceSupabase";
 
 export interface RecallMeal {
@@ -75,11 +76,20 @@ export async function fetchPatientRecalls(
   }));
 }
 
+function assertRecallInput(input: WorkspaceRecallInput): void {
+  assertNotFuture(input.recall_date, "A data do recordatório não pode estar no futuro.");
+  const tooHigh = input.meals.some(
+    (meal) => (meal.kcal ?? 0) > 20000 || [meal.protein_g, meal.carbs_g, meal.fat_g].some((value) => (value ?? 0) > 2000),
+  );
+  if (tooHigh) throw new Error("Há um valor alto demais. Revise as calorias e os macros.");
+}
+
 export async function createRecall(
   workspaceId: string,
   patientId: number,
   input: WorkspaceRecallInput,
 ): Promise<WorkspaceDietaryRecall> {
+  assertRecallInput(input);
   const meals = input.meals.filter((m) => m.description.trim() || m.kcal != null);
   const payload = {
     workspace_id:    workspaceId,
@@ -108,6 +118,7 @@ export async function updateRecall(
   id: number,
   input: WorkspaceRecallInput,
 ): Promise<WorkspaceDietaryRecall> {
+  assertRecallInput(input);
   const meals = input.meals.filter((m) => m.description.trim() || m.kcal != null);
   const payload = {
     recall_date:     input.recall_date,

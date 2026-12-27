@@ -224,6 +224,10 @@ export default function WorkspacePatientDetailPage() {
     : null;
   scopeRef.current = scope;
   const patient = snapshot.scope === scope ? snapshot.patient : null;
+  const [anamnesisOpenedFor, setAnamnesisOpenedFor] = useState<number | null>(null);
+  useEffect(() => {
+    if (activeTab === "anamnese" && patient) setAnamnesisOpenedFor(patient.id);
+  }, [activeTab, patient]);
   const patientWorkspaceId = patient?.workspace_id ?? null;
   const workspaceName = workspaceNameSnapshot.workspaceId === workspaceId ? workspaceNameSnapshot.name : null;
   const workspaceProfileReady = workspaceNameSnapshot.workspaceId === workspaceId;
@@ -432,7 +436,7 @@ export default function WorkspacePatientDetailPage() {
                 <span>›</span>
                 <span className="text-foreground">{patient.name}</span>
                 <span>›</span>
-                <span className="capitalize">{activeTab}</span>
+                <span>{TABS.find((tab) => tab.key === activeTab)?.label}</span>
               </nav>
               <div className="flex flex-wrap items-center gap-4">
                 <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#e3f1e8] text-primary font-semibold text-lg select-none dark:bg-emerald-400/15 dark:text-emerald-200">
@@ -642,12 +646,15 @@ export default function WorkspacePatientDetailPage() {
               )}
 
               {/* ── Anamnese ── */}
-              {activeTab === "anamnese" && (
-                <WorkspaceAnamnesisForm
-                  key={`${workspaceId}:${patient.id}:anamnesis`}
-                  workspaceId={workspaceId ?? ""}
-                  patient={patient}
-                />
+              {/* Depois de aberta fica montada, para não perder o que foi digitado ao trocar de aba. */}
+              {(activeTab === "anamnese" || anamnesisOpenedFor === patient.id) && (
+                <div hidden={activeTab !== "anamnese"}>
+                  <WorkspaceAnamnesisForm
+                    key={`${workspaceId}:${patient.id}:anamnesis`}
+                    workspaceId={workspaceId ?? ""}
+                    patient={patient}
+                  />
+                </div>
               )}
 
               {/* ── Medidas ── */}

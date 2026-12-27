@@ -256,7 +256,8 @@ export default function WorkspaceSignupPage() {
           </form>
 
           <p className="mt-5 border-t border-border/70 pt-4 text-center text-xs leading-5 text-muted-foreground dark:text-zinc-300">
-            Ao criar sua conta você concorda com os nossos termos de uso. O período gratuito de 30
+            Ao criar sua conta você concorda com os nossos{" "}
+            <Link to="/termos" target="_blank" rel="noopener noreferrer" className="underline underline-offset-4">termos de uso</Link>. O período gratuito de 30
             dias começa após a confirmação do e-mail.
           </p>
         </WorkspaceAuthLayout>

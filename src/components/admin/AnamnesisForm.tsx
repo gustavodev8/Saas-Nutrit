@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from "react";
 import { AlertTriangle, CheckCircle2, ChevronDown, Clock3, Loader2, Save, Target, Salad, Dumbbell, Moon, Stethoscope, FlaskConical } from "lucide-react";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
+import { useUnsavedChangesGuard } from "@/hooks/useUnsavedChangesGuard";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
@@ -281,6 +282,7 @@ export function AnamnesisForm({
   };
 
   const hasChanges = JSON.stringify(sd) !== savedSignature;
+  useUnsavedChangesGuard(!loading && hasChanges);
   const filledCount = Object.entries(sd).filter(([, value]) => {
     if (typeof value === "boolean") return value;
     return String(value ?? "").trim().length > 0;

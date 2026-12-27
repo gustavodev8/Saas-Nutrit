@@ -96,13 +96,24 @@ export function summarizeWorkspaceMealPlan(plan: WorkspaceMealPlanInput): Worksp
     target_fat_g: plan.target_fat_g,
   };
 
-  return {
-    totals,
-    alerts: generateMealPlanConsistencyAlerts({
-      plan: consistencyPlan,
-      meals,
-      mealTargets,
-      macroGoals,
-    }),
-  };
+  const withoutCalories = plan.meals
+    .flatMap((meal) => meal.foods ?? [])
+    .filter((food) => food.food_name?.trim() && food.kcal_per_100g == null && food.calories == null)
+    .map((food) => food.food_name.trim());
+  const alerts = generateMealPlanConsistencyAlerts({
+    plan: consistencyPlan,
+    meals,
+    mealTargets,
+    macroGoals,
+  });
+  if (withoutCalories.length) {
+    alerts.unshift({
+      id: "foods-without-calories",
+      type: "warning",
+      category: "Alimentos sem calorias",
+      message: `${withoutCalories.join(", ")}: escolha o alimento na lista da busca para calcular.`,
+    });
+  }
+
+  return { totals, alerts };
 }

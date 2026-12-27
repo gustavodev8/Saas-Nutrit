@@ -1,3 +1,4 @@
+import { isSaaSPilotModeEnabled } from "@/lib/saasPilotMode";
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Eye, EyeOff, Leaf, Lock, Mail } from "lucide-react";
@@ -58,7 +59,9 @@ const AdminLogin = () => {
             </div>
             <div>
               <h1 className="font-display text-2xl font-bold text-foreground">Painel Admin</h1>
-              <p className="mt-1 text-sm text-muted-foreground">NutriVida - Gestão de Conteúdo</p>
+              <p className="mt-1 text-sm text-muted-foreground">
+                {isSaaSPilotModeEnabled(import.meta.env.VITE_SAAS_PILOT_MODE) ? "Nutrit" : "NutriVida"} - Gestão de Conteúdo
+              </p>
             </div>
           </div>
 

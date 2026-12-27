@@ -1,3 +1,4 @@
+import { isSaaSPilotModeEnabled } from "@/lib/saasPilotMode";
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { ArrowRight, Building2, CalendarDays, Check, CreditCard, Loader2, Mail, Palette, PenLine, Settings, Shield, Trash2, Upload, User, Users } from "lucide-react";
 import { WorkspaceBookingSettingsTab } from "@/components/workspace/WorkspaceBookingSettingsTab";
@@ -40,6 +41,8 @@ const TABS: { key: TabKey; label: string; icon: React.ReactNode }[] = [
   { key: "agendamentos", label: "Agendamentos",  icon: <CalendarDays size={15} aria-hidden="true" /> },
   { key: "plano",        label: "Plano",         icon: <CreditCard   size={15} aria-hidden="true" /> },
 ];
+// O portal do paciente fica desligado no SaaS; a aba só aparece no site legado.
+const VISIBLE_TABS = TABS.filter((tab) => tab.key !== "portal" || !isSaaSPilotModeEnabled(import.meta.env.VITE_SAAS_PILOT_MODE));
 
 export function getInitialWorkspaceSettingsTab(searchParams: URLSearchParams): TabKey {
   const requestedTab = searchParams.get("tab");
@@ -823,7 +826,7 @@ export default function WorkspaceSettingsPage() {
 
         <div className="overflow-x-auto">
           <nav className="flex min-w-max gap-2 rounded-full border border-border/80 bg-background p-1.5 dark:border-white/15 dark:bg-[#20332b]" aria-label="Seções">
-            {TABS.map((tab) => (
+            {VISIBLE_TABS.map((tab) => (
               <button
                 key={tab.key}
                 type="button"

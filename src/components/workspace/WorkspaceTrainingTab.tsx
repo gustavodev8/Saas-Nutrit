@@ -1,3 +1,4 @@
+import { isSaaSPilotModeEnabled } from "@/lib/saasPilotMode";
 import {
   useCallback, useEffect, useMemo, useRef, useState,
   type FormEvent,
@@ -783,67 +784,69 @@ function PlanDetail({
       )}
 
       {/* Portal do paciente */}
-      <div className="rounded-lg border bg-background p-4">
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div className="flex items-start gap-3">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
-              <Smartphone size={17} />
-            </div>
-            <div className="space-y-1">
-              <div className="flex items-center gap-2 flex-wrap">
-                <h3 className="text-sm font-semibold">Portal do paciente</h3>
-                {isPublished ? (
-                  <span className="inline-flex items-center gap-1 rounded-full border border-border bg-primary/10 px-2 py-0.5 text-[11px] font-medium text-primary">
-                    <CheckCircle2 size={11} />No portal
-                  </span>
-                ) : (
-                  <span className="inline-flex items-center rounded-full border px-2 py-0.5 text-[11px] font-medium text-muted-foreground">
-                    Não publicada
-                  </span>
-                )}
-                {hasUnpublishedChanges && (
-                  <span className="inline-flex items-center gap-1 rounded-full border border-amber-300 bg-amber-50 px-2 py-0.5 text-[11px] font-medium text-amber-700">
-                    <AlertTriangle size={11} />Alterações não publicadas
-                  </span>
-                )}
+      {!isSaaSPilotModeEnabled(import.meta.env.VITE_SAAS_PILOT_MODE) && (
+        <div className="rounded-lg border bg-background p-4">
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div className="flex items-start gap-3">
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                <Smartphone size={17} />
               </div>
-              <p className="text-xs text-muted-foreground">
-                {isPublished
-                  ? hasUnpublishedChanges
-                    ? `Publicada em ${publishedAtLabel}. Republique para enviar as últimas alterações ao paciente.`
-                    : `Publicada em ${publishedAtLabel}. O paciente vê esta ficha e registra as sessões no portal.`
-                  : "Publique para que o paciente veja a ficha e registre os treinos no portal."}
-              </p>
+              <div className="space-y-1">
+                <div className="flex items-center gap-2 flex-wrap">
+                  <h3 className="text-sm font-semibold">Portal do paciente</h3>
+                  {isPublished ? (
+                    <span className="inline-flex items-center gap-1 rounded-full border border-border bg-primary/10 px-2 py-0.5 text-[11px] font-medium text-primary">
+                      <CheckCircle2 size={11} />No portal
+                    </span>
+                  ) : (
+                    <span className="inline-flex items-center rounded-full border px-2 py-0.5 text-[11px] font-medium text-muted-foreground">
+                      Não publicada
+                    </span>
+                  )}
+                  {hasUnpublishedChanges && (
+                    <span className="inline-flex items-center gap-1 rounded-full border border-amber-300 bg-amber-50 px-2 py-0.5 text-[11px] font-medium text-amber-700">
+                      <AlertTriangle size={11} />Alterações não publicadas
+                    </span>
+                  )}
+                </div>
+                <p className="text-xs text-muted-foreground">
+                  {isPublished
+                    ? hasUnpublishedChanges
+                      ? `Publicada em ${publishedAtLabel}. Republique para enviar as últimas alterações ao paciente.`
+                      : `Publicada em ${publishedAtLabel}. O paciente vê esta ficha e registra as sessões no portal.`
+                    : "Publique para que o paciente veja a ficha e registre os treinos no portal."}
+                </p>
+              </div>
+            </div>
+            <div className="flex items-center gap-2">
+              <Button type="button" size="sm"
+                className="h-8 text-xs bg-primary hover:bg-primary/90 text-primary-foreground"
+                disabled={loadingEx || exercises.length === 0 || publishing !== null}
+                onClick={() => void handlePublish()}>
+                {publishing === "publish"
+                  ? <><Loader2 size={13} className="animate-spin" />Publicando…</>
+                  : isPublished
+                    ? <><RefreshCw size={13} />Republicar</>
+                    : <><Share2 size={13} />Publicar no portal</>}
+              </Button>
+              {isPublished && (
+                <Button type="button" size="sm" variant="outline" className="h-8 text-xs"
+                  disabled={publishing !== null}
+                  onClick={() => void handleUnpublish()}>
+                  {publishing === "unpublish"
+                    ? <Loader2 size={13} className="animate-spin" />
+                    : "Remover do portal"}
+                </Button>
+              )}
             </div>
           </div>
-          <div className="flex items-center gap-2">
-            <Button type="button" size="sm"
-              className="h-8 text-xs bg-primary hover:bg-primary/90 text-primary-foreground"
-              disabled={loadingEx || exercises.length === 0 || publishing !== null}
-              onClick={() => void handlePublish()}>
-              {publishing === "publish"
-                ? <><Loader2 size={13} className="animate-spin" />Publicando…</>
-                : isPublished
-                  ? <><RefreshCw size={13} />Republicar</>
-                  : <><Share2 size={13} />Publicar no portal</>}
-            </Button>
-            {isPublished && (
-              <Button type="button" size="sm" variant="outline" className="h-8 text-xs"
-                disabled={publishing !== null}
-                onClick={() => void handleUnpublish()}>
-                {publishing === "unpublish"
-                  ? <Loader2 size={13} className="animate-spin" />
-                  : "Remover do portal"}
-              </Button>
-            )}
-          </div>
+          {exercises.length === 0 && !loadingEx && (
+            <p className="mt-2 text-xs text-muted-foreground">
+              Adicione ao menos um exercício para habilitar a publicação.
+            </p>
+          )}
         </div>
-        {exercises.length === 0 && !loadingEx && (
-          <p className="mt-2 text-xs text-muted-foreground">
-            Adicione ao menos um exercício para habilitar a publicação.
-          </p>
-        )}
-      </div>
+      )}
 
       {/* Intelligence panel */}
       <IntelligencePanel plan={plan} exercises={exercises} patient={patient} anamnesis={anamnesis} />

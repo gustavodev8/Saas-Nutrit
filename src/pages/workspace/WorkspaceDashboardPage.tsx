@@ -53,13 +53,13 @@ async function fetchDashboardData(workspaceId: string): Promise<DashboardData> {
 
   const [countRes, monthRes, recentRes, measuredRes, consultMonth, recentConsult, wsInfo] = await Promise.all([
     workspaceSupabase
-      .from("patients").select("id", { count: "exact", head: true }).eq("workspace_id", workspaceId),
+      .from("patients").select("id", { count: "exact" }).eq("workspace_id", workspaceId).is("archived_at", null),
     workspaceSupabase
       .from("patients").select("id", { count: "exact", head: true })
-      .eq("workspace_id", workspaceId).gte("created_at", monthStart),
+      .eq("workspace_id", workspaceId).is("archived_at", null).gte("created_at", monthStart),
     workspaceSupabase
       .from("patients").select("id, name, created_at")
-      .eq("workspace_id", workspaceId).order("created_at", { ascending: false }).limit(5),
+      .eq("workspace_id", workspaceId).is("archived_at", null).order("created_at", { ascending: false }).limit(5),
     workspaceSupabase
       .from("measurements").select("patient_id")
       .eq("workspace_id", workspaceId).gte("assessment_date", ago30),
@@ -71,6 +71,8 @@ async function fetchDashboardData(workspaceId: string): Promise<DashboardData> {
   const measuredPatientIds = new Set(
     ((measuredRes.data ?? []) as { patient_id: number }[]).map((r) => r.patient_id)
   );
+  const activeIds = new Set(((countRes.data ?? []) as { id: number }[]).map((r) => r.id));
+  for (const id of measuredPatientIds) if (!activeIds.has(id)) measuredPatientIds.delete(id);
 
   return {
     patientCount:                countRes.count   ?? 0,
