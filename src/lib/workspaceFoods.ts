@@ -1,5 +1,5 @@
-import { repairMojibake } from "./supabase";
-import { workspaceSupabase } from "./workspaceSupabase";
+import { searchFoodCatalog, type FoodQuickFilterId, type FoodSort } from "./foodCatalog";
+import { loadFoodCatalog } from "./supabase";
 
 export interface WorkspaceFood {
   id: string;
@@ -18,49 +18,25 @@ const PAGE_SIZE = 50;
 export async function fetchWorkspaceFoods(
   query: string,
   category: string,
-  page: number
+  page: number,
+  options: { sort?: FoodSort; quick?: readonly FoodQuickFilterId[] } = {},
 ): Promise<{ foods: WorkspaceFood[]; total: number }> {
-  const from = page * PAGE_SIZE;
-  const to = from + PAGE_SIZE - 1;
-
-  let q = workspaceSupabase
-    .from("master_foods")
-    .select("id, name, category, kcal_per_100g, protein_per_100g, carbs_per_100g, fat_per_100g, fiber_per_100g, source", { count: "exact" });
-
-  if (query.trim()) {
-    q = q.ilike("name", `%${query.trim()}%`);
-  }
-  if (category && category !== "Todos") {
-    q = q.eq("category", category);
-  }
-
-  const { data, error, count } = await q.order("name").range(from, to);
-
-  if (error) {
-    console.error("[workspace] fetchWorkspaceFoods:", error.message);
-    throw error;
-  }
-
-  const foods = (data ?? []).map((row) => ({
-    ...row,
-    name: repairMojibake(row.name as string),
-    category: repairMojibake(row.category as string),
-  })) as WorkspaceFood[];
-
-  return { foods, total: count ?? 0 };
+  const found = searchFoodCatalog(await loadFoodCatalog(), { query, category, ...options });
+  const foods = found.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE).map((food) => ({
+    id: food.id,
+    name: food.name,
+    category: food.category,
+    kcal_per_100g: food.kcal,
+    protein_per_100g: food.protein,
+    carbs_per_100g: food.carbs,
+    fat_per_100g: food.fat,
+    fiber_per_100g: food.fiber ?? null,
+    source: food.source,
+  }));
+  return { foods, total: found.length };
 }
 
 export async function fetchWorkspaceFoodCategories(): Promise<string[]> {
-  const { data, error } = await workspaceSupabase
-    .from("master_foods")
-    .select("category")
-    .order("category");
-
-  if (error) {
-    console.error("[workspace] fetchWorkspaceFoodCategories:", error.message);
-    throw error;
-  }
-
-  const unique = Array.from(new Set((data ?? []).map((r) => repairMojibake(r.category as string)))).sort();
-  return unique;
+  const catalog = await loadFoodCatalog();
+  return Array.from(new Set(catalog.map((food) => food.category))).sort((a, b) => a.localeCompare(b, "pt-BR"));
 }

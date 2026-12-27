@@ -11,6 +11,7 @@ import {
   PanelPage,
 } from "@/components/workspace/WorkspacePage";
 import { cn } from "@/lib/utils";
+import { FOOD_QUICK_FILTERS, FOOD_SORTS, type FoodQuickFilterId, type FoodSort } from "@/lib/foodCatalog";
 import { fetchWorkspaceFoods, fetchWorkspaceFoodCategories, type WorkspaceFood } from "@/lib/workspaceFoods";
 
 const PAGE_SIZE = 50;
@@ -57,6 +58,8 @@ export function WorkspaceAlimentosPage() {
   const [debouncedSearch, setDebouncedSearch] = useState("");
   const [category, setCategory] = useState("Todos");
   const [categories, setCategories] = useState<string[]>([]);
+  const [sort, setSort] = useState<FoodSort>("relevance");
+  const [quick, setQuick] = useState<FoodQuickFilterId[]>([]);
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
@@ -81,7 +84,7 @@ export function WorkspaceAlimentosPage() {
     let active = true;
     setLoading(true);
     setFoodError(false);
-    fetchWorkspaceFoods(debouncedSearch, category, page)
+    fetchWorkspaceFoods(debouncedSearch, category, page, { sort, quick })
       .then((result) => {
         if (!active) return;
         setFoods(result.foods);
@@ -95,15 +98,22 @@ export function WorkspaceAlimentosPage() {
       })
       .finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
-  }, [debouncedSearch, category, page, retryKey]);
+  }, [debouncedSearch, category, page, sort, quick, retryKey]);
 
   const totalPages = Math.ceil(total / PAGE_SIZE);
-  const hasFilter = debouncedSearch !== "" || category !== "Todos";
+  const hasFilter = debouncedSearch !== "" || category !== "Todos" || quick.length > 0;
 
   function clearFilters() {
     setSearch("");
     setDebouncedSearch("");
     setCategory("Todos");
+    setQuick([]);
+    setSort("relevance");
+    setPage(0);
+  }
+
+  function toggleQuick(id: FoodQuickFilterId) {
+    setQuick((current) => (current.includes(id) ? current.filter((item) => item !== id) : [...current, id]));
     setPage(0);
   }
 
@@ -126,7 +136,7 @@ export function WorkspaceAlimentosPage() {
           <Input
             aria-label="Buscar alimentos"
             className={cn(PANEL_INPUT, "bg-background pl-10 dark:bg-[#20332b]")}
-            placeholder="Buscar alimento…"
+            placeholder="Buscar por nome ou grupo: frango grelhado, feijao preto…"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
           />
@@ -144,12 +154,41 @@ export function WorkspaceAlimentosPage() {
               <option key={c} value={c}>{c}</option>
             ))}
           </select>
+          <select
+            aria-label="Ordenar alimentos"
+            className="h-11 max-w-full rounded-xl border border-input bg-background px-3 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring dark:bg-[#20332b]"
+            value={sort}
+            onChange={(e) => { setSort(e.target.value as FoodSort); setPage(0); }}
+          >
+            {FOOD_SORTS.map((option) => (
+              <option key={option.value} value={option.value}>{option.label}</option>
+            ))}
+          </select>
         </div>
         {hasFilter && (
           <Button variant="ghost" onClick={clearFilters} className="h-11 gap-1 rounded-xl">
             <X size={14} /> Limpar
           </Button>
         )}
+      </div>
+
+      <div role="group" aria-label="Filtros rápidos por 100g" className="flex flex-wrap gap-2">
+        {FOOD_QUICK_FILTERS.map((filter) => (
+          <button
+            key={filter.id}
+            type="button"
+            aria-pressed={quick.includes(filter.id)}
+            onClick={() => toggleQuick(filter.id)}
+            className={cn(
+              "h-9 rounded-full border px-4 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+              quick.includes(filter.id)
+                ? "border-primary bg-primary text-primary-foreground"
+                : "border-input bg-background text-muted-foreground hover:text-foreground",
+            )}
+          >
+            {filter.label}
+          </button>
+        ))}
       </div>
 
       {/* Table header */}

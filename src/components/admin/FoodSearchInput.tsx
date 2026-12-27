@@ -20,6 +20,7 @@ import { fetchCustomFoods, saveCustomFood } from "@/components/admin/customFoods
 import { FOOD_CATEGORIES, getFoodHouseholdMeasures, type FoodItem, type HouseholdMeasure } from "@/lib/foodDatabase";
 import { searchOpenFoodFacts } from "@/lib/openFoodFacts";
 import { searchFoodsInSupabase } from "@/lib/supabase";
+import { matchesNormalizedSearch } from "@/lib/normalizedSearch";
 import { cn } from "@/lib/utils";
 
 const EMPTY_FORM = {
@@ -103,7 +104,7 @@ export function FoodSearchInput({ value, onSelect, onCustomName, storageScope }:
     const dbFoods = await searchFoodsInSupabase(nextQuery);
     const customFoods = await fetchCustomFoods(storageScope);
     if (seq !== searchSeqRef.current) return;
-    const customMatches = customFoods.filter((food) => normalizeKey(food.name).includes(normalizeKey(nextQuery)));
+    const customMatches = customFoods.filter((food) => matchesNormalizedSearch({ name: food.name }, nextQuery));
 
     const merged = [...customMatches, ...dbFoods].filter((food, index, array) => {
       const currentKey = `${normalizeKey(food.name)}::${normalizeKey(food.category)}`;

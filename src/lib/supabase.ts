@@ -5,6 +5,7 @@ import {
   mergePatientPortalSettings,
   type PatientPortalSettings,
 } from "@/lib/patientPortalSettings";
+import { searchFoodCatalog } from "@/lib/foodCatalog";
 import { parseNormalizedSearchQuery, searchNormalizedRecords } from "@/lib/normalizedSearch";
 
 const supabaseUrl     = import.meta.env.VITE_SUPABASE_URL      as string;
@@ -439,6 +440,7 @@ export async function fetchFoodsFromSupabase(query?: string, category?: string):
 }
 
 export async function upsertFoodInSupabase(food: Partial<import("./foodDatabase").FoodItem>): Promise<boolean> {
+  clearFoodCatalog();
   const { id, ...fields } = food;
   const normalizeFoodKey = (value: string | undefined) =>
     repairMojibake(value)
@@ -479,15 +481,59 @@ export async function upsertFoodInSupabase(food: Partial<import("./foodDatabase"
 }
 
 export async function deleteFoodFromSupabase(id: number | string): Promise<boolean> {
+  clearFoodCatalog();
   const numericId = typeof id === "number" ? id : Number(id);
   if (!Number.isFinite(numericId) || numericId <= 0) return false;
   const { error } = await supabase.from(FOOD_TABLE).delete().eq("id", numericId);
   return !error;
 }
 
+const FOOD_CATALOG_TTL_MS = 5 * 60_000;
+let foodCatalog: { items: Promise<import("./foodDatabase").FoodItem[]>; expiresAt: number } | null = null;
+
+export function clearFoodCatalog(): void {
+  foodCatalog = null;
+}
+
+/**
+ * O banco não ignora acentos nem pontuação, então o catálogo é baixado uma vez
+ * (em páginas paralelas) e a busca acontece no navegador.
+ */
+export function loadFoodCatalog(): Promise<import("./foodDatabase").FoodItem[]> {
+  if (foodCatalog && foodCatalog.expiresAt > Date.now()) return foodCatalog.items;
+  const items = (async () => {
+    const client = await foodReadClient();
+    const page = (from: number, size: number) =>
+      client.from(FOOD_TABLE).select("*", { count: "exact" }).order("id").range(from, from + size - 1);
+    const first = await page(0, 1000);
+    if (first.error) throw first.error;
+    const rows: Array<Record<string, unknown>> = [...(first.data ?? [])];
+    const size = rows.length;
+    const rest = [];
+    for (let from = size; size > 0 && from < (first.count ?? 0); from += size) rest.push(page(from, size));
+    for (const result of await Promise.all(rest)) {
+      if (result.error) throw result.error;
+      rows.push(...(result.data ?? []));
+    }
+    return toFoodItems(rows);
+  })();
+  const entry = { items, expiresAt: Date.now() + FOOD_CATALOG_TTL_MS };
+  foodCatalog = entry;
+  // Falha ou catálogo vazio não ficam guardados: a próxima busca tenta de novo.
+  const forget = () => { if (foodCatalog === entry) foodCatalog = null; };
+  items.then((list) => { if (!list.length) forget(); }, forget);
+  return items;
+}
+
 export async function searchFoodsInSupabase(query: string): Promise<import("./foodDatabase").FoodItem[]> {
-  if (!parseNormalizedSearchQuery(query).tokens.length && !parseNormalizedSearchQuery(query).ranges.length) return [];
-  return fetchFoodsFromSupabase(query);
+  const parsed = parseNormalizedSearchQuery(query);
+  if (!parsed.tokens.length && !parsed.ranges.length) return [];
+  try {
+    return searchFoodCatalog(await loadFoodCatalog(), { query });
+  } catch (error) {
+    console.error("[Supabase] searchFoodsInSupabase error:", error instanceof Error ? error.message : "request failed");
+    return [];
+  }
 }
 
 

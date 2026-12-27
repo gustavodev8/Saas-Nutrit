@@ -1,3 +1,4 @@
+import { matchesNormalizedSearch } from "@/lib/normalizedSearch";
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { BookOpen, Loader2, Search, Sparkles, User } from "lucide-react";
@@ -78,9 +79,7 @@ export function WorkspaceUseTemplateDialog({
     const q = search.trim().toLowerCase();
     if (!q) return base;
     return base.filter((t) =>
-      t.name.toLowerCase().includes(q) ||
-      (t.strategy ?? "").toLowerCase().includes(q) ||
-      Math.round(t.total_kcal ?? 0).toString().includes(q),
+      matchesNormalizedSearch({ name: t.name, search_text: [t.strategy, Math.round(t.total_kcal ?? 0)].join(" ") }, q),
     );
   }, [base, search]);
 
