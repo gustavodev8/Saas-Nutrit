@@ -115,19 +115,27 @@ export default function WorkspaceSignupPage() {
               <Mail size={23} aria-hidden="true" />
             </span>
             <p className="text-sm leading-6 text-muted-foreground dark:text-zinc-300">
-              Enviamos um link de confirmação para <strong>{email}</strong>. Clique no link para
-              ativar sua conta e acessar o workspace.
+              Se <strong>{email}</strong> ainda não tinha conta, enviamos um link de confirmação.
+              Clique no link para ativar sua conta e acessar o workspace.
             </p>
-            <p className="mt-6 text-sm text-muted-foreground dark:text-zinc-300">
-              Já confirmou?{" "}
-              <button
-                type="button"
-                className="font-semibold text-primary underline-offset-4 hover:underline focus-visible:rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                onClick={() => navigate("/workspace/login")}
-              >
-                Ir para o login
-              </button>
-            </p>
+            <div className="mt-6 rounded-xl border border-border/70 bg-background px-4 py-4 text-sm leading-6 text-muted-foreground dark:bg-white/5 dark:text-zinc-300">
+              <p>Já tem uma conta com esse e-mail? Nesse caso nenhum link é enviado.</p>
+              <p className="mt-3 flex flex-wrap justify-center gap-x-6 gap-y-2">
+                <button
+                  type="button"
+                  className="font-semibold text-primary underline-offset-4 hover:underline focus-visible:rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  onClick={() => navigate("/workspace/login")}
+                >
+                  Ir para o login
+                </button>
+                <Link
+                  className="font-semibold text-primary underline-offset-4 hover:underline focus-visible:rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  to="/workspace/forgot-password"
+                >
+                  Redefinir minha senha
+                </Link>
+              </p>
+            </div>
           </div>
         </WorkspaceAuthLayout>
       ) : (
