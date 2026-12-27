@@ -436,7 +436,7 @@ export default function WorkspacePatientDetailPage() {
                 <span>›</span>
                 <span className="text-foreground">{patient.name}</span>
                 <span>›</span>
-                <span className="capitalize">{activeTab}</span>
+                <span>{TABS.find((tab) => tab.key === activeTab)?.label}</span>
               </nav>
               <div className="flex flex-wrap items-center gap-4">
                 <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#e3f1e8] text-primary font-semibold text-lg select-none dark:bg-emerald-400/15 dark:text-emerald-200">

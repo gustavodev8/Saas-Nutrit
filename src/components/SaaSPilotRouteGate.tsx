@@ -7,23 +7,18 @@ interface SaaSPilotRouteGateProps {
   children: ReactNode;
 }
 
+const LEGACY_PREFIXES = ["/consultas", "/resultados", "/loja", "/blog", "/produto", "/portal", "/pagamento", "/saas-admin"];
+
 export function SaaSPilotRouteGate({ enabled, children }: SaaSPilotRouteGateProps) {
   const { pathname } = useLocation();
   useEffect(() => {
-    if (enabled) document.title = "Acesso profissional | Nutri SaaS";
+    if (enabled) document.title = "Nutrit — Área clínica";
   }, [enabled]);
 
-  const allowedInPilot = pathname === "/"
-    || pathname === "/privacidade"
-    || pathname === "/admin"
-    || pathname.startsWith("/admin/")
-    || pathname === "/workspace"
-    || pathname.startsWith("/workspace/")
-    || pathname === "/platform/invitations"
-    || pathname === "/platform/reset-password"
-    || pathname.startsWith("/agendar/");
+  // Telas do site legado ficam fora do SaaS; endereço que não existe cai na página 404.
+  const isLegacyPath = LEGACY_PREFIXES.some((prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`));
 
-  if (enabled && !allowedInPilot) {
+  if (enabled && isLegacyPath) {
     return <Navigate to="/workspace/login" replace />;
   }
 

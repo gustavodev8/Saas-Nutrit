@@ -2,6 +2,7 @@ import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react-swc";
 import path from "path";
 import { createBuildInfoPlugin } from "./vite.buildInfo";
+import { createSaaSHtmlPlugin } from "./vite.saasHtml";
 
 export default defineConfig(({ command, mode }) => ({
   define: {
@@ -19,6 +20,7 @@ export default defineConfig(({ command, mode }) => ({
   },
   plugins: [
     react(),
+    createSaaSHtmlPlugin({ mode, envDir: __dirname }),
     ...(command === "build"
       ? [createBuildInfoPlugin({ mode, envDir: __dirname })]
       : []),

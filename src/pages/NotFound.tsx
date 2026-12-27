@@ -2,10 +2,12 @@ import { Link, useLocation } from "react-router-dom";
 import { Leaf, ArrowLeft, Home } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useContent } from "@/contexts/ContentContext";
+import { isSaaSPilotModeEnabled } from "@/lib/saasPilotMode";
 
 const NotFound = () => {
   const location = useLocation();
   const { content } = useContent();
+  const isSaaS = isSaaSPilotModeEnabled(import.meta.env.VITE_SAAS_PILOT_MODE);
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-green-light via-background to-gold-light flex items-center justify-center px-4">
@@ -51,7 +53,7 @@ const NotFound = () => {
 
         {/* Brand footer */}
         <p className="text-muted-foreground/50 text-xs mt-12">
-          {content.identity.brandName || "NutriVida"}
+          {isSaaS ? "Nutrit" : content.identity.brandName || "NutriVida"}
         </p>
       </div>
     </div>

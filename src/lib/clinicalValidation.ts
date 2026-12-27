@@ -5,11 +5,15 @@ export function localToday(now: Date = new Date()): string {
   return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
 }
 
-export function assertValidBirthDate(birthDate: string | null | undefined, today = localToday()): void {
+export function assertValidBirthDate(
+  birthDate: string | null | undefined,
+  today = localToday(),
+): void {
   if (!birthDate) return;
   if (birthDate > today) throw new Error("A data de nascimento não pode estar no futuro.");
   const oldest = `${Number(today.slice(0, 4)) - 120}${today.slice(4)}`;
-  if (birthDate < oldest) throw new Error("Confira a data de nascimento: a idade passa de 120 anos.");
+  if (birthDate < oldest)
+    throw new Error("Confira a data de nascimento: a idade passa de 120 anos.");
 }
 
 export function assertValidPhone(phone: string | null | undefined): void {

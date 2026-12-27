@@ -29,7 +29,7 @@ function renderRoutes(flag: string | undefined, initialPath: string) {
 }
 
 describe("SaaS pilot route gate", () => {
-  it("allows the SaaS landing, workspace, and platform invitation routes and redirects unknown paths", () => {
+  it("allows the SaaS landing, workspace, and platform invitation routes and redirects legacy paths", () => {
     expect(isSaaSPilotModeEnabled("true")).toBe(true);
 
     const allowedRoutes = ["/", "/workspace/login", "/workspace/accept", "/platform/invitations", "/platform/reset-password"];
@@ -39,7 +39,7 @@ describe("SaaS pilot route gate", () => {
       unmount();
     }
 
-    for (const path of ["/unknown", "/consultas"]) {
+    for (const path of ["/consultas", "/portal/login"]) {
       const { unmount } = renderRoutes("true", path);
       expect(screen.getByText("Rota: /workspace/login")).toBeInTheDocument();
       unmount();
@@ -61,7 +61,7 @@ describe("SaaS pilot route gate", () => {
   it("sets a SaaS title only when pilot mode is enabled", () => {
     document.title = "Título legado";
     const { unmount: unmountPilot } = renderRoutes("true", "/workspace/login");
-    expect(document.title).toBe("Acesso profissional | Nutri SaaS");
+    expect(document.title).toBe("Nutrit — Área clínica");
     unmountPilot();
 
     document.title = "Nutricionista Clínica e Esportiva";
