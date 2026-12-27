@@ -20,6 +20,10 @@ on:
     branches: [main]
   workflow_dispatch:
 
+# Os jobs rodam num runner self-hosted (servidor proprio) porque os minutos
+# gratis do GitHub Actions acabaram. Repositorio privado: nao use este runner
+# em repositorios publicos nem com PRs de forks.
+
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
@@ -34,7 +38,7 @@ env:
 jobs:
   quality:
     name: Typecheck, lint e testes unitarios
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, linux, x64, nutrit-ci]
     timeout-minutes: 20
     steps:
       - name: Checkout
@@ -69,7 +73,7 @@ jobs:
   build:
     name: Build de producao
     needs: quality
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, linux, x64, nutrit-ci]
     timeout-minutes: 15
     steps:
       - name: Checkout
@@ -108,7 +112,7 @@ jobs:
     # Sem a variavel CI_E2E_ENABLED no repositorio, o job e pulado em vez
     # de falhar (ex.: forks sem credencial).
     if: ${{ vars.CI_E2E_ENABLED == 'true' }}
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, linux, x64, nutrit-ci]
     timeout-minutes: 20
     env:
       VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
@@ -132,7 +136,9 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Instalar Chromium
-        run: pnpm exec playwright install --with-deps chromium
+        # Sem --with-deps: o runner nao tem sudo. As bibliotecas do sistema
+        # sao instaladas uma vez no servidor (docs/CONFIGURAR-RUNNER-SELF-HOSTED.md).
+        run: pnpm exec playwright install chromium
 
       - name: Testes e2e
         run: pnpm exec playwright test
