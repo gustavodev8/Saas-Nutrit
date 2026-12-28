@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { searchFoodCatalog } from "./foodCatalog";
+import { canonicalFoodCategory, searchFoodCatalog } from "./foodCatalog";
 import { filterExerciseSuggestions } from "./workoutExerciseSuggestions";
 
 const food = (name: string, extra: Partial<Parameters<typeof searchFoodCatalog>[0][number]> = {}) =>
@@ -67,5 +67,25 @@ describe("exercise search", () => {
     expect(result).toContain("Rosca direta");
     expect(result).not.toContain("Meu exercício");
     expect(result).not.toContain("Supino reto");
+  });
+});
+
+describe("canonicalFoodCategory", () => {
+  it.each([
+    ["Fruta", "Frutas"],
+    ["Frutas e derivados", "Frutas"],
+    ["Verduras, hortali?as e derivados", "Verduras e legumes"],
+    ["Leguminosa", "Leguminosas"],
+    ["Latic?nio", "Leite, queijos e ovos"],
+    ["Ovos e laticínios", "Leite, queijos e ovos"],
+    ["?leos e gorduras", "Óleos e gorduras"],
+    ["Gordura", "Óleos e gorduras"],
+    ["Pães, bolos e biscoitos", "Cereais, pães e massas"],
+    ["Prote?na", "Proteínas e suplementos"],
+    ["Carnes e derivados", "Carnes e aves"],
+    ["Personalizado", "Personalizado"],
+    ["Pescados e frutos do mar", "Pescados e frutos do mar"],
+  ])("groups %s", (raw, expected) => {
+    expect(canonicalFoodCategory(raw)).toBe(expected);
   });
 });
