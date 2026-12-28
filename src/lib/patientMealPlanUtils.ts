@@ -36,6 +36,15 @@ export function buildMealPlanEnergyInput(
   };
 }
 
+export const DEFAULT_MEALS = [
+  { meal_name: "Café da manhã", time_suggestion: "07:00 - 08:00" },
+  { meal_name: "Lanche da manhã", time_suggestion: "10:00 - 10:30" },
+  { meal_name: "Almoço", time_suggestion: "12:00 - 13:00" },
+  { meal_name: "Lanche da tarde", time_suggestion: "15:30 - 16:00" },
+  { meal_name: "Jantar", time_suggestion: "19:00 - 20:00" },
+  { meal_name: "Ceia", time_suggestion: "21:30 - 22:00" },
+];
+
 export function buildMealPlanPayload(params: {
   patientId: number;
   title: string;

@@ -8,6 +8,7 @@ import type { MacroResult, StrategyType } from "@/lib/strategyUtils";
 import {
   buildMealPlanEnergyInput,
   buildMealPlanPayload,
+  DEFAULT_MEALS,
   formatMealPlanCardMeta,
   STRATEGY_LABELS,
 } from "@/lib/patientMealPlanUtils";
@@ -17,7 +18,7 @@ import {
   type MealPlan,
   type Measurement,
   type Patient,
-  upsertMealPlan,
+  saveMealPlanAggregate,
 } from "@/lib/supabase";
 
 interface PatientMealPlansTabProps {
@@ -75,7 +76,8 @@ export function PatientMealPlansTab({
       strategy,
       macros,
     });
-    const savedPlan = await upsertMealPlan(payload);
+    const meals = DEFAULT_MEALS.map((meal, sort_order) => ({ ...meal, plan_id: 0, sort_order, foods: [] }));
+    const savedPlan = await saveMealPlanAggregate(payload, meals);
     if (savedPlan?.id) {
       navigate(`/admin/pacientes/${patientRouteId}/plano/${savedPlan.id}`);
     }
