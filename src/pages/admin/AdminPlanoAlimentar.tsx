@@ -25,6 +25,7 @@ import {
   saveMealPresetAggregate, saveDietTemplateAggregate,
   type Meal, type MealFood, type MealPlan, type MealPresetFood, type AlternativeMeal
 } from "@/lib/supabase";
+import { DEFAULT_MEALS } from "@/lib/patientMealPlanUtils";
 import {
   MealSection, EditorMeal, sumFoods, n0, n1, getMealCalorieTargets, type AlternativeMealDraft
 } from "@/components/admin/MealTableEditor";
@@ -52,15 +53,6 @@ import {
 import { EnergyEnginePanel, useEnergyPlanning } from "@/components/diet/EnergyEnginePanel";
 
 // ─── Constants ────────────────────────────────────────────────────────────────
-
-const DEFAULT_MEALS = [
-  { meal_name: "Café da manhã",   time_suggestion: "07:00 - 08:00" },
-  { meal_name: "Lanche da manhã", time_suggestion: "10:00 - 10:30" },
-  { meal_name: "Almoço",          time_suggestion: "12:00 - 13:00" },
-  { meal_name: "Lanche da tarde", time_suggestion: "15:30 - 16:00" },
-  { meal_name: "Jantar",          time_suggestion: "19:00 - 20:00" },
-  { meal_name: "Ceia",            time_suggestion: "21:30 - 22:00" },
-];
 
 // ─── Converters: Meal ⇄ EditorMeal ───────────────────────────────────────────
 
@@ -313,7 +305,7 @@ export default function AdminPlanoAlimentar() {
         // sobrescrever por cima enquanto estiver vazio.
         setLoadedEmptyExisting(true);
         toast.error(
-          "Este plano abriu SEM refeições. Pode ser bloqueio de leitura — os dados podem ainda estar no banco. NÃO salve por cima; avise o suporte.",
+          "Este plano não tem refeições salvas. Se ele já tinha, não salve e avise o suporte.",
           { duration: 12000 },
         );
       }
@@ -752,7 +744,7 @@ export default function AdminPlanoAlimentar() {
         setAutosaveError(null);
       } else {
         toast.error(
-          "O plano está vazio na tela — salvamento bloqueado para não apagar as refeições já gravadas. Recarregue a página; se continuar vazio, avise o suporte.",
+          "Adicione ao menos um alimento para salvar. Se este plano já tinha alimentos, não salve e avise o suporte.",
           { duration: 12000 },
         );
       }
@@ -1024,7 +1016,7 @@ export default function AdminPlanoAlimentar() {
 
         {loadedEmptyExisting && (
           <div className="rounded-xl border border-destructive/40 bg-destructive/10 px-4 py-3 text-sm text-destructive">
-            <strong className="font-semibold">Atenção:</strong> este plano abriu sem refeições. Os dados podem ainda estar no banco (bloqueio de leitura) — <strong>não salve por cima</strong>. O salvamento foi bloqueado enquanto a tela estiver vazia; avise o suporte para recuperar.
+            <strong className="font-semibold">Atenção:</strong> este plano não tem refeições salvas. Se ele é novo, adicione os alimentos normalmente. <strong>Se ele já tinha refeições, não salve</strong> e avise o suporte.
           </div>
         )}
 
