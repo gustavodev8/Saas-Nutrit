@@ -786,6 +786,7 @@ export default function AdminPlanoAlimentar() {
         meals,
       );
       setLegacyOptionsPendingSave(false);
+      setLoadedEmptyExisting(false);
       setLastSavedAt(new Date());
       setAutosaveState("saved");
       setAutosaveError(null);
